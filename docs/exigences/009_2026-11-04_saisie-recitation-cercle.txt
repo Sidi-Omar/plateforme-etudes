@@ -1,0 +1,25 @@
+009 - Saisie des récitations en cercle (demande de Sidi, 4 nov. 2026)
+Statut : livré (v1.0.10)
+
+EF-142 Saisie en cercle sur la page Séances (mobile d'abord) — livré
+  Pour une récitation « Nouveau », les 3 listes déroulantes (hizb, thumn début, thumn fin) sont remplacées par un cercle tactile du hizb en cours, avec flèches ‹ › pour changer de hizb (titre « Hizb N · الحزب N »).
+  Le cercle s'ouvre sur le hizb et la position du dernier arrêt de l'apprenant ; les parts déjà récitées sont grisées, celles du jour en vert (accent #2A9D8F).
+  Un toucher sur une part étend la récitation du jour jusqu'à cette part ; retoucher réduit. Passage au hizb suivant possible avec ›.
+  Le résumé « de … à … » s'affiche sous le cercle (en français et avec le nom arabe du thumn).
+
+EF-143 Deux cercles au choix du prof — livré
+  Cercle A : 16 parts numérotées 1 à 16 = les 16 seizièmes (demi-athmān) d'un même hizb.
+  Cercle B : 8 parts numérotées 1 à 8 = les 8 athmān d'un hizb.
+  Chaque prof choisit son cercle par défaut dans « Mes réglages » (réglage personnel, défaut : B). Sur la fiche de séance, un petit bouton bascule 8/16 pour un apprenant si besoin, sans encombrer l'écran.
+  Les données restent dans le modèle existant (dénominateur 8 ou 16). Si le rythme d'un apprenant est au 1/16, le cercle 16 s'impose ou se propose par défaut pour lui.
+
+EF-144 Moins de touches — livré
+  Une saisie normale = 2 touches (part atteinte puis appréciation en gros boutons issus des réglages du centre).
+  La présence reste en tête de carte ; « Tout présent » conservé. Le mode « par versets » et la révision restent disponibles mais repliés.
+  Le bouton « Enregistrer » de la feuille entière est conservé (pas de changement de comportement sans accord de Sidi).
+
+ES-32 Non-régression — livré
+  Les récitations existantes (8e et 16e) s'affichent correctement dans le cercle ; rapports, avancement, liens parents et tests existants inchangés. Tests ajoutés pour la conversion cercle -> plage (8 et 16, passage de hizb).
+
+Maquettes : les 16 parts sont les seizièmes d'un seul hizb, numérotés 1 à 16 (précision de Sidi). Le cercle 8 reste les huit athmān.
+Prochain numéro libre : EF-145 / ES-33.

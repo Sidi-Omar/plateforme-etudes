@@ -1,0 +1,52 @@
+import { chromium, type Page } from "@playwright/test";
+import { DEMO_PASSWORD } from "../src/lib/mode.ts";
+const BASE = "http://127.0.0.1:3457";
+const OUT = "/workspace/plateforme/captures-stats-1.0.12";
+const ATFAL = "c1000000-0000-4000-8000-000000000121";
+const MURAJAA = "c1000000-0000-4000-8000-000000000122";
+const C1 = "c1000000-0000-4000-8000-000000000020";
+const ADAM = "c1000000-0000-4000-8200-000000000004";
+const NOUR = "c1000000-0000-4000-8200-000000000007";
+const only = process.argv[2];
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+async function session(email: string, locale: "fr" | "ar") {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 });
+  await ctx.addCookies([{ name: "platform_locale", value: locale, url: BASE }]);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(180000);
+  await page.goto(BASE + "/login");
+  const form = page.locator('form:has(input[name="password"])');
+  await form.locator('input[name="email"]').fill(email);
+  await form.locator('input[name="password"]').fill(DEMO_PASSWORD);
+  await form.locator('button[type="submit"]').click();
+  await page.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 180000 });
+  return page;
+}
+async function shot(page: Page, path: string, name: string) {
+  if (only && !name.includes(only)) return;
+  const r = await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 240000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+  const err = await page.getByText(/Application error|permission denied/i).count();
+  console.log(name, r?.status(), err ? "ERROR-TEXT" : "ok");
+}
+const p1 = await session("prf1@demo.local", "fr");
+await shot(p1, "/", "01-prof1-accueil-fr");
+await shot(p1, `/groups/${ATFAL}`, "02-cercle-atfal-stats-fr");
+await shot(p1, `/groups/${C1}`, "03-cercle-c1-stats-fr");
+await shot(p1, `/groups/${ATFAL}?tab=sessions`, "04-cercle-atfal-seances-fr");
+await shot(p1, `/sessions?group=${ATFAL}&date=2026-11-05`, "05-seance-atfal-05nov-a-confirmer-fr");
+await shot(p1, `/sessions/learner?group=${ATFAL}&date=2026-11-05&learner=${NOUR}`, "06-eleve-nour-carte-hizbs-fr");
+await shot(p1, `/learners/${ADAM}?tab=records`, "07-bug-onglet-recitations-adam-fr");
+await shot(p1, `/sessions?group=${C1}&date=2026-11-04`, "08-bug-seance-passee-c1-sans-apr-fr");
+await shot(p1, `/sessions`, "09-prof1-liste-seances-fr");
+await shot(p1, `/learners/${NOUR}?tab=progress`, "15-bug-onglet-progression-nour-fr");
+const p2 = await session("prf2@demo.local", "fr");
+await shot(p2, "/", "10-prof2-accueil-fr");
+await shot(p2, `/groups/${MURAJAA}`, "11-cercle-murajaa-stats-fr");
+const pa = await session("prf1@demo.local", "ar");
+await shot(pa, `/groups/${ATFAL}`, "12-cercle-atfal-stats-ar");
+const ps = await session("super@demo.local", "fr");
+await shot(ps, "/", "13-direction-super-accueil-fr");
+await shot(ps, "/sessions", "14-direction-super-seances-fr");
+await browser.close();

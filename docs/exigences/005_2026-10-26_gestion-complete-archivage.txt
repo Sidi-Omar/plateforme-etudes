@@ -1,0 +1,23 @@
+005 - 26 oct. 2026 - Demande de Sidi : pouvoir ajouter, modifier et supprimer tout élément de la plateforme (des apprenants jusqu'au centre), avec archivage plutôt que suppression quand il y a un historique
+Base : 000_base_specification_v3.pdf ; suite de 004 (EF-95 à EF-99, ES-27). Source : audit-crud-1.0.6.md. Choix validé par Sidi : archivage comme recommandé.
+
+VERSION 1.0.7 - Gestion complète
+EF-100 Principe général : tout élément qui a un historique (apprenant, prof, directeur, parent, halaqa, centre, paiement) est archivé, désactivé ou annulé, jamais effacé. La suppression définitive est réservée aux fiches sans historique et aux erreurs de saisie. Chaque archivage ou annulation enregistre le motif, l'auteur et la date, et reste réversible (restaurer). Cible 1.0.7. Statut : à faire.
+EF-101 Paiements : modifier un paiement (montant, date, mode, période) et l'annuler avec motif ; le paiement annulé reste visible, barré, et n'entre plus dans les totaux. Pas de suppression. Cible 1.0.7. Statut : à faire.
+EF-102 Apprenants : modifier toute la fiche ; archiver (statut retiré) et restaurer ; supprimer définitivement seulement une fiche sans notes, absences ni paiements. L'archivage ou la suppression coupe aussi son accès portail. Cible 1.0.7. Statut : à faire.
+EF-103 Parents et tuteurs : écran de gestion pour modifier nom, téléphone et e-mail, archiver, et supprimer seulement un parent sans enfant ni paiement. Cible 1.0.7. Statut : à faire.
+EF-104 Accès portail parents et adultes : désactiver, réactiver et réinitialiser le mot de passe (nouveau mot de passe temporaire). Cible 1.0.7. Statut : à faire.
+EF-105 Profs : modifier nom, téléphone et e-mail, réinitialiser le mot de passe, désactiver et réactiver. Pas de suppression. Cible 1.0.7. Statut : à faire.
+EF-106 Directeurs de centre : le super admin ajoute, modifie, désactive et réactive les comptes direction d'un centre (plusieurs directeurs possibles). Un directeur ne peut pas désactiver son propre compte, et un centre garde toujours au moins un directeur actif. Cible 1.0.7. Statut : à faire.
+EF-107 Centre : le super admin modifie le nom, la ville et les coordonnées, archive et restaure un centre ; un centre archivé n'est plus accessible à ses utilisateurs. Pas de suppression depuis l'écran. Cible 1.0.7. Statut : à faire.
+EF-108 Halaqat : modifier (nom, prof, jours) et archiver ou restaurer ; pas de suppression si elle a des séances. Cible 1.0.7. Statut : à faire.
+EF-109 Séances : supprimer une séance sans notes ni présences ; sinon l'annuler avec motif. Cible 1.0.7. Statut : à faire.
+EF-110 Examens et évaluations : la direction modifie ou annule un examen ou une évaluation avec motif ; le niveau validé est recalculé. Le prof corrige ses propres saisies. Cible 1.0.7. Statut : à faire.
+EF-111 Révisions déclarées à la maison : le prof peut aussi les rejeter (statut « rejetée »), en plus de confirmer ou corriger. Cible 1.0.7. Statut : à faire.
+EF-112 Barème de notes, paliers de niveau et types d'évaluation : modifier, désactiver ou masquer ; supprimer seulement s'ils ne sont pas utilisés. Cible 1.0.7. Statut : à faire.
+EF-113 Les fonctions sans écran (ajout de mémo, saisie d'absences séparée) sont soit reliées à un écran, soit retirées. Cible 1.0.7. Statut : à faire.
+ES-28  Droits cohérents entre écrans, actions serveur et règles RLS : chaque action vérifie le rôle côté serveur (dont retrait d'un membre et feuille de séance), et la base n'autorise pas plus que les écrans (en particulier, plus de DELETE sur les paiements, ni sur les profils, examens et centres). Tests obligatoires. Cible 1.0.7. Statut : à faire.
+ES-29  Toute modification, annulation, archivage ou suppression est tracée dans le journal d'audit (qui, quand, avant et après). Cible 1.0.7. Statut : à faire.
+EF-114 Correctif : au démarrage en mode démo, les séances de démo datées par rapport au jour ne doivent plus provoquer d'erreur de doublon (class_sessions_pkey) quand la date change. Cible 1.0.7. Statut : à faire.
+
+Principes : FR et AR (RTL), utilisable sur téléphone, règles configurables par centre, confirmation avant toute suppression ou annulation. Les migrations Supabase ne seront appliquées qu'après validation de Sidi.

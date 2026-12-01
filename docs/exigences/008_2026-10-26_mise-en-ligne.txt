@@ -1,0 +1,17 @@
+008 - 26 oct. 2026 - Demande de Sidi : préparer la mise en ligne pour un premier usage réel, avec une seule halaqa (un prof et ses apprenants). Le prof doit pouvoir utiliser l'appli depuis son téléphone et les parents recevoir leur lien de révisions à la maison.
+Base : 007_2026-10-26_reglages-a-part.txt (v1.0.8a).
+État constaté le 26 oct. 2026 sur Supabase (projet plateforme-coranique, jqrtxtvbcxtrjjzrwvka, eu-west-3) : seules 6 migrations sont appliquées (init à directory_readonly, 20 oct.). Alertes de sécurité : vue profiles_directory en SECURITY DEFINER (ERROR), fonction next_receipt_number exécutable par les utilisateurs connectés (WARN), protection contre les mots de passe divulgués désactivée (WARN).
+
+VERSION 1.0.9 - Prête pour la mise en ligne
+EF-133 Mode production : l'appli fonctionne sur Supabase (Auth, base, Storage) sans PGlite. Aucun compte de démo, aucune donnée de simulation, aucun mot de passe connu en production. Le mode démo reste disponible en local. Cible 1.0.9. Statut : livré.
+EF-134 Premier démarrage réel : création du compte super admin de Sidi, du centre et du compte du prof par invitation e-mail, avec réinitialisation du mot de passe par e-mail. Pas de mot de passe envoyé en clair. Cible 1.0.9. Statut : livré.
+EF-135 Migrations : la suite complète des migrations (de la 1.0.3 à la 1.0.8a) s'applique dans l'ordre sur la base Supabase actuelle, sans erreur et sans perte. Elle est testée sur une base vierge et sur une base dans l'état actuel. La liste ordonnée est fournie. Cible 1.0.9. Statut : livré.
+EF-136 Corrections des alertes Supabase : vue profiles_directory en security_invoker, accès à next_receipt_number limité ou passé en SECURITY INVOKER, contrôle complet des politiques RLS et du bucket des logos. Les réglages Auth à faire dans le tableau de bord (mots de passe divulgués, URL du site, modèles d'e-mail) sont listés. Cible 1.0.9. Statut : livré.
+EF-137 Dépendances : les vulnérabilités npm sont corrigées ou justifiées, et `next build` passe sans erreur. Cible 1.0.9. Statut : livré.
+EF-138 Liens parents : les liens personnels /r/<jeton> fonctionnent en ligne (HTTPS), sont révocables et limités en nombre de requêtes. Cible 1.0.9. Statut : livré.
+EF-139 Sauvegarde : un export complet des données du centre (fichier téléchargeable par la direction) et une procédure de sauvegarde régulière documentée. Cible 1.0.9. Statut : livré.
+EF-140 Données personnelles (loi 09-08) : page « Confidentialité » (responsable du traitement, finalités, durée de conservation, droits d'accès et de rectification), emplacement pour le numéro de déclaration CNDP, et accord du parent à la première ouverture du lien. Cible 1.0.9. Statut : livré.
+EF-141 Guide de mise en ligne : une checklist pas à pas (variables d'environnement, connexion Vercel à Origin, domaine, réglages Auth, ordre des migrations, vérifications après déploiement). Aucun déploiement n'est fait sans l'accord de Sidi. Cible 1.0.9. Statut : livré.
+ES-31 Secrets : aucune clé dans le dépôt. La clé service_role est utilisée uniquement côté serveur, et les variables sont documentées dans .env.example. Cible 1.0.9. Statut : livré.
+
+Principes : les migrations Supabase et le déploiement Vercel ne se font qu'après validation de Sidi. FR et AR, utilisable sur téléphone.

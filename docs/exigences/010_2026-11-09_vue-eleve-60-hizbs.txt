@@ -1,0 +1,11 @@
+010 — Vue élève centrée sur l'avancement (carte des 60 hizbs)
+Date : 9 nov. 2026 — Demandé par Sidi (appel vocal) — Statut : livré (v1.0.11)
+Contexte : un prof a plusieurs cercles (15 à 25 élèves chacun) et ne peut pas tout mémoriser. Les élèves récitent un par un devant lui. Ne pas complexifier : travailler directement le cas « prof devant son cercle ».
+
+EF-145 — Clic sur un élève (depuis la feuille de séance / le cercle) : l'écran affiche d'abord le STATUT D'AVANCEMENT de l'élève, pas son identité. Nom/prénom/date de naissance/fiche restent accessibles en second (onglet ou lien), jamais en premier.
+EF-146 — Carte complète des 60 hizbs (1 à 60) toujours visible en entier, chaque hizb coloré selon son avancement (acquis / en cours avec fraction réalisée / non commencé), avec une couleur distincte pour l'avancement ; lisible sur téléphone.
+EF-147 — Clic sur un numéro de hizb : ouvre directement la saisie de récitation existante (note, commentaire, nouvelle récitation ou révision) pour ce hizb, avec la granularité de l'élève : quart (1/4), huitième (1/8) ou seizième (1/16).
+EF-148 — Granularité liée aux capacités de l'élève (précision de Sidi) : chaque élève a une découpe courante (1/16, 1/8 ou 1/4) qui ÉVOLUE avec ses progrès (ex. il commence au seizième, passe au huitième puis au quart). La dernière découpe utilisée est reprise automatiquement à la séance suivante, sans ressaisie ; le prof peut la changer à tout moment en un clic. Chaque récitation garde la découpe avec laquelle elle a été faite (l'historique n'est pas réécrit quand la découpe change). La découpe courante est visible sur la vue élève. Ajouter le quart (1/4) aux choix existants 8/16.
+EF-149 — Plusieurs récitations par élève dans une même séance (plusieurs passages « nouvelle récitation » et/ou révisions), sans que la deuxième écrase la première. Correction de la limite actuelle de saveSessionSheet (une seule évaluation « new » par élève et par séance).
+ES-33 — Zéro régression : feuille de séance, présences, révisions multi-hizbs, annulation de séance, historique et rapports existants continuent de fonctionner ; tests ajoutés pour EF-145 à EF-149 ; migration éventuelle additive uniquement (aucune suppression de données), à livrer séparément pour application sur Supabase avec accord de Sidi.
+Prochains numéros libres : EF-150 / ES-34.

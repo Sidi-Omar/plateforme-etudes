@@ -1,0 +1,12 @@
+004 - 24 oct. 2026 - Demande de Sidi : déclarer les révisions faites à la maison sans se connecter
+Base : 000_base_specification_v3.pdf ; suite de 003 (EF-86 à EF-94, ES-26). Fonctionnement validé par Sidi le 24 oct. 2026.
+
+VERSION 1.0.6 - Révisions à la maison
+EF-95  Chaque apprenant peut avoir un lien personnel de déclaration (et son QR code), généré par la direction depuis la fiche de l'apprenant, à envoyer au parent ou à l'adulte (par exemple par WhatsApp). Cible 1.0.6. Statut : à faire.
+EF-96  En ouvrant ce lien, sans compte ni mot de passe, on déclare une révision faite à la maison : la date, « du hizb X au hizb Y », puis pour chaque hizb (affiché avec son nom sur sa ligne) « bien su » ou « à revoir ». Page simple, utilisable sur téléphone, en français et en arabe. Cible 1.0.6. Statut : à faire.
+EF-97  Les révisions déclarées à la maison sont marquées « déclarée à la maison » et restent séparées des notes du prof dans le bilan et dans la vue « À réviser ». Cible 1.0.6. Statut : à faire.
+EF-98  À la séance suivante, le prof voit les révisions déclarées à la maison par ses apprenants et peut les confirmer ou les corriger. Cible 1.0.6. Statut : à faire.
+EF-99  La direction peut désactiver ou renouveler le lien d'un apprenant à tout moment ; l'ancien lien cesse alors de fonctionner. Cette fonctionnalité peut être activée ou non par centre. Cible 1.0.6. Statut : à faire.
+ES-27  Le lien repose sur un jeton secret, long et aléatoire, stocké sous forme hachée. Il permet uniquement d'ajouter des révisions pour cet apprenant : il ne donne accès en lecture à aucune autre donnée (ni notes, ni paiements, ni autres apprenants). Les déclarations sont limitées en nombre pour éviter les abus. Tests obligatoires. Cible 1.0.6. Statut : à faire.
+
+Principes : règles configurables par centre. Les migrations Supabase ne seront appliquées qu'après validation de Sidi.

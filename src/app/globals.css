@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans-fr), var(--font-sans-ar), sans-serif;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+:root {
+  --background: #f4f6f9;
+  --foreground: #1f2933;
+  --card: #ffffff;
+  --card-foreground: #1f2933;
+  --primary: #1f3a5f;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #1f2933;
+  --muted: #f4f6f9;
+  --muted-foreground: #5b6573;
+  --accent: #e6f4f2;
+  --accent-foreground: #17675d;
+  --destructive: #8f2d2d;
+  --border: #e2e8f0;
+  --input: #d5dce6;
+  --ring: #1f3a5f;
+  font-size: 16px;
+}
+
+html[lang="ar"] {
+  --font-sans: var(--font-sans-ar), var(--font-sans-fr), sans-serif;
+}
+
+html[data-text="large"] {
+  font-size: 18px;
+}
+
+html[data-text="xlarge"] {
+  font-size: 20px;
+}
+
+html {
+  overflow-x: clip;
+}
+
+main {
+  min-width: 0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+input, select, textarea {
+  max-width: 100%;
+}
+
+h1, h2, h3, p {
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.surface {
+  padding: 1.25rem;
+}
+
+html[data-density="compact"] .surface {
+  padding: 0.75rem;
+}
+
+html[data-density="compact"] main {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+input, select, textarea, button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.sidebar :focus-visible {
+  outline-color: #e2e8f0;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .app-viewport {
+    height: auto !important;
+  }
+  .app-scroll {
+    overflow: visible !important;
+  }
+}
+
+/* 1.2.3: card style of the EduTrack mockup (accueil v5): rounder corners, soft blue shadow, no border. */
+@utility card-edu {
+  border-radius: 1rem;
+  background-color: var(--card);
+  box-shadow: 0 3px 10px #16356b10;
+}

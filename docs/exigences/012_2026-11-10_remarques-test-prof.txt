@@ -1,0 +1,37 @@
+Plateforme Études — Exigences 012 (10 nov. 2026) — version 1.0.13
+Statut : livré (v1.0.13). Source : tests de Sidi en tant que prof sur la 1.0.12.
+
+EF-154 Navigation dans la séance
+- Le titre « Séance du cercle » devient cliquable et affiche « Séance du [date] – [cercle] » ; il ramène à la vue séance.
+- Depuis la saisie d'un élève : boutons « Élève suivant » / « Élève précédent » et retour clair à la séance, à la liste des élèves, à l'accueil (fil d'Ariane).
+
+EF-155 Synchronisation des récitations (BUG)
+- Les récitations saisies en séance (quran_evaluations) doivent apparaître partout : onglet « Récitations » de l'élève (y compris pour le prof), onglet « Progression » (aujourd'hui 0/60), bloc « Mémorisation récente » et « Groupe du jour » du tableau de bord.
+- Cause identifiée : learnerMemos() / computeProgress() et la requête du tableau de bord (src/server/queries.ts ~l.1324) lisent l'ancienne table quran_memorization_logs ; la liste learnerRecords dans src/app/(app)/learners/[id]/page.tsx n'est visible que pour manage. Une seule source de vérité.
+
+EF-156 Nouvelle séance à date passée (BUG)
+- Un élève dont l'entrée dans le cercle (joined_on) est postérieure à la date de séance n'apparaît pas et l'enregistrement échoue (trigger sync_evaluation « learner not in group ») sans message. Afficher un message clair et permettre, depuis la séance, d'ajuster la date d'entrée de l'élève (ou de l'inclure) ; vérifier le parcours complet « Nouvelle séance » à date passée.
+
+EF-157 Boutons Ajouter / Modifier / Supprimer partout
+- Pour élève, séance, cercle : ajouter, modifier, supprimer (suppression avec confirmation), accessibles aussi au compte prof.
+- Phase 1 : le prof a ces droits (UI + RLS cohérents) ; restrictions plus tard (le prof devra passer par la direction pour ajouter un élève). Concevoir pour pouvoir restreindre facilement (un réglage/rôle).
+
+EF-158 Boutons de division compacts
+- Les boutons 1/4, 1/8, 1/16 et les boutons de parties ne doivent plus occuper toute la largeur : contrôles compacts (segmented control).
+
+EF-159 Refonte ergonomie / layout selon le modèle joint (modele-layout-apprenants.png)
+- En-tête : logo + nom du centre + devise, cloche de notifications, menu utilisateur.
+- Menu latéral sombre repliable, item actif mis en évidence, version en bas.
+- Fil d'Ariane, titre de page avec icône et sous-titre.
+- Actions principales en haut (Ajouter…, Imprimer).
+- Barre de filtres et recherche sur une ligne.
+- Tableaux propres : avatar, badges, actions voir/modifier/supprimer en petites icônes ; pagination et total en bas.
+- FR et AR (RTL) ; appliquer aux listes élèves, cercles, séances.
+
+EF-160 Tableau de bord : que de l'utile et du compréhensible
+- Ne montrer que ce qu'on sait gérer. Chaque alerte est explicite (ex. « 3 absences d'affilée », « hizb non révisé depuis X jours ») et cliquable vers l'élève.
+- Un bloc vide explique pourquoi il est vide.
+- Indicateurs plus utiles que « Taux de présence 100 % » / « Actif » : par ex. hizbs mémorisés cette semaine/ce mois, élèves sans récitation depuis X séances, présence par cercle, progression moyenne par cercle.
+- Chaque vue ouvre sur une synthèse logique (rappel EF-153).
+
+ES-35 Zéro régression : tests existants verts + nouveaux tests pour chaque EF ; migrations additives uniquement (sauf RLS élargies pour EF-157, documentées) ; FR et AR.

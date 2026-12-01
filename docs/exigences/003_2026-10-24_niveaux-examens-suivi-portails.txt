@@ -1,0 +1,20 @@
+003 - 24 oct. 2026 - Demande de Sidi : implémenter les points 1 à 6 de la liste des fonctionnalités restantes
+Base : 000_base_specification_v3.pdf ; suite de 002 (EF-82 à EF-85).
+
+VERSION 1.0.3 - Niveaux et examens
+EF-86  Le niveau d'un apprenant est calculé automatiquement à partir du nombre de hizbs mémorisés et validés. Cible 1.0.3. Statut : à faire.
+EF-87  La direction règle les paliers de niveau par centre (par défaut : moins de 5, 5 à 10, 10 à 15, 15 et plus), sans code en dur. Cible 1.0.3. Statut : à faire.
+EF-88  La plateforme liste les apprenants qui peuvent passer l'examen de leur palier. Cible 1.0.3. Statut : à faire.
+EF-89  Le prof ou la direction saisit un examen (palier, date, note, commentaire). Il est enregistré comme un type d'évaluation « exam », sans nouvelle table. Le niveau validé ne change qu'après un examen réussi. Cible 1.0.3. Statut : à faire.
+
+VERSION 1.0.4 - Suivi et pilotage
+EF-90  Une vue montre, par apprenant et par halaqa, les hizbs mémorisés non révisés depuis un nombre de jours réglable (30 par défaut). Cible 1.0.4. Statut : à faire.
+EF-91  Le tableau de bord affiche la répartition par niveau, les apprenants en difficulté (part de « à refaire » ou d'absences au-dessus d'un seuil réglable) et la progression par halaqa sur la période. Cible 1.0.4. Statut : à faire.
+EF-92  Une alerte signale un apprenant absent plusieurs séances de suite (3 par défaut, réglable). Elle est visible par la direction et par le prof de sa halaqa. Cible 1.0.4. Statut : à faire.
+
+VERSION 1.0.5 - Portails
+EF-93  Un parent se connecte et consulte, en lecture seule, uniquement ses enfants : progression, niveau, notes, révisions, absences et paiements. Cible 1.0.5. Statut : à faire.
+EF-94  Un apprenant adulte se connecte et consulte, en lecture seule, uniquement son propre suivi. Cible 1.0.5. Statut : à faire.
+ES-26  L'accès des parents et des adultes est isolé par les règles RLS. Un parent ne voit jamais un autre enfant, et un adulte ne voit jamais un autre apprenant. Tests obligatoires. Cible 1.0.5. Statut : à faire.
+
+Principes : FR et AR (RTL), utilisable sur téléphone, règles configurables par centre. Les migrations Supabase ne seront appliquées qu'après validation de Sidi.

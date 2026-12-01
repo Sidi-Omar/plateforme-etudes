@@ -1,0 +1,4 @@
+Logo de la plateforme (EX-00, 1.1.0)
+Déposer ici l'image du logo « منصة الدراسة » sous le nom exact : logo-plateforme.png
+(carré conseillé, fond blanc ou transparent, 512 x 512 px).
+Tant que ce fichier n'existe pas, l'ancien logo (cercle doré) reste affiché.

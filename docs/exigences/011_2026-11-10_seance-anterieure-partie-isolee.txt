@@ -1,0 +1,26 @@
+Plateforme Études — Exigences 011 (10 nov. 2026) — version 1.0.12
+Statut : livré (v1.0.12)
+
+EF-150 Séance à une date antérieure
+- Le prof du cercle (ainsi que center_admin et super_admin) peut créer une séance en choisissant une date passée (sélecteur de date, aujourd'hui par défaut).
+- Pas de date future. Si une séance existe déjà pour ce cercle à cette date, on l'ouvre au lieu d'en créer une seconde (unicité group_id + session_date conservée).
+- Bouton visible « Nouvelle séance » sur l'écran du cercle / des séances.
+
+EF-151 Sélection d'une partie isolée
+- Dans la saisie d'une récitation sur un hizb divisé (1/4, 1/8, 1/16), un clic sur une partie ne sélectionne QUE cette partie (pas de remplissage automatique depuis la partie 1).
+- On peut sélectionner plusieurs parties non contiguës (clics successifs, re-clic pour désélectionner).
+- La carte des 60 hizbs et l'avancement comptent exactement les parties récitées.
+
+ES-34 Zéro régression : tests existants verts + nouveaux tests ; migration additive uniquement s'il en faut une ; interface FR et AR.
+
+EF-152 Vue séance unique (présences intégrées)
+- Supprimer la page séparée de saisie des absences : un clic sur une séance affiche tous les élèves du cercle.
+- Un élève ayant au moins une récitation dans la séance est marqué « présent » automatiquement.
+- Les autres restent en gris (statut « à confirmer ») jusqu'à confirmation présent/absent en un clic.
+- Retirer les gros boutons qui occupent toute la page ; écran épuré.
+
+EF-153 Chaque vue ouvre sur une synthèse logique (principe appliqué partout)
+- Vue cercle : liste des élèves avec statistiques (nombre de hizbs mémorisés, dernière récitation, assiduité).
+- Vue séance : élèves du cercle présents/à confirmer/absents, récitations de la séance.
+- Selon le rôle : pour le prof, ne pas afficher la colonne « professeur » ; pour le directeur (center_admin), un même jour peut avoir plusieurs séances (une par prof/cercle), affichées avec le nom du prof.
+- Même logique pour les listes cercles, séances, élèves : l'essentiel d'abord, le détail ensuite.
