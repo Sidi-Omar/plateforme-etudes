@@ -966,6 +966,10 @@
     "circle16": "16 seizièmes"
   },
   "chrome": {
+    "palette": "Palette de couleurs",
+    "paletteBlue": "Bleu",
+    "paletteGraphite": "Noir et gris",
+    "paletteRose": "Rose",
     "menu": "Menu",
     "collapse": "Replier le menu",
     "expand": "Déplier le menu",

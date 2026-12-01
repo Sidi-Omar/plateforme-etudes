@@ -16,7 +16,7 @@ export function CenterMark({
   return (
     <span
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-[#1F3A5F] text-sm font-semibold text-white ring-2 ring-[#2A9D8F]",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground ring-2 ring-brand-accent",
         className,
       )}
       aria-hidden

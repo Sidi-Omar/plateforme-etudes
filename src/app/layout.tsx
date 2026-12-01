@@ -6,6 +6,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { brandLabel } from "@/lib/brand";
 import { getPlatformBrand } from "@/server/brand";
 import { Pwa } from "@/components/pwa";
+import { PALETTE_BOOT_SCRIPT } from "@/lib/palette";
 import "./globals.css";
 
 const notoSans = localFont({
@@ -56,7 +57,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={direction(locale)} className={`${notoSans.variable} ${notoNaskh.variable}`}>
+    <html lang={locale} dir={direction(locale)} className={`${notoSans.variable} ${notoNaskh.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <I18nProvider locale={locale} dict={dictionaries[locale]}>
           {children}

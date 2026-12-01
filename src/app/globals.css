@@ -17,6 +17,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-brand-accent: var(--brand-accent);
   --font-sans: var(--font-sans-fr), var(--font-sans-ar), sans-serif;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -24,6 +28,13 @@
 }
 
 :root {
+  font-size: 16px;
+}
+
+/* 1.2.5: three palettes. Every chrome colour reads these tokens; the selector is not limited to <html>
+   so a swatch can preview another palette by carrying its own data-palette attribute. */
+:root,
+[data-palette="blue"] {
   --background: #f4f6f9;
   --foreground: #1f2933;
   --card: #ffffff;
@@ -36,11 +47,60 @@
   --muted-foreground: #5b6573;
   --accent: #e6f4f2;
   --accent-foreground: #17675d;
+  --brand-accent: #2a9d8f;
   --destructive: #8f2d2d;
   --border: #e2e8f0;
   --input: #d5dce6;
   --ring: #1f3a5f;
-  font-size: 16px;
+  --sidebar: #1f3a5f;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-active: #2d4f7c;
+}
+
+[data-palette="graphite"] {
+  --background: #f5f5f6;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --primary: #27272a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #18181b;
+  --muted: #efeff1;
+  --muted-foreground: #5f5f68;
+  --accent: #ececee;
+  --accent-foreground: #3f3f46;
+  --brand-accent: #71717a;
+  --destructive: #8f2d2d;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #27272a;
+  --sidebar: #1c1c1f;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-active: #3a3a40;
+}
+
+[data-palette="rose"] {
+  --background: #fbf6f8;
+  --foreground: #2a1a21;
+  --card: #ffffff;
+  --card-foreground: #2a1a21;
+  --primary: #9d2a5b;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #2a1a21;
+  --muted: #f8ecf1;
+  --muted-foreground: #6e5562;
+  --accent: #fbe3ec;
+  --accent-foreground: #8a2350;
+  --brand-accent: #d9648f;
+  --destructive: #8f2d2d;
+  --border: #f0dfe6;
+  --input: #e4cbd6;
+  --ring: #9d2a5b;
+  --sidebar: #6e1f42;
+  --sidebar-foreground: #fbe9f0;
+  --sidebar-active: #8e3460;
 }
 
 html[lang="ar"] {
@@ -123,7 +183,7 @@ input, select, textarea, button {
 }
 
 .sidebar :focus-visible {
-  outline-color: #e2e8f0;
+  outline-color: var(--sidebar-foreground);
 }
 
 @media print {

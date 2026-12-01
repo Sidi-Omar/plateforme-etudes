@@ -966,6 +966,10 @@
     "circle16": "16 نصف ثمن"
   },
   "chrome": {
+    "palette": "لوحة الألوان",
+    "paletteBlue": "أزرق",
+    "paletteGraphite": "أسود ورمادي",
+    "paletteRose": "وردي",
     "menu": "القائمة",
     "collapse": "طي القائمة",
     "expand": "فتح القائمة",

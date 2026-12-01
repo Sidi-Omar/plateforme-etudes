@@ -7,6 +7,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  ChevronRight,
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
@@ -25,10 +26,11 @@ import { NavLink } from "./nav-link";
 import { LocaleSwitch } from "./locale-switch";
 import { CenterMark } from "./center-mark";
 import { PlatformMark } from "./platform-mark";
-import { roleStyle } from "@/lib/person";
 import type { Profile } from "@/lib/types";
 import { Button } from "./ui/button";
 import { NavBack } from "./nav-back";
+import { PaletteSwitch } from "./palette-switch";
+import { useDismiss } from "@/lib/use-dismiss";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   "/": LayoutDashboard,
@@ -133,17 +135,17 @@ export function AppFrame({
   return (
     <div className="app-viewport flex h-dvh min-h-0 flex-1">
       <aside
-        className={`sidebar no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-[#1F3A5F] px-2 py-4 text-[#E2E8F0] md:flex ${collapsed ? "w-[4.5rem]" : "w-64"}`}
+        className={`sidebar no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar px-2 py-4 text-sidebar-foreground md:flex ${collapsed ? "w-[4.5rem]" : "w-64"}`}
       >
         <Link href="/" className="mb-4 flex items-center gap-3 px-2">
           {platformMark ? <PlatformMark className="h-10 w-10 shrink-0" /> : <CenterMark name={center} src={markSrc} />}
-          {collapsed ? null : <span className="block min-w-0 truncate font-semibold text-[#E2E8F0]">{platformMark ? platform : center}</span>}
+          {collapsed ? null : <span className="block min-w-0 truncate font-semibold">{platformMark ? platform : center}</span>}
         </Link>
         <nav className="grid gap-1 overflow-y-auto" aria-label={menuLabel}>
           {nav(collapsed)}
         </nav>
         <div className="mt-auto grid gap-3 pt-4">
-          <p className={`flex items-center gap-2 px-2 text-xs text-[#E2E8F0] ${collapsed ? "sr-only" : ""}`}>
+          <p className={`flex items-center gap-2 px-2 text-xs ${collapsed ? "sr-only" : ""}`}>
             <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
               {platformMark ? null : <PlatformMark className="size-5" />}
             </AboutDialog>
@@ -155,45 +157,65 @@ export function AppFrame({
         </div>
       </aside>
       <div className="app-viewport flex h-dvh min-w-0 flex-1 flex-col" data-testid="app-column">
-        <header data-testid="app-header" className="no-print flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t-4 border-b border-t-[#1F3A5F] border-b-[#E2E8F0] bg-white px-3 py-2 sm:px-5 sm:py-3">
-          <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto">
+        {/* 1.2.5: two rows and a single bottom border. Row 1: identity and tools. Row 2 (muted): back, parent, breadcrumb. */}
+        <header data-testid="app-header" className="no-print shrink-0 border-b border-border bg-card text-card-foreground">
+          <div className="flex min-h-14 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5" data-testid="header-main">
             <Button type="button" variant="secondary" className="shrink-0 md:hidden" onClick={() => setDrawer(true)} aria-label={menuLabel}>
               <Menu className="size-4" aria-hidden />
               <span className="sr-only">{menuLabel}</span>
             </Button>
-            {platformMark ? <PlatformMark className="size-10 shrink-0 sm:size-[52px]" /> : <CenterMark name={center} src={markSrc} className="size-10 sm:size-[52px]" />}
-            <span className="hidden h-10 w-px shrink-0 bg-[#E2E8F0] sm:block" aria-hidden />
-            <div className="min-w-0">
-              <p className="truncate text-base leading-snug font-bold text-[#1F3A5F] sm:text-xl">{center}</p>
-              {motto ? <p className="truncate text-[13px] text-[#5B6573]">{motto}</p> : null}
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg" data-testid="header-brand">
+              {platformMark ? (
+                <PlatformMark className="size-[38px] shrink-0 rounded-[10px]" />
+              ) : (
+                <CenterMark name={center} src={markSrc} className="size-[38px] rounded-[10px] text-xs" />
+              )}
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] leading-tight font-bold text-primary sm:text-lg" data-testid="header-center">
+                  {center}
+                </span>
+                {motto ? <span className="hidden truncate text-xs text-muted-foreground sm:block">{motto}</span> : null}
+              </span>
+            </Link>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" data-testid="header-tools">
+              <PaletteSwitch />
+              <LocaleSwitch />
+              <AccountMenu who={who} person={person} accountLabel={accountLabel} accountHref={accountHref} logoutLabel={logoutLabel} />
             </div>
           </div>
-          <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0" data-testid="header-tools">
-            <LocaleSwitch />
-            <AccountMenu who={who} person={person} accountLabel={accountLabel} accountHref={accountHref} logoutLabel={logoutLabel} />
-          </div>
+          {pathname === "/sessions/learner" ? null : (
+            <div className="flex min-h-12 items-center gap-2 bg-muted px-3 py-1.5 sm:gap-3 sm:px-5" data-testid="header-nav">
+              <Suspense fallback={null}>
+                <NavBack backLabel={backLabel} parentLabel={parentLabel} />
+              </Suspense>
+              <nav aria-label={crumbLabel} className="min-w-0 flex-1" data-testid="breadcrumb">
+                <ol className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+                  {crumbs.map((crumb, index) => {
+                    const last = index === crumbs.length - 1;
+                    return (
+                      <li key={crumb.href} className={`flex items-center gap-1 ${last ? "min-w-0" : "shrink-0"}`}>
+                        {index > 0 ? <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:rotate-180" aria-hidden /> : null}
+                        <Link
+                          href={crumb.href}
+                          aria-current={last ? "page" : undefined}
+                          className={`truncate underline-offset-2 hover:underline ${last ? "font-semibold text-foreground" : ""}`}
+                        >
+                          {crumb.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            </div>
+          )}
         </header>
-        {pathname === "/sessions/learner" ? null : (
-        <nav aria-label={crumbLabel} className="no-print flex shrink-0 flex-wrap items-center gap-1 border-b border-border/60 px-4 py-2 text-sm text-muted-foreground">
-          {crumbs.map((crumb, index) => (
-            <span key={crumb.href} className="inline-flex items-center gap-1">
-              {index > 0 ? <span aria-hidden>/</span> : null}
-              <Link href={crumb.href} className="underline-offset-2 hover:underline">
-                {crumb.label}
-              </Link>
-            </span>
-          ))}
-          <Suspense fallback={null}>
-            <NavBack backLabel={backLabel} parentLabel={parentLabel} />
-          </Suspense>
-        </nav>
-        )}
         <main className="app-scroll min-h-0 flex-1 overflow-auto px-4 py-4">{children}</main>
       </div>
       {drawer ? (
         <div className="no-print fixed inset-0 z-40 md:hidden">
           <button type="button" className="absolute inset-0 bg-foreground/40" aria-label={menuLabel} onClick={() => setDrawer(false)} />
-          <aside className="sidebar absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col gap-3 bg-[#1F3A5F] p-4 text-[#E2E8F0] shadow-lg">
+          <aside className="sidebar absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col gap-3 bg-sidebar p-4 text-sidebar-foreground shadow-lg">
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-3 font-semibold">
                 {platformMark ? <PlatformMark className="h-10 w-10 shrink-0" /> : <CenterMark name={center} src={markSrc} />}
@@ -205,7 +227,7 @@ export function AppFrame({
               </Button>
             </div>
             <nav className="grid gap-1 overflow-y-auto">{nav(false)}</nav>
-            <p className="mt-auto flex items-center gap-2 px-2 pt-2 text-xs text-[#E2E8F0]">
+            <p className="mt-auto flex items-center gap-2 px-2 pt-2 text-xs">
               <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
                 {platformMark ? null : <PlatformMark className="size-5" />}
               </AboutDialog>
@@ -216,6 +238,13 @@ export function AppFrame({
     </div>
   );
 }
+
+// 1.2.5: role colours come from the palette tokens, so the pill follows the chosen palette.
+const ROLE_BADGE: Partial<Record<Profile["role"], string>> = {
+  super_admin: "bg-primary text-primary-foreground",
+  center_admin: "bg-accent text-accent-foreground",
+  teacher: "bg-muted text-foreground ring-1 ring-border",
+};
 
 function AccountMenu({
   who,
@@ -229,12 +258,14 @@ function AccountMenu({
   logoutLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const style = roleStyle(person.role);
+  const root = useDismiss(open, () => setOpen(false));
+  const badge = ROLE_BADGE[person.role] ?? "bg-muted text-muted-foreground";
+  const initial = Array.from(person.name.trim())[0]?.toLocaleUpperCase() ?? "•";
   return (
-    <div className="relative">
+    <div ref={root} className="relative">
       <button
         type="button"
-        className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-[#D5DCE6] bg-white px-3 py-1 text-start text-[#1F3A5F] transition-colors hover:border-[#2A9D8F]"
+        className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card p-1 text-start text-foreground transition-colors hover:bg-muted sm:pe-3"
         aria-label={who}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -242,18 +273,28 @@ function AccountMenu({
         data-role={person.role}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className="text-sm font-semibold break-words" data-testid="account-name">{person.name}</span>
-          <span className={`mt-0.5 w-fit rounded-full px-2 py-px text-[11px] font-medium ${style.badge}`} data-testid="account-role">{person.roleLabel}</span>
+        <span
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+          aria-hidden
+          data-testid="account-initial"
+        >
+          {initial}
+        </span>
+        {/* On a phone only the initial shows; name and role stay for screen readers and tests. */}
+        <span className="flex min-w-0 flex-col leading-tight max-sm:sr-only">
+          <span className="max-w-40 truncate text-sm font-semibold" data-testid="account-name">{person.name}</span>
+          <span className={`mt-0.5 w-fit rounded-full px-2 py-px text-[11px] font-medium ${badge}`} data-testid="account-role">{person.roleLabel}</span>
         </span>
       </button>
       {open ? (
-        // 1.2.3: on a phone the card sits at the start of the row, so the menu opens toward the screen (Sortir stays visible).
-        <div role="menu" data-testid="account-menu" className="absolute start-0 z-30 mt-1 grid min-w-60 gap-3 rounded-lg bg-card p-3 shadow-md sm:start-auto sm:end-0">
+        <div role="menu" data-testid="account-menu" className="absolute end-0 z-30 mt-1 grid min-w-60 max-w-[calc(100vw-1.5rem)] gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-md">
           <div className="flex items-center gap-3">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground" aria-hidden>
+              {initial}
+            </span>
             <div className="min-w-0">
-              <p className="font-semibold break-words text-[#1F3A5F]">{person.name}</p>
-              <p className={`mt-0.5 w-fit rounded-full px-2 py-px text-xs font-medium ${style.badge}`}>{person.roleLabel}</p>
+              <p className="font-semibold break-words text-primary">{person.name}</p>
+              <p className={`mt-0.5 w-fit rounded-full px-2 py-px text-xs font-medium ${badge}`}>{person.roleLabel}</p>
             </div>
           </div>
           <form action={logout}>

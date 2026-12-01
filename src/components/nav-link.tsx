@@ -21,7 +21,7 @@ export function NavLink({
       className={cn(
         "flex items-center rounded-md border-s-[3px]",
         compact ? "min-h-11 justify-center gap-0 px-2" : "min-h-11 gap-2 px-3",
-        active ? "border-[#2A9D8F] bg-[#2D4F7C] text-white" : "border-transparent text-[#E2E8F0] hover:bg-white/10",
+        active ? "border-brand-accent bg-sidebar-active text-white" : "border-transparent text-sidebar-foreground hover:bg-white/10",
       )}
     >
       {children}
