@@ -31,6 +31,7 @@ import { Button } from "./ui/button";
 import { NavBack } from "./nav-back";
 import { PaletteSwitch } from "./palette-switch";
 import { useDismiss } from "@/lib/use-dismiss";
+import { personInitials } from "@/lib/initials";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   "/": LayoutDashboard,
@@ -145,6 +146,11 @@ export function AppFrame({
           {nav(collapsed)}
         </nav>
         <div className="mt-auto grid gap-3 pt-4">
+          {collapsed ? null : (
+            <div className="px-2" data-testid="sidebar-locale">
+              <LocaleSwitch />
+            </div>
+          )}
           <p className={`flex items-center gap-2 px-2 text-xs ${collapsed ? "sr-only" : ""}`}>
             <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
               {platformMark ? null : <PlatformMark className="size-5" />}
@@ -188,6 +194,8 @@ export function AppFrame({
               <Suspense fallback={null}>
                 <NavBack backLabel={backLabel} parentLabel={parentLabel} />
               </Suspense>
+              {/* Req-167.a: on the home page the lone « Tableau de bord » crumb would repeat the page title. */}
+              {crumbs.length > 1 ? (
               <nav aria-label={crumbLabel} className="min-w-0 flex-1" data-testid="breadcrumb">
                 <ol className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
                   {crumbs.map((crumb, index) => {
@@ -207,6 +215,7 @@ export function AppFrame({
                   })}
                 </ol>
               </nav>
+              ) : null}
             </div>
           )}
         </header>
@@ -227,6 +236,9 @@ export function AppFrame({
               </Button>
             </div>
             <nav className="grid gap-1 overflow-y-auto">{nav(false)}</nav>
+            <div className="px-2" data-testid="drawer-locale">
+              <LocaleSwitch />
+            </div>
             <p className="mt-auto flex items-center gap-2 px-2 pt-2 text-xs">
               <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
                 {platformMark ? null : <PlatformMark className="size-5" />}
@@ -260,7 +272,7 @@ function AccountMenu({
   const [open, setOpen] = useState(false);
   const root = useDismiss(open, () => setOpen(false));
   const badge = ROLE_BADGE[person.role] ?? "bg-muted text-muted-foreground";
-  const initial = Array.from(person.name.trim())[0]?.toLocaleUpperCase() ?? "•";
+  const initial = personInitials(person.name);
   return (
     <div ref={root} className="relative">
       <button

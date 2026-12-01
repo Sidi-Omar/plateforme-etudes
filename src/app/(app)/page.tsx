@@ -6,7 +6,7 @@ import { PortalHome } from "@/components/portal-home";
 import { formatDate, formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
 import { canManage, dashboardData, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
-import { Input } from "@/components/ui/input";
+import { MonthFilter } from "@/components/month-filter";
 import { Button } from "@/components/ui/button";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
 
@@ -123,19 +123,9 @@ export default async function DashboardPage({
   const head = "bg-[#1F3A5F] text-white";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <PageHeader
-        title={ctx.t("dashboard.title")}
-        action={manage ? <PrimaryLink href="/payments/new">{ctx.t("payment.new")}</PrimaryLink> : null}
-      />
-      <form method="get" className="flex flex-wrap items-center gap-2">
-        <label className="text-sm text-muted-foreground" htmlFor="dashboard-month">
-          {ctx.t("dashboard.month")}
-        </label>
-        <Input id="dashboard-month" name="month" type="month" dir="ltr" defaultValue={month.month} max={ctx.today.iso.slice(0, 7)} className="w-auto" />
-        <Button type="submit" variant="secondary">
-          {ctx.t("dashboard.show")}
-        </Button>
-      </form>
+      {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change. */}
+      <PageHeader title={ctx.t("dashboard.title")} />
+      <MonthFilter label={ctx.t("dashboard.month")} value={month.month} max={ctx.today.iso.slice(0, 7)} />
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4" data-testid="month-summary">
         <StatCard
           label={ctx.t("dashboard.mSessions")}

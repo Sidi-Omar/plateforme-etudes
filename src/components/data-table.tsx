@@ -262,10 +262,16 @@ export function DataTable({
                 )}
               </p>
             ))}
-            {row.action ? (
-              <Link href={row.action.href} className="mt-2 inline-flex min-h-11 items-center text-primary">
-                {row.action.label}
-              </Link>
+            {/* Req-09.1c: on a phone each card carries the same view / edit / delete actions as the table row. */}
+            {row.icons?.length || row.action ? (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2" data-testid="card-actions">
+                {row.action ? (
+                  <Link href={row.action.href} className="inline-flex min-h-11 items-center text-primary">
+                    {row.action.label}
+                  </Link>
+                ) : <span />}
+                {row.icons?.length ? <RowActions icons={row.icons} /> : null}
+              </div>
             ) : null}
           </article>
         ))}

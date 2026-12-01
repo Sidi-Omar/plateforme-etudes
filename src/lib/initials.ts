@@ -18,3 +18,17 @@ export function centerInitials(name: string): string {
   if (!letters) return "•";
   return /[A-Za-z]/.test(letters) ? letters.toUpperCase() : letters;
 }
+
+/** Req-07.1: up to two initials of a person (first and last word), « ال » skipped as for centers. */
+export function personInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  const letters = picked
+    .map((word) => {
+      const bare = word.startsWith("ال") && Array.from(word).length > 2 ? word.slice(2) : word;
+      return Array.from(bare)[0] ?? "";
+    })
+    .join("");
+  if (!letters) return "•";
+  return /[A-Za-z]/.test(letters) ? letters.toUpperCase() : letters;
+}

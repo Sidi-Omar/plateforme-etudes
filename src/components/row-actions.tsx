@@ -21,7 +21,7 @@ export type RowIcon = {
   };
 };
 
-const ICON = "inline-flex size-9 items-center justify-center rounded-md text-[#1F3A5F] hover:bg-[#E7EDF3]";
+const ICON = "inline-flex size-9 items-center justify-center rounded-md text-primary hover:bg-accent";
 
 export function RowActions({ icons }: { icons: RowIcon[] }) {
   return (
