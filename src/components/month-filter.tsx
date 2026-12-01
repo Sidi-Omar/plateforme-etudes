@@ -18,7 +18,8 @@ export function MonthFilter({ label, value, max }: { label: string; value: strin
         max={max}
         className="w-auto"
         onChange={(event) => {
-          if (event.currentTarget.value) event.currentTarget.form?.requestSubmit();
+          // Browsers without a month picker show a text field: submit only once a full YYYY-MM is typed.
+          if (/^\d{4}-(0[1-9]|1[0-2])$/.test(event.currentTarget.value)) event.currentTarget.form?.requestSubmit();
         }}
       />
     </form>
