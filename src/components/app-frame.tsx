@@ -159,7 +159,7 @@ export function AppFrame({
       <div className="app-viewport flex h-dvh min-w-0 flex-1 flex-col" data-testid="app-column">
         {/* 1.2.5: two rows and a single bottom border. Row 1: identity and tools. Row 2 (muted): back, parent, breadcrumb. */}
         <header data-testid="app-header" className="no-print shrink-0 border-b border-border bg-card text-card-foreground">
-          <div className="flex min-h-14 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5" data-testid="header-main">
+          <div className="flex min-h-12 items-center gap-2 px-3 py-1.5 sm:min-h-14 sm:gap-3 sm:py-2 sm:px-5" data-testid="header-main">
             <Button type="button" variant="secondary" className="shrink-0 md:hidden" onClick={() => setDrawer(true)} aria-label={menuLabel}>
               <Menu className="size-4" aria-hidden />
               <span className="sr-only">{menuLabel}</span>
@@ -184,7 +184,7 @@ export function AppFrame({
             </div>
           </div>
           {pathname === "/sessions/learner" ? null : (
-            <div className="flex min-h-12 items-center gap-2 bg-muted px-3 py-1.5 sm:gap-3 sm:px-5" data-testid="header-nav">
+            <div className="flex min-h-10 items-center gap-2 bg-muted px-3 py-1 sm:min-h-12 sm:py-1.5 sm:gap-3 sm:px-5" data-testid="header-nav">
               <Suspense fallback={null}>
                 <NavBack backLabel={backLabel} parentLabel={parentLabel} />
               </Suspense>
@@ -265,7 +265,7 @@ function AccountMenu({
     <div ref={root} className="relative">
       <button
         type="button"
-        className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card p-1 text-start text-foreground transition-colors hover:bg-muted sm:pe-3"
+        className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card p-0.5 text-start sm:p-1 text-foreground transition-colors hover:bg-muted sm:pe-3"
         aria-label={who}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -274,7 +274,7 @@ function AccountMenu({
         onClick={() => setOpen((value) => !value)}
       >
         <span
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm sm:size-9 font-semibold text-primary-foreground"
           aria-hidden
           data-testid="account-initial"
         >
