@@ -9,7 +9,7 @@ import { canManage, levelSettings, listEstablishments, listGrades, listKinds, re
 import { displayName } from "@/lib/names";
 
 const TABLE = "w-full border-collapse text-sm";
-const TH = "border-b border-border bg-[#F4F6F9] px-2 py-1.5 text-start text-xs font-medium text-[#5B6573]";
+const TH = "border-b border-border bg-muted px-2 py-1.5 text-start text-xs font-medium text-muted-foreground";
 const TD = "border-b border-border px-2 py-1";
 const CELL = "min-h-8 h-8 py-1 text-sm";
 
@@ -121,7 +121,7 @@ export default async function PedagogyPage({
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-[#FAFBFC]">
+                  <tr className="bg-muted">
                     <td className={TD}>
                       <Input className={CELL} name="new_tier_fr" placeholder={ctx.t("level.addTier")} aria-label={ctx.t("pedagogy.labelFr")} />
                     </td>
@@ -195,7 +195,7 @@ export default async function PedagogyPage({
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-[#FAFBFC]">
+                  <tr className="bg-muted">
                     <td className={TD}>
                       <Input className={CELL} name="new_label_fr" placeholder={ctx.t("pedagogy.add")} aria-label={ctx.t("pedagogy.labelFr")} />
                     </td>

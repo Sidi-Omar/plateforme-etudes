@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva("inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium", {
   variants: {
     variant: {
-      default: "border-transparent bg-[#E6F4F2] text-[#17675D]",
-      brass: "border-transparent bg-[#E6F4F2] text-[#17675D]",
-      muted: "border-transparent bg-[#F4F6F9] text-[#5B6573]",
+      default: "border-transparent bg-accent text-accent-foreground",
+      brass: "border-transparent bg-accent text-accent-foreground",
+      muted: "border-transparent bg-muted text-muted-foreground",
       danger: "border-transparent bg-[#F8E8E8] text-[#8F2D2D]",
     },
   },

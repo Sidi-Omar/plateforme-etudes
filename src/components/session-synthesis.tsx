@@ -83,7 +83,7 @@ export function SessionSynthesisView({ synthesis }: { synthesis: SessionSynthesi
               <span className="block text-lg leading-tight font-bold" style={{ color: LOOK[item.kind].ink }} data-testid={`synth-count-${item.kind}`}>
                 {item.value}
               </span>
-              <span className="block text-xs leading-tight text-[#4A5A72]">{item.label}</span>
+              <span className="block text-xs leading-tight text-muted-foreground">{item.label}</span>
             </span>
           </div>
         ))}
@@ -111,7 +111,7 @@ function Section({ kind, rows }: { kind: Kind; rows: SynthesisRow[] }) {
           aria-expanded={open}
           aria-label={t(open ? "synth.fold" : "synth.unfold")}
           data-testid={`synth-toggle-${kind}`}
-          className="-m-1.5 inline-flex shrink-0 items-center justify-center bg-transparent p-1.5 text-[#5C6B80]"
+          className="-m-1.5 inline-flex shrink-0 items-center justify-center bg-transparent p-1.5 text-muted-foreground"
         >
           <svg viewBox="0 0 10 10" width={9} height={9} className={`transition-transform ${rotation}`} aria-hidden>
             <path d="M2 1 L8 5 L2 9 Z" fill="currentColor" />
@@ -127,21 +127,21 @@ function Section({ kind, rows }: { kind: Kind; rows: SynthesisRow[] }) {
       </div>
       {open ? (
         rows.length === 0 ? (
-          <p className="border-t border-[#E3E8F0] px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
+          <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
         ) : (
           <ul>
             {rows.map((row) => {
               const name = displayName(row, locale);
               const other = locale === "ar" ? row.fullName : row.fullNameAr;
               return (
-                <li key={row.id} className="flex min-w-0 items-center gap-2.5 border-t border-[#E3E8F0] px-3 py-2" data-testid="synth-row">
+                <li key={row.id} className="flex min-w-0 items-center gap-2.5 border-t border-border px-3 py-2" data-testid="synth-row">
                   <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold" style={{ background: LOOK[kind].tint, color: LOOK[kind].ink }}>
                     {initialsOf(row.fullName || row.fullNameAr)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] leading-tight font-semibold">{name}</span>
                     {other && other !== name ? (
-                      <bdi className="block truncate text-[12.5px] leading-tight text-[#4A5A72]" dir={locale === "ar" ? "ltr" : "rtl"}>
+                      <bdi className="block truncate text-[12.5px] leading-tight text-muted-foreground" dir={locale === "ar" ? "ltr" : "rtl"}>
                         {other}
                       </bdi>
                     ) : null}

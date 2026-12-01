@@ -82,7 +82,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[#1F3A5F] text-white">
+                <tr className="bg-primary text-white">
                   <th className="px-3 py-2 text-start font-medium">{ctx.t("config.teacher")}</th>
                   <th className="px-3 py-2 text-end font-medium">{ctx.t("presence.sessions")}</th>
                   <th className="px-3 py-2 text-start font-medium">{ctx.t("presence.title")}</th>
@@ -98,10 +98,10 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                           row.present === true
-                            ? "bg-[#E6F4F2] text-[#1F6F66]"
+                            ? "bg-accent text-accent-foreground"
                             : row.present === false
                               ? "bg-[#FDECEC] text-[#9B2C2C]"
-                              : "bg-[#F4F6F9] text-[#5B6573]"
+                              : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {ctx.t(row.present === true ? "presence.present" : row.present === false ? "presence.absent" : "presence.none")}

@@ -56,7 +56,7 @@ export function StatCard({
         <span className="block text-xl leading-tight font-bold max-sm:text-lg break-words" style={{ color: colors.ink }} data-testid={testId}>
           {value}
         </span>
-        <span className="block text-[13px] leading-tight text-[#4A5A72] max-sm:text-xs">{label}</span>
+        <span className="block text-[13px] leading-tight text-muted-foreground max-sm:text-xs">{label}</span>
         {detail ? (
           <span className="mt-0.5 block text-[12px] leading-tight font-medium" style={{ color: colors.ink }} data-testid={testId ? `${testId}-detail` : undefined}>
             {detail}

@@ -83,7 +83,7 @@ export default async function LearnerAdvancePage({
       <h1 data-testid="sheet-learner-name" className="text-2xl font-semibold text-foreground">
         {name}
       </h1>
-      <p className="mb-4 text-sm text-[#5C6B80]">{circleName}</p>
+      <p className="mb-4 text-sm text-muted-foreground">{circleName}</p>
       {showForm ? (
         <HizbEntry
           groupId={groupId}
@@ -109,10 +109,10 @@ export default async function LearnerAdvancePage({
             {summary}
           </p>
           <section data-testid="last-recitation" className="card-edu p-4">
-            <h2 className="text-sm font-medium text-[#1F3A5F]">{ctx.t("advance.last")}</h2>
+            <h2 className="text-sm font-medium text-primary">{ctx.t("advance.last")}</h2>
             {latest ? (
               <div className="mt-2">
-                <p className="text-xs text-[#5C6B80]">{formatDate(latest.on, ctx.locale)}</p>
+                <p className="text-xs text-muted-foreground">{formatDate(latest.on, ctx.locale)}</p>
                 <RecitationLine
                   text={lineOf(latest.portion, latest.labelFr, latest.labelAr, ctx.locale)}
                   locale={ctx.locale}
@@ -126,14 +126,14 @@ export default async function LearnerAdvancePage({
           {cancelled ? (
             <p className="text-sm text-muted-foreground">{ctx.t("session.statusCancelled")}</p>
           ) : (
-            <Link href={`${base}&recite=1`} data-testid="recite-button" className="flex min-h-11 w-full items-center justify-center rounded-md bg-[#1F3A5F] text-sm font-medium text-white no-underline">
+            <Link href={`${base}&recite=1`} data-testid="recite-button" className="flex min-h-11 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-white no-underline">
               {ctx.t("advance.recite")}
             </Link>
           )}
-          <div className="flex flex-wrap gap-3 text-xs text-[#5C6B80]">
+          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-[#1F8F7E]" />{ctx.t("advance.acquired")}</span>
             <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-[#F3E6C4]" />{ctx.t("advance.started")}</span>
-            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-[#E7EDF3]" />{ctx.t("advance.empty")}</span>
+            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-muted" />{ctx.t("advance.empty")}</span>
           </div>
           <HizbMap
             cells={cells}
@@ -144,12 +144,12 @@ export default async function LearnerAdvancePage({
             }}
           />
           <section data-testid="recitation-history" className="grid gap-2">
-            <h2 className="text-sm font-medium text-[#1F3A5F]">{ctx.t("advance.history")}</h2>
+            <h2 className="text-sm font-medium text-primary">{ctx.t("advance.history")}</h2>
             {history.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("advance.none")}</p> : null}
             <ul className="grid gap-2">
               {history.map((record, index) => (
                 <li key={`${record.on}-${index}`}>
-                  <p className="text-xs text-[#5C6B80]">{formatDate(record.on, ctx.locale)}</p>
+                  <p className="text-xs text-muted-foreground">{formatDate(record.on, ctx.locale)}</p>
                   <RecitationLine
                     text={lineOf(record.portion, record.labelFr, record.labelAr, ctx.locale)}
                     locale={ctx.locale}

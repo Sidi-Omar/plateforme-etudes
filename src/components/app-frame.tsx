@@ -195,11 +195,11 @@ export function AppFrame({
                 <NavBack backLabel={backLabel} parentLabel={parentLabel} />
               </Suspense>
               {/* Req-167.a: on the home page the lone « Tableau de bord » crumb would repeat the page title. */}
-              {crumbs.length > 1 ? (
+              {crumbs.length > 1 || pathname !== "/" ? (
               <nav aria-label={crumbLabel} className="min-w-0 flex-1" data-testid="breadcrumb">
                 <ol className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
                   {crumbs.map((crumb, index) => {
-                    const last = index === crumbs.length - 1;
+                    const last = index === crumbs.length - 1 && crumb.href === pathname;
                     return (
                       <li key={crumb.href} className={`flex items-center gap-1 ${last ? "min-w-0" : "shrink-0"}`}>
                         {index > 0 ? <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:rotate-180" aria-hidden /> : null}
@@ -295,7 +295,7 @@ function AccountMenu({
         {/* On a phone only the initial shows; name and role stay for screen readers and tests. */}
         <span className="flex min-w-0 flex-col leading-tight max-sm:sr-only">
           <span className="max-w-40 truncate text-sm font-semibold" data-testid="account-name">{person.name}</span>
-          <span className={`mt-0.5 w-fit rounded-full px-2 py-px text-[11px] font-medium ${badge}`} data-testid="account-role">{person.roleLabel}</span>
+          <span className={`mt-0.5 w-fit rounded-full px-2 py-px text-xs font-medium ${badge}`} data-testid="account-role">{person.roleLabel}</span>
         </span>
       </button>
       {open ? (

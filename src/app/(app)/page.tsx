@@ -7,7 +7,7 @@ import { formatDate, formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
 import { canManage, dashboardData, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
 import { MonthFilter } from "@/components/month-filter";
-import { Button } from "@/components/ui/button";
+import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
 
 export default async function DashboardPage({
@@ -27,14 +27,14 @@ export default async function DashboardPage({
     const tagSa = ctx.locale === "ar" ? "ar-MA" : "fr-MA";
     const n = (value: number) => value.toLocaleString(tagSa);
     const sum = (pick: (center: (typeof all)[number]) => number) => centers.reduce((total, center) => total + pick(center), 0);
-    const headSa = "bg-[#1F3A5F] text-white";
+    const headSa = "bg-primary text-white";
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <PageHeader
           title={ctx.t("dashboard.platform")}
           action={<PrimaryLink href="/establishments">{ctx.t("establishment.new")}</PrimaryLink>}
         />
-        <form method="get" className="flex flex-wrap items-center gap-2" data-testid="platform-filter">
+        <AutoSubmitForm className="flex flex-wrap items-center gap-2" testId="platform-filter">
           <label className="text-sm text-muted-foreground" htmlFor="dashboard-center">
             {ctx.t("dashboard.centerFilter")}
           </label>
@@ -51,10 +51,7 @@ export default async function DashboardPage({
               </option>
             ))}
           </select>
-          <Button type="submit" variant="secondary">
-            {ctx.t("dashboard.show")}
-          </Button>
-        </form>
+        </AutoSubmitForm>
         <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-testid="platform-summary">
           <StatCard label={ctx.t("dashboard.centers")} value={n(centers.length)} href="/establishments" testId="platform-centers" tone="blue" icon="building" />
           <StatCard label={ctx.t("dashboard.staff")} value={n(sum((center) => center.directors + center.teachers))} testId="platform-staff" tone="teal" icon="people" />
@@ -120,7 +117,7 @@ export default async function DashboardPage({
   const kindLabel = (kind: string) => ctx.t(kind === "revision" ? "dashboard.kindRevision" : kind === "exam" ? "dashboard.kindExam" : "dashboard.kindNew");
   const base = `/?month=${month.month}`;
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
-  const head = "bg-[#1F3A5F] text-white";
+  const head = "bg-primary text-white";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change. */}
@@ -174,18 +171,18 @@ export default async function DashboardPage({
                 <li key={row.id} data-testid="month-session">
                   <Link
                     href={`/sessions?group=${row.groupId}&date=${row.date}&view=synthese`}
-                    className="block rounded-xl border border-border bg-card px-3 py-2.5 text-sm no-underline hover:border-[#2A9D8F]"
+                    className="block rounded-xl border border-border bg-card px-3 py-2.5 text-sm no-underline hover:border-brand-accent"
                   >
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-semibold text-primary">{formatDate(row.date, ctx.locale)}</span>
-                      <span className="font-medium text-[#1F3A5F]">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</span>
+                      <span className="font-medium text-primary">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</span>
                     </span>
                     {row.teacherName ? (
                       <span className="block text-[13px] text-muted-foreground">
                         {displayName({ fullName: row.teacherName, fullNameAr: row.teacherNameAr }, ctx.locale)}
                       </span>
                     ) : null}
-                    <span className="mt-1 block text-[13px] text-[#4A5A72]">
+                    <span className="mt-1 block text-[13px] text-muted-foreground">
                       {ctx.t("dashboard.sessionFigures", { present: count(row.present), absent: count(row.absent), n: count(row.recitations) })}
                     </span>
                   </Link>
@@ -218,7 +215,7 @@ export default async function DashboardPage({
                       {formatDate(row.date, ctx.locale)} · {circle({ name: row.groupName, nameAr: row.groupNameAr })}
                     </Link>
                   </span>
-                  <span className="mt-1 block text-[#1F3A5F]">
+                  <span className="mt-1 block text-primary">
                     <span className="font-medium">{kindLabel(row.kind)}</span>
                     {" : "}
                     {formatRecitation(row.portion, recitationGrade(row.gradeFr, row.gradeAr, ctx.locale), ctx.locale)}
@@ -238,7 +235,7 @@ export default async function DashboardPage({
               {ctx.t("dashboard.close")}
             </a>
           </div>
-          <div className="mb-3 inline-flex rounded-full bg-[#F4F6F9] p-1" data-testid="presence-view-toggle">
+          <div className="mb-3 inline-flex rounded-full bg-muted p-1" data-testid="presence-view-toggle">
             {(
               [
                 ["presence", `${base}&presence=1#presence-list`, ctx.t("dashboard.viewPresence"), !showAbsents],
@@ -250,7 +247,7 @@ export default async function DashboardPage({
                 href={href}
                 aria-current={on ? "page" : undefined}
                 data-testid={`presence-view-${key}`}
-                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${on ? "bg-white text-[#1F3A5F] shadow-sm" : "text-[#5C6B80]"}`}
+                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${on ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
               >
                 {label}
               </a>

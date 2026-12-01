@@ -18,12 +18,12 @@ export function personInitials(name: string): string {
 export function roleStyle(role: Profile["role"]): { avatar: string; badge: string } {
   switch (role) {
     case "super_admin":
-      return { avatar: "bg-[#1F3A5F] text-white ring-2 ring-[#D4AF37]", badge: "bg-[#1F3A5F] text-white" };
+      return { avatar: "bg-primary text-white ring-2 ring-[#D4AF37]", badge: "bg-primary text-white" };
     case "center_admin":
-      return { avatar: "bg-[#2A9D8F] text-white ring-2 ring-[#1F3A5F]/20", badge: "bg-[#2A9D8F] text-white" };
+      return { avatar: "bg-brand-accent text-white ring-2 ring-primary/20", badge: "bg-brand-accent text-white" };
     case "teacher":
-      return { avatar: "bg-[#E6F4F2] text-[#1F3A5F] ring-2 ring-[#2A9D8F]", badge: "bg-[#E6F4F2] text-[#1F6F66]" };
+      return { avatar: "bg-accent text-primary ring-2 ring-brand-accent", badge: "bg-accent text-accent-foreground" };
     default:
-      return { avatar: "bg-[#F4F6F9] text-[#1F3A5F] ring-2 ring-[#D5DCE6]", badge: "bg-[#F4F6F9] text-[#5B6573]" };
+      return { avatar: "bg-muted text-primary ring-2 ring-[#D5DCE6]", badge: "bg-muted text-muted-foreground" };
   }
 }

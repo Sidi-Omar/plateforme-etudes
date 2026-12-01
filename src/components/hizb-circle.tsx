@@ -76,15 +76,15 @@ export function HizbCircle({
           aria-label={previousLabel}
           disabled={viewHizb <= 1}
           onClick={() => onView(viewHizb - 1)}
-          className="inline-flex size-9 items-center justify-center rounded-full bg-[#F4F6F9] text-lg text-[#1F3A5F] shadow-sm disabled:opacity-40"
+          className="inline-flex size-9 items-center justify-center rounded-full bg-muted text-lg text-primary shadow-sm disabled:opacity-40"
         >
           ‹
         </button>
-        <label className="grid justify-items-center gap-1 text-xs text-[#8B97A8]">
+        <label className="grid justify-items-center gap-1 text-xs text-muted-foreground">
           <span>{hint}</span>
           <select
             aria-label={centerLabel}
-            className="min-h-9 rounded-full border border-[#E2E8F0] bg-white px-3 text-sm font-semibold text-[#1F3A5F]"
+            className="min-h-9 rounded-full border border-border bg-white px-3 text-sm font-semibold text-primary"
             value={viewHizb}
             onChange={(event) => onView(Number(event.target.value))}
           >
@@ -100,7 +100,7 @@ export function HizbCircle({
           aria-label={nextLabel}
           disabled={viewHizb >= 60}
           onClick={() => onView(viewHizb + 1)}
-          className="inline-flex size-9 items-center justify-center rounded-full bg-[#F4F6F9] text-lg text-[#1F3A5F] shadow-sm disabled:opacity-40"
+          className="inline-flex size-9 items-center justify-center rounded-full bg-muted text-lg text-primary shadow-sm disabled:opacity-40"
         >
           ›
         </button>
@@ -168,12 +168,12 @@ export function HizbCircle({
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           {initials ? (
-            <span className="flex size-8 items-center justify-center rounded-full bg-[#1F3A5F] text-[11px] font-semibold text-white">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
               {initials}
             </span>
           ) : null}
-          <span className={`${initials ? "mt-1" : ""} text-base font-semibold text-[#1F3A5F]`}>{centerLabel}</span>
-          {arabicName ? <span className="text-xs text-[#7B8794]">{arabicName}</span> : null}
+          <span className={`${initials ? "mt-1" : ""} text-base font-semibold text-primary`}>{centerLabel}</span>
+          {arabicName ? <span className="text-xs text-muted-foreground">{arabicName}</span> : null}
         </div>
       </div>
     </div>

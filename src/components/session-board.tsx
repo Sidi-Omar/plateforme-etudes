@@ -63,7 +63,7 @@ export function SessionBoard({
                 <input type="hidden" name="group_id" value={groupId} />
                 <input type="hidden" name="date" value={date} />
                 <input type="hidden" name="learner_id" value={learner.id} />
-                <button type="submit" className="min-h-9 rounded-full bg-[#1F3A5F] px-3 text-xs text-white">
+                <button type="submit" className="min-h-9 rounded-full bg-primary px-3 text-xs text-white">
                   {t("session.include")}
                 </button>
               </form>
@@ -76,13 +76,13 @@ export function SessionBoard({
             ) : null}
             {!learner.pendingJoin && state === "absent" ? (
               <span className="flex items-center gap-2" data-testid="presence-absent">
-                <span className="rounded-full bg-[#F4F6F9] px-3 py-1 text-xs text-[#5C6B80]">{t("attendance.absent")}</span>
+                <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{t("attendance.absent")}</span>
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="present" label={t("attendance.present")} />
               </span>
             ) : null}
             {!learner.pendingJoin && state === "pending" ? (
               <span className="flex items-center gap-1">
-                <span className="rounded-full bg-[#E7EDF3] px-2 py-1 text-xs text-[#5C6B80]">{t("session.pending")}</span>
+                <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">{t("session.pending")}</span>
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="present" label={t("attendance.present")} />
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="absent" label={t("attendance.absent")} />
               </span>
@@ -114,7 +114,7 @@ function MarkButton({
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="learner_ids" value={learnerId} />
       <input type="hidden" name={`status_${learnerId}`} value={status} />
-      <button type="submit" className="min-h-9 rounded-full border border-border px-3 text-xs text-[#1F3A5F]">
+      <button type="submit" className="min-h-9 rounded-full border border-border px-3 text-xs text-primary">
         {label}
       </button>
     </form>

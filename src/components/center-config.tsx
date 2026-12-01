@@ -12,7 +12,7 @@ import type { CenterConfig } from "@/server/center-config";
 import { addRestDate, deleteFeeTier, deleteRestDate, saveFeeTiers, saveFrequencies, saveRestDays, saveRevisionDelay } from "@/server/actions";
 
 const TABLE = "w-full border-collapse text-sm";
-const TH = "border-b border-border bg-[#F4F6F9] px-2 py-1.5 text-start text-xs font-medium text-[#5B6573]";
+const TH = "border-b border-border bg-muted px-2 py-1.5 text-start text-xs font-medium text-muted-foreground";
 const TD = "border-b border-border px-2 py-1";
 const CELL = "min-h-8 h-8 py-1 text-sm";
 
@@ -141,7 +141,7 @@ export function CenterConfigPanel({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[#FAFBFC]">
+              <tr className="bg-muted">
                 <td className={TD}>
                   <Input form="fee-form" className={CELL} name="new_fee_fr" placeholder={t("config.addFee")} aria-label={t("config.feeName")} />
                 </td>
@@ -213,7 +213,7 @@ export function CenterConfigPanel({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[#FAFBFC]">
+              <tr className="bg-muted">
                 <td className={TD}>
                   <Input form="rest-date-form" className={CELL} name="on_date" type="date" dir="ltr" required aria-label={t("config.date")} />
                 </td>

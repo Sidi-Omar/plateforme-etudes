@@ -106,14 +106,14 @@ export function HizbEntry({
       <input type="hidden" name="denom" value={fraction ?? ""} />
       <input type="hidden" name="parts" value={picked.join(",")} />
       <input type="hidden" name="hizb" value={viewHizb} />
-      <div className="inline-flex w-fit gap-1 rounded-full bg-[#F4F6F9] p-1">
+      <div className="inline-flex w-fit gap-1 rounded-full bg-muted p-1">
         {kinds.map((item) => (
           <button
             key={item.code}
             type="button"
             aria-pressed={kind === item.code}
             onClick={() => setKind(item.code === "revision" ? "revision" : "new")}
-            className={`min-h-11 rounded-full px-3 text-sm font-medium ${kind === item.code ? "bg-white text-[#1F3A5F] shadow-sm" : "text-[#8B97A8]"}`}
+            className={`min-h-11 rounded-full px-3 text-sm font-medium ${kind === item.code ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
           >
             {item.code === "new" ? t("sheet.kindNew") : item.code === "revision" ? t("sheet.kindRevision") : locale === "ar" ? item.labelAr : item.labelFr}
           </button>
@@ -131,7 +131,7 @@ export function HizbEntry({
       ) : (
       <>
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium text-[#1F3A5F]">{t("advance.cut")}</legend>
+        <legend className="text-sm font-medium text-primary">{t("advance.cut")}</legend>
         <div className="inline-flex w-fit max-w-full flex-wrap overflow-hidden rounded-full border border-border" data-testid="cut-choice">
           {portionsFor("new").map((item) => (
             <button
@@ -142,7 +142,7 @@ export function HizbEntry({
                 setChosen(item);
                 setPicked([]);
               }}
-              className={`min-h-11 px-3 text-sm font-medium ${chosen === item ? "bg-[#1F8F7E] text-white" : "bg-white text-[#1F3A5F]"}`}
+              className={`min-h-11 px-3 text-sm font-medium ${chosen === item ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
             >
               {t(NEW_CUT_LABEL[item])}
             </button>
@@ -224,18 +224,18 @@ export function HizbEntry({
       {strip ? (
         <p data-testid="portion-name" className="rounded-full bg-[#FBF6E8] px-3 py-2 text-sm text-[#8A6A2F]">
           {strip}
-          {hizbName ? <span className="ms-2 text-[#1F3A5F]">{hizbName}</span> : null}
+          {hizbName ? <span className="ms-2 text-primary">{hizbName}</span> : null}
         </p>
       ) : null}
       {fraction ? (
-        <div className="flex justify-center gap-2 text-[11px] text-[#8B97A8]">
+        <div className="flex justify-center gap-2 text-xs text-muted-foreground">
           <span>{t("sheet.legendDone")}</span>
           <span>{t("sheet.legendToday")}</span>
           <span>{t("sheet.legendNext")}</span>
         </div>
       ) : null}
       <div className="grid gap-2">
-        <p className="text-sm font-medium text-[#1F3A5F]">{t("sheet.appreciation")}</p>
+        <p className="text-sm font-medium text-primary">{t("sheet.appreciation")}</p>
         <div className="flex flex-wrap gap-2">
           {grades.map((grade) => {
             const selected = gradeId === grade.id;
@@ -245,7 +245,7 @@ export function HizbEntry({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setGradeId(grade.id)}
-                className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${selected ? "bg-[#1F8F7E] text-white" : "bg-[#F4F6F9] text-[#1F3A5F]"}`}
+                className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${selected ? "bg-[#1F8F7E] text-white" : "bg-muted text-primary"}`}
               >
                 {locale === "ar" ? grade.labelAr : grade.labelFr}
               </button>
@@ -268,7 +268,7 @@ type PickCell = { number: number; tone: "acquired" | "started" | "empty" };
 const PICK_TONE: Record<PickCell["tone"], string> = {
   acquired: "bg-[#1F8F7E] text-white",
   started: "bg-[#F3E6C4] text-[#6B5420]",
-  empty: "bg-[#E7EDF3] text-[#5C6B80]",
+  empty: "bg-muted text-muted-foreground",
 };
 
 /** 1.2.2b: ‹ Hizb N › plus a direct choice among the 60 hizbs (the grid of 1.2.1a), in both cut and verse modes. */
@@ -284,7 +284,7 @@ function HizbPicker({ hizb, cells, onPick }: { hizb: number; cells: PickCell[]; 
           aria-label={t("sheet.previousHizb")}
           disabled={hizb <= 1}
           onClick={() => onPick(hizb - 1)}
-          className="inline-flex size-11 items-center justify-center rounded-full bg-[#F4F6F9] text-lg text-[#1F3A5F] shadow-sm disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-full bg-muted text-lg text-primary shadow-sm disabled:opacity-40"
         >
           ‹
         </button>
@@ -293,7 +293,7 @@ function HizbPicker({ hizb, cells, onPick }: { hizb: number; cells: PickCell[]; 
           data-testid="hizb-picker-toggle"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 text-base font-semibold text-[#1F3A5F] shadow-sm"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 text-base font-semibold text-primary shadow-sm"
         >
           {t("sheet.hizbOf", { n: hizb })}
           <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -303,7 +303,7 @@ function HizbPicker({ hizb, cells, onPick }: { hizb: number; cells: PickCell[]; 
           aria-label={t("sheet.nextHizb")}
           disabled={hizb >= 60}
           onClick={() => onPick(hizb + 1)}
-          className="inline-flex size-11 items-center justify-center rounded-full bg-[#F4F6F9] text-lg text-[#1F3A5F] shadow-sm disabled:opacity-40"
+          className="inline-flex size-11 items-center justify-center rounded-full bg-muted text-lg text-primary shadow-sm disabled:opacity-40"
         >
           ›
         </button>
@@ -321,7 +321,7 @@ function HizbPicker({ hizb, cells, onPick }: { hizb: number; cells: PickCell[]; 
                 onPick(number);
                 setOpen(false);
               }}
-              className={`min-h-11 rounded-md text-sm font-semibold ${PICK_TONE[tone(number)]} ${number === hizb ? "ring-2 ring-[#1F3A5F] ring-offset-1" : ""}`}
+              className={`min-h-11 rounded-md text-sm font-semibold ${PICK_TONE[tone(number)]} ${number === hizb ? "ring-2 ring-primary ring-offset-1" : ""}`}
             >
               {number}
             </button>
@@ -377,8 +377,8 @@ function VerseFields({
         onClick={() => openSheet(which)}
         className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border bg-card px-3 text-start text-base ${open === which ? "border-[#1F8F7E] ring-2 ring-[#1F8F7E]/20" : "border-border"}`}
       >
-        <span dir="ltr" className="text-[#1F3A5F]">{value ? value.ayah : ""}</span>
-        <span className="truncate text-xs text-[#8B97A8]">{surahName(value)}</span>
+        <span dir="ltr" className="text-primary">{value ? value.ayah : ""}</span>
+        <span className="truncate text-xs text-muted-foreground">{surahName(value)}</span>
       </button>
     </div>
   );
@@ -449,10 +449,10 @@ function VerseSheet({
   };
   return (
     <div className="fixed inset-0 z-50" data-testid="verse-sheet">
-      <button type="button" aria-label={t("common.close")} className="absolute inset-0 bg-[#1F3A5F]/35" onClick={onClose} />
+      <button type="button" aria-label={t("common.close")} className="absolute inset-0 bg-primary/35" onClick={onClose} />
       <div role="dialog" aria-label={title} className="absolute inset-x-0 bottom-0 mx-auto max-w-lg rounded-t-3xl bg-white px-4 pt-3 pb-6 shadow-2xl">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D5DCE5]" />
-        <p className="mb-3 text-center text-base font-semibold text-[#1F3A5F]">{title}</p>
+        <p className="mb-3 text-center text-base font-semibold text-primary">{title}</p>
         <div className="grid grid-cols-2 gap-3">
           <SnapColumn
             label={t("advance.surah")}
@@ -510,7 +510,7 @@ function SnapColumn({
   }, [index, options]);
   return (
     <div className="grid gap-1" data-testid={testId} data-value={selected}>
-      <p className="text-center text-xs font-semibold uppercase tracking-wide text-[#5C6B80]">{label}</p>
+      <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <div className="relative h-[240px]">
         <div className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-12 -translate-y-1/2 rounded-xl border border-[#BFE6DE] bg-[#E8F6F3]" />
         <div
@@ -530,7 +530,7 @@ function SnapColumn({
               key={option.value}
               type="button"
               data-wheel-value={option.value}
-              className={`flex h-12 w-full snap-center items-center justify-center px-1 text-center text-sm ${option.value === selected ? "font-semibold text-[#1F3A5F]" : "text-[#8B97A8]"}`}
+              className={`flex h-12 w-full snap-center items-center justify-center px-1 text-center text-sm ${option.value === selected ? "font-semibold text-primary" : "text-muted-foreground"}`}
               onClick={() => onPick(option.value)}
             >
               {option.label}

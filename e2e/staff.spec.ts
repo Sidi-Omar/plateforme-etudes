@@ -16,7 +16,8 @@ async function login(page: Page, email: string) {
 }
 
 async function logout(page: Page) {
-  await page.getByRole("banner").getByRole("button", { name: "خروج" }).click();
+  await page.getByTestId("account-card").click();
+  await page.getByTestId("account-menu").getByRole("button", { name: "خروج" }).click();
   await page.waitForURL(/\/login$/);
 }
 

@@ -50,7 +50,7 @@ export function HizbMap<T extends MapCell>({
         const fraction = fractionOf(cell);
         const pressed = Boolean(onToggle && selected?.includes(cell.number));
         const className = pressed
-          ? "flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline ring-2 ring-inset ring-[#1F3A5F]"
+          ? "flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline ring-2 ring-inset ring-primary"
           : "flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline";
         const body = (
           <>

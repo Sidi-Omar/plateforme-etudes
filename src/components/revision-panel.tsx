@@ -90,7 +90,7 @@ export function RevisionPanel({
         <input key={draft.loaded} type="hidden" name={`rev_loaded_${learnerId}`} value={draft.loaded} />
       ))}
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium text-[#1F3A5F]">{t("advance.cut")}</legend>
+        <legend className="text-sm font-medium text-primary">{t("advance.cut")}</legend>
         <div className="inline-flex w-fit max-w-full flex-wrap overflow-hidden rounded-full border border-border" data-testid="revision-cut">
           {portionsFor("revision").map((item) => (
             <button
@@ -98,7 +98,7 @@ export function RevisionPanel({
               type="button"
               aria-pressed={cut === item}
               onClick={() => changeCut(item)}
-              className={`min-h-11 px-3 text-sm font-medium ${cut === item ? "bg-[#1F8F7E] text-white" : "bg-white text-[#1F3A5F]"}`}
+              className={`min-h-11 px-3 text-sm font-medium ${cut === item ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
             >
               {t(CUT_LABEL[item])}
             </button>
@@ -106,7 +106,7 @@ export function RevisionPanel({
         </div>
       </fieldset>
       <p className="text-sm text-muted-foreground">{t("sheet.revisionPick")}</p>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#5C6B80]" data-testid="revision-legend">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" data-testid="revision-legend">
         {(["unlearned", "due", "fresh"] as const).map((tone) => (
           <span key={tone} className="inline-flex items-center gap-1">
             <i className="size-3 rounded-sm" style={{ background: SWATCH[tone] }} />
@@ -129,7 +129,7 @@ export function RevisionPanel({
         const name = eighths.find((item) => item.hizb === hizb && item.thumn === 1)?.nameAr ?? "";
         return (
           <div key={hizb} data-testid={`revision-hizb-${hizb}`} className="grid min-w-0 gap-3 rounded-md border border-border p-3">
-            <p className="text-sm font-medium text-[#1F3A5F]">
+            <p className="text-sm font-medium text-primary">
               {t("sheet.hizbOf", { n: hizb })}
               {name ? <span className="ms-2 font-normal">{name}</span> : null}
             </p>
@@ -143,7 +143,7 @@ export function RevisionPanel({
                       type="button"
                       aria-pressed={on}
                       onClick={() => togglePart(hizb, part)}
-                      className={`min-h-11 min-w-11 rounded-md border px-3 text-sm ${on ? "border-[#1F8F7E] bg-[#1F8F7E] text-white" : "border-border bg-white text-[#1F3A5F]"}`}
+                      className={`min-h-11 min-w-11 rounded-md border px-3 text-sm ${on ? "border-[#1F8F7E] bg-[#1F8F7E] text-white" : "border-border bg-white text-primary"}`}
                     >
                       {part}
                     </button>
@@ -159,7 +159,7 @@ export function RevisionPanel({
               return (
                 <div key={key} data-testid={`revision-portion-${hizb}-${part}`} className="grid min-w-0 gap-2">
                   <input type="hidden" name={`rev_portion_${learnerId}`} value={key} />
-                  {cut > 1 ? <p className="text-sm text-[#1F3A5F]">{title}</p> : null}
+                  {cut > 1 ? <p className="text-sm text-primary">{title}</p> : null}
                   <div className="flex flex-wrap gap-2">
                     {grades.map((grade) => (
                       <button
@@ -167,7 +167,7 @@ export function RevisionPanel({
                         type="button"
                         aria-pressed={gradeId === grade.id}
                         onClick={() => setGradeOf({ ...gradeOf, [key]: grade.id })}
-                        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${gradeId === grade.id ? "bg-[#1F8F7E] text-white" : "bg-[#F4F6F9] text-[#1F3A5F]"}`}
+                        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${gradeId === grade.id ? "bg-[#1F8F7E] text-white" : "bg-muted text-primary"}`}
                       >
                         {locale === "ar" ? grade.labelAr : grade.labelFr}
                       </button>

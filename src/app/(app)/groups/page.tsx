@@ -25,7 +25,7 @@ export default async function GroupsPage() {
         <ul className="grid gap-2" data-testid="teacher-circles">
           {mine.map((group) => (
             <li key={group.id}>
-              <Link href={`/groups/${group.id}`} className="surface block card-edu px-4 py-3 no-underline hover:bg-[#E6F4F2]">
+              <Link href={`/groups/${group.id}`} className="surface block card-edu px-4 py-3 no-underline hover:bg-accent">
                 <span className="block font-semibold text-foreground">{displayName({ name: group.name, nameAr: group.nameAr }, ctx.locale)}</span>
                 <span className="block text-sm text-muted-foreground">
                   {[

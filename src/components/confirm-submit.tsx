@@ -43,7 +43,7 @@ export function ConfirmSubmit({
           aria-label={label}
           title={label}
           onClick={() => setOpen(true)}
-          className="inline-flex size-9 items-center justify-center rounded-md text-[#1F3A5F] hover:bg-[#E7EDF3]"
+          className="inline-flex size-9 items-center justify-center rounded-md text-primary hover:bg-muted"
         >
           <Trash2 className="size-4" aria-hidden />
         </button>

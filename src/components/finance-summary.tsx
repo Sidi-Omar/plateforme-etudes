@@ -45,9 +45,9 @@ function Fold({
         aria-expanded={open}
         aria-label={`${title} · ${t(open ? "synth.fold" : "synth.unfold")}`}
         data-testid={`finance-toggle-${id}`}
-        className="flex w-full items-center gap-2 bg-transparent px-3 py-2.5 text-start text-[15px] font-bold text-[#1F3A5F]"
+        className="flex w-full items-center gap-2 bg-transparent px-3 py-2.5 text-start text-[15px] font-bold text-primary"
       >
-        <span className="inline-flex shrink-0 text-[#5C6B80]">
+        <span className="inline-flex shrink-0 text-muted-foreground">
           <Triangle open={open} />
         </span>
         <span className="min-w-0 flex-1">{title}</span>
@@ -86,7 +86,7 @@ export function FinanceSummaryView({
   const [open, setOpen] = useState(true);
   const tierName = (tier: FinanceTier) => (locale === "ar" ? tier.labelAr?.trim() || tier.labelFr : tier.labelFr);
   return (
-    <section id="finance-summary" className="mb-6 scroll-mt-44 rounded-2xl bg-[#F4F6F9] p-3" data-testid="finance-summary" data-open={open ? "1" : "0"}>
+    <section id="finance-summary" className="mb-6 scroll-mt-44 rounded-2xl bg-muted p-3" data-testid="finance-summary" data-open={open ? "1" : "0"}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -94,21 +94,21 @@ export function FinanceSummaryView({
         data-testid="finance-toggle"
         className="flex w-full items-center gap-2 bg-transparent text-start"
       >
-        <span className="inline-flex shrink-0 text-[#5C6B80]">
+        <span className="inline-flex shrink-0 text-muted-foreground">
           <Triangle open={open} />
         </span>
-        <h2 className="min-w-0 flex-1 text-base font-bold text-[#1F3A5F]">{t("finance.title")}</h2>
+        <h2 className="min-w-0 flex-1 text-base font-bold text-primary">{t("finance.title")}</h2>
         <span className="text-[13px] text-muted-foreground">{t("finance.base", { n: summary.total })}</span>
       </button>
       {open ? (
         <div className="mt-3 grid gap-2.5">
           <Fold id="uptodate" title={t("finance.upToDate")} figure={`${summary.upToDatePct} % · ${summary.upToDate.length}`} ink="#1F8F4E" tint="#E8F6EC">
             {summary.upToDate.length === 0 ? (
-              <p className="border-t border-[#E3E8F0] px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
+              <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
             ) : (
               <ul>
                 {summary.upToDate.map((learner) => (
-                  <li key={learner.id} className="flex min-w-0 items-center gap-2 border-t border-[#E3E8F0] px-3 py-2" data-testid="finance-row">
+                  <li key={learner.id} className="flex min-w-0 items-center gap-2 border-t border-border px-3 py-2" data-testid="finance-row">
                     <Name learner={learner} />
                   </li>
                 ))}
@@ -117,16 +117,16 @@ export function FinanceSummaryView({
           </Fold>
           <Fold id="late" title={t("finance.late")} figure={`${summary.latePct} % · ${summary.late.length}`} ink="#C4473A" tint="#FDECEC">
             {summary.late.length === 0 ? (
-              <p className="border-t border-[#E3E8F0] px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
+              <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
             ) : (
               <ul>
                 {summary.late.map((learner) => (
-                  <li key={learner.id} className="grid gap-0.5 border-t border-[#E3E8F0] px-3 py-2" data-testid="finance-row">
+                  <li key={learner.id} className="grid gap-0.5 border-t border-border px-3 py-2" data-testid="finance-row">
                     <span className="flex min-w-0 items-center gap-2">
                       <Name learner={learner} />
                       <span className="shrink-0 text-[13px] font-bold text-[#C4473A]">{amounts[learner.id]}</span>
                     </span>
-                    <span className="text-[12.5px] text-[#4A5A72]">
+                    <span className="text-[12.5px] text-muted-foreground">
                       {t("finance.months", { n: learner.months.length })} : {learner.months.map((m) => monthNames[`${m.year}-${m.month}`]).join(" · ")}
                     </span>
                   </li>
@@ -135,7 +135,7 @@ export function FinanceSummaryView({
             )}
           </Fold>
           <Fold id="types" title={t("finance.byType")} figure={String(summary.byType.length)} ink="#1F4FA0" tint="#E8F0FD">
-            <div id="finance-types" className="grid gap-2 border-t border-[#E3E8F0] p-2.5">
+            <div id="finance-types" className="grid gap-2 border-t border-border p-2.5">
               <p className="px-0.5 text-[12.5px] text-muted-foreground">
                 {t("finance.typeHint")}{" "}
                 <Link href="/center?tab=config#fee-types" prefetch={false} className="text-primary">
@@ -183,14 +183,14 @@ function TypeBlock({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-xl border border-[#E3E8F0] bg-white" data-testid="finance-type">
+    <div className="rounded-xl border border-border bg-white" data-testid="finance-type">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 bg-transparent px-2.5 py-2 text-start text-sm font-semibold text-[#1F3A5F]"
+        className="flex w-full items-center gap-2 bg-transparent px-2.5 py-2 text-start text-sm font-semibold text-primary"
       >
-        <span className="inline-flex shrink-0 text-[#5C6B80]">
+        <span className="inline-flex shrink-0 text-muted-foreground">
           <Triangle open={open} />
         </span>
         <span className="min-w-0 flex-1 break-words">{title}</span>
@@ -200,11 +200,11 @@ function TypeBlock({
       </button>
       {open ? (
         learners.length === 0 ? (
-          <p className="border-t border-[#E3E8F0] px-2.5 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
+          <p className="border-t border-border px-2.5 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
         ) : (
           <ul>
             {learners.map((learner) => (
-              <li key={learner.id} className="flex min-w-0 flex-wrap items-center gap-2 border-t border-[#E3E8F0] px-2.5 py-1.5" data-testid="finance-type-row">
+              <li key={learner.id} className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border px-2.5 py-1.5" data-testid="finance-type-row">
                 <Name learner={learner} />
                 {household ? (
                   <span className="text-[12.5px] text-muted-foreground">{t("finance.householdHint")}</span>

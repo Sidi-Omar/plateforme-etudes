@@ -27,7 +27,7 @@ export function DivisionSwitch({
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="learner_id" value={learnerId} />
       {hizb ? <input type="hidden" name="return_hizb" value={hizb} /> : null}
-      <p className="text-sm font-medium text-[#1F3A5F]">{label}</p>
+      <p className="text-sm font-medium text-primary">{label}</p>
       <div className="inline-flex w-fit overflow-hidden rounded-full border border-border">
         {CUTS.map((value) => (
           <button
@@ -36,7 +36,7 @@ export function DivisionSwitch({
             name="pace_denominator"
             value={value}
             aria-pressed={pace === value}
-            className={`min-h-9 px-3 text-sm font-medium ${pace === value ? "bg-[#1F8F7E] text-white" : "bg-white text-[#1F3A5F]"}`}
+            className={`min-h-9 px-3 text-sm font-medium ${pace === value ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
           >
             {nameFor(value)}
           </button>

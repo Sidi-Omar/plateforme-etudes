@@ -31,10 +31,10 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
   return (
     <span className="inline-flex min-w-0 items-center gap-2 align-middle" data-testid="learner-progress" title={label} aria-label={label}>
-      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-[#E7EDF3] sm:w-24" aria-hidden>
+      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-muted sm:w-24" aria-hidden>
         <span className="absolute inset-y-0 start-0 rounded-full bg-[#1F8F7E]" style={{ width: `${pct}%` }} />
       </span>
-      <span className="text-[13px] font-semibold whitespace-nowrap text-[#1F3A5F]" dir="ltr">
+      <span className="text-[13px] font-semibold whitespace-nowrap text-primary" dir="ltr">
         {done}/{total}
       </span>
     </span>
@@ -279,7 +279,7 @@ export function DataTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-[#1F3A5F] text-start text-white">
+            <tr className="bg-primary text-start text-white">
               {chosen.map((column) => (
                 <th key={column.id} className="px-2 py-2 font-medium">
                   <button type="button" className="inline-flex min-h-11 items-center gap-1 text-white" onClick={() => onSort(column.id)}>
@@ -293,12 +293,12 @@ export function DataTable({
           </thead>
           <tbody>
             {slice.map((row) => (
-              <tr key={row.id} className="border-b border-s-[3px] border-border border-s-transparent hover:border-s-[#2A9D8F] hover:bg-[#E6F4F2]">
+              <tr key={row.id} className="border-b border-s-[3px] border-border border-s-transparent hover:border-s-brand-accent hover:bg-accent">
                 {chosen.map((column) => (
                   <td key={column.id} className="px-2 py-2">
                     {column.id === "name" ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#E7EDF3] text-xs font-semibold text-[#1F3A5F]">
+                        <span className="inline-flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-primary">
                           {(row.cells[column.id] ?? "").trim().slice(0, 1)}
                         </span>
                         {row.href ? <Link href={row.href} className="font-medium text-primary">{row.cells[column.id]}</Link> : row.cells[column.id]}

@@ -93,14 +93,14 @@ export default async function LearnersPage() {
             ["level", ctx.t("learner.statByLevel"), byLevel.map((row, index) => ({ id: String(index), label: row.label, count: row.count }))],
           ] as const
         ).map(([key, title, rows]) => (
-          <div key={key} className="rounded-2xl bg-[#F4F6F9] p-3 shadow-[0_3px_10px_#16356B10]" data-testid={`learner-by-${key}`}>
-            <p className="mb-2 text-[13px] font-semibold text-[#1F3A5F]">{title}</p>
+          <div key={key} className="rounded-2xl bg-muted p-3 shadow-[0_3px_10px_#16356B10]" data-testid={`learner-by-${key}`}>
+            <p className="mb-2 text-[13px] font-semibold text-primary">{title}</p>
             {rows.length === 0 ? (
               <p className="text-[13px] text-muted-foreground">{ctx.t("common.none")}</p>
             ) : (
               <ul className="flex flex-wrap gap-1.5">
                 {rows.map((row) => (
-                  <li key={row.id} className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] text-[#1F3A5F]">
+                  <li key={row.id} className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[13px] text-primary">
                     <span className="break-words">{row.label}</span>
                     <span className="rounded-full bg-[#E8F0FD] px-1.5 text-xs font-bold text-[#1F4FA0]">{n(row.count)}</span>
                   </li>

@@ -280,7 +280,7 @@ export default async function LearnerPage({
                 return (
                 <li key={record.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 ${record.cancelled ? "line-through opacity-70" : ""} ${redo ? "border-[#F3D2B3] bg-[#FFF1E6]" : ""}`}>
                   <span>
-                    <span className="block text-xs text-[#5C6B80]">{formatDate(record.on, ctx.locale)}</span>
+                    <span className="block text-xs text-muted-foreground">{formatDate(record.on, ctx.locale)}</span>
                     <span className={redo ? "text-[#C2410C]" : ""}>
                       {formatRecitation(record.portion, label, ctx.locale)}
                       {record.cancelled ? ` · ${ctx.t("life.cancelled", { reason: record.cancelReason ?? "" })}` : ""}

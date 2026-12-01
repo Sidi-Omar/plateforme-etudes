@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CornerUpLeft } from "lucide-react";
 import { parentHref } from "@/lib/parent-path";
+
+/** Pages shown inside the app since it was loaded: « Retour » only walks back through those. */
+let visited = 0;
 
 // 1.2.5: the two buttons open the second header row; on a phone only their icons show (the label stays for screen readers).
 const BUTTON =
@@ -14,6 +18,9 @@ export function NavBack({ backLabel, parentLabel }: { backLabel: string; parentL
   const pathname = usePathname();
   const tab = useSearchParams().get("tab");
   const parent = parentHref(pathname, tab);
+  useEffect(() => {
+    visited += 1;
+  }, [pathname]);
   return (
     <div className="flex shrink-0 items-center gap-1.5" data-testid="nav-back">
       <button
@@ -21,7 +28,8 @@ export function NavBack({ backLabel, parentLabel }: { backLabel: string; parentL
         className={BUTTON}
         data-testid="nav-back-button"
         onClick={() => {
-          if (window.history.length > 1) router.back();
+          // Opened from a link outside the app (WhatsApp, mail…): go to the parent view instead of leaving.
+          if (visited > 1) router.back();
           else router.push(parent);
         }}
       >

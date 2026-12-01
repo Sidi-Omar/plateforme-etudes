@@ -86,7 +86,7 @@ export function DisplayForm({
               disabled={pending}
               aria-pressed={parts === value}
               onClick={() => save(text, dense, value)}
-              className={`min-h-11 rounded-md border px-2 ${parts === value ? "border-[#1F3A5F] bg-[#1F3A5F] text-white" : "border-border bg-card"}`}
+              className={`min-h-11 rounded-md border px-2 ${parts === value ? "border-primary bg-primary text-white" : "border-border bg-card"}`}
             >
               {value === 8 ? labels.circle8 : labels.circle16}
             </button>

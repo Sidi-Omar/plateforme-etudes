@@ -29,7 +29,7 @@ export default async function AuditPage({
   return (
     <div>
       <PageHeader title={ctx.t("audit.title")} />
-      <form method="get" className="mb-4 grid gap-2 rounded-2xl bg-[#F4F6F9] p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end" data-testid="audit-filters">
+      <form method="get" className="mb-4 grid gap-2 rounded-2xl bg-muted p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end" data-testid="audit-filters">
         <label className="grid gap-1 text-sm">
           <span className="text-muted-foreground">{ctx.t("audit.filterActor")}</span>
           <select name="actor" defaultValue={query.actor ?? ""} className={select} data-testid="audit-actor">
@@ -72,9 +72,9 @@ export default async function AuditPage({
         {lines.map((line) => (
           <li key={line.id} className="card-edu px-4 py-3 text-sm" data-testid="audit-line" data-category={line.category}>
             <p className="leading-relaxed">
-              <strong className="text-[#1F3A5F]">{line.who}</strong> {line.text}
+              <strong className="text-primary">{line.who}</strong> {line.text}
             </p>
-            {line.detail ? <p className="mt-0.5 text-[#1F3A5F]">{line.detail}</p> : null}
+            {line.detail ? <p className="mt-0.5 text-primary">{line.detail}</p> : null}
             {line.context ? <p className="mt-0.5 text-muted-foreground">{line.context}</p> : null}
             {line.changes.length ? (
               <ul className="mt-1 grid gap-0.5" data-testid="audit-changes">
