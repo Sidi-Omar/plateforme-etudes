@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { saveGroup } from "@/server/actions";
+import { saveGroup } from "@/server/actions/groups";
 import { useI18n } from "@/lib/i18n/provider";
 import type { GroupSummary, Teacher } from "@/lib/types";
+import { slotsByWeekday } from "@/lib/schedule";
 import { Field } from "./ui-bits";
 import { SubmitButton } from "./submit-button";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Select } from "./ui/select";
 import { displayName } from "@/lib/names";
+
+type DayState = { weekday: number; checked: boolean; times: { start: string; end: string }[] };
 
 export function GroupForm({
   group,
@@ -21,9 +24,8 @@ export function GroupForm({
   establishments?: { id: string; name: string; nameAr: string | null }[];
 }) {
   const { t, locale } = useI18n();
-  const [slots, setSlots] = useState(
-    group?.slots.length ? group.slots.map((slot) => ({ ...slot, weekday: String(slot.weekday) })) : [{ weekday: "6", start: "09:00", end: "10:30" }],
-  );
+  const initial = group?.slots.length ? group.slots : [{ weekday: 6, start: "09:00", end: "10:30" }];
+  const [days, setDays] = useState<DayState[]>(slotsByWeekday(initial));
   return (
     <form action={saveGroup} className="grid gap-4">
       {group ? <input type="hidden" name="id" value={group.id} /> : null}
@@ -67,37 +69,88 @@ export function GroupForm({
           </Select>
         </Field>
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-testid="group-session-days">
         <p className="text-sm font-medium">{t("group.slots")}</p>
-        {slots.map((slot, index) => (
-          <div key={index} className="grid grid-cols-[1.4fr_1fr_1fr_auto] gap-2">
-            <Select
-              name="weekday"
-              value={slot.weekday}
-              onChange={(event) => update(index, { weekday: event.target.value })}
-            >
-              {["0", "1", "2", "3", "4", "5", "6"].map((day) => (
-                <option key={day} value={day}>
-                  {t(`weekday.${day}`)}
-                </option>
-              ))}
-            </Select>
-            <Input name="start_time" type="time" dir="ltr" value={slot.start} onChange={(event) => update(index, { start: event.target.value })} />
-            <Input name="end_time" type="time" dir="ltr" value={slot.end} onChange={(event) => update(index, { end: event.target.value })} />
-            <Button type="button" variant="ghost" onClick={() => setSlots(slots.filter((_, slotIndex) => slotIndex !== index))}>
-              {t("group.removeSlot")}
-            </Button>
+        {days.map((day) => (
+          <div key={day.weekday} className="rounded-md border border-border px-3 py-2">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={day.checked}
+                onChange={(event) => updateDay(day.weekday, { checked: event.target.checked })}
+              />
+              <span>{t(`weekday.${day.weekday}`)}</span>
+            </label>
+            {day.checked
+              ? day.times.map((time, index) => (
+                  <div key={index} className="mt-2 grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                    <input type="hidden" name="weekday" value={day.weekday} />
+                    <Input
+                      name="start_time"
+                      type="time"
+                      dir="ltr"
+                      aria-label={t("group.slotTime")}
+                      value={time.start}
+                      onChange={(event) => updateTime(day.weekday, index, { start: event.target.value })}
+                    />
+                    <Input
+                      name="end_time"
+                      type="time"
+                      dir="ltr"
+                      aria-label={t("group.slotTime")}
+                      value={time.end}
+                      onChange={(event) => updateTime(day.weekday, index, { end: event.target.value })}
+                    />
+                    {day.times.length > 1 ? (
+                      <Button type="button" variant="ghost" onClick={() => removeTime(day.weekday, index)}>
+                        {t("group.removeSlot")}
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                ))
+              : null}
+            {day.checked ? (
+              <Button type="button" variant="outline" className="mt-2" onClick={() => addTime(day.weekday)}>
+                {t("group.addDayTime")}
+              </Button>
+            ) : null}
           </div>
         ))}
-        <Button type="button" variant="outline" onClick={() => setSlots([...slots, { weekday: "1", start: "17:00", end: "18:30" }])}>
-          {t("group.addSlot")}
-        </Button>
       </div>
       <SubmitButton label={t("group.saveMeta")} pendingLabel={t("common.saving")} />
     </form>
   );
 
-  function update(index: number, patch: Partial<(typeof slots)[number]>) {
-    setSlots(slots.map((slot, slotIndex) => (slotIndex === index ? { ...slot, ...patch } : slot)));
+  function updateDay(weekday: number, patch: Partial<DayState>) {
+    setDays(days.map((day) => (day.weekday === weekday ? { ...day, ...patch } : day)));
+  }
+
+  function updateTime(weekday: number, index: number, patch: Partial<DayState["times"][number]>) {
+    setDays(
+      days.map((day) =>
+        day.weekday === weekday
+          ? { ...day, times: day.times.map((time, timeIndex) => (timeIndex === index ? { ...time, ...patch } : time)) }
+          : day,
+      ),
+    );
+  }
+
+  function addTime(weekday: number) {
+    setDays(
+      days.map((day) =>
+        day.weekday === weekday ? { ...day, times: [...day.times, { start: "17:00", end: "18:30" }] } : day,
+      ),
+    );
+  }
+
+  function removeTime(weekday: number, index: number) {
+    setDays(
+      days.map((day) =>
+        day.weekday === weekday ? { ...day, times: day.times.filter((_, timeIndex) => timeIndex !== index) } : day,
+      ),
+    );
   }
 }

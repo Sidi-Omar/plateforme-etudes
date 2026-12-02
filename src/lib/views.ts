@@ -109,8 +109,9 @@ export const COLUMNS: Record<ScreenId, ColumnSpec[]> = {
 
 export const TABS: Record<string, TabSpec[]> = {
   learner: [
-    { id: "profil", roles: STAFF },
     { id: "progress", roles: STAFF },
+    { id: "profil", roles: STAFF },
+    { id: "stats", roles: STAFF },
     { id: "exams", roles: STAFF },
     { id: "payments", roles: MANAGERS },
   ],
@@ -208,6 +209,11 @@ export function allowedTabs(record: string, role: Role): TabSpec[] {
 export function resolveTab(record: string, role: Role, requested: string | undefined): string {
   const tabs = allowedTabs(record, role);
   if (requested && tabs.some((tab) => tab.id === requested)) return requested;
+  // 1.4.0: the learner file opens on Avancement, not on Profil or Statistiques.
+  if (record === "learner") {
+    const progress = tabs.find((tab) => tab.id === "progress");
+    if (progress) return progress.id;
+  }
   return tabs[0]?.id ?? "profil";
 }
 

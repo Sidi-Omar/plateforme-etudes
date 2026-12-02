@@ -1,4 +1,4 @@
-import { saveSessionSheet } from "@/server/actions";
+import { saveSessionSheet } from "@/server/actions/sessions";
 import type { Pace } from "@/modules/quran/evaluation";
 
 const CUTS: Pace[] = [16, 8, 4];
@@ -36,7 +36,7 @@ export function DivisionSwitch({
             name="pace_denominator"
             value={value}
             aria-pressed={pace === value}
-            className={`min-h-9 px-3 text-sm font-medium ${pace === value ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
+            className={`min-h-9 px-3 text-sm font-medium ${pace === value ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}
           >
             {nameFor(value)}
           </button>

@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { CopyLink } from "@/components/copy-link";
 import { SubmitButton } from "@/components/submit-button";
 import type { Translator } from "@/lib/i18n/translate";
-import { renewHomeLink, revokeHomeLink, saveHomeLink } from "@/server/actions";
+import { renewHomeLink, revokeHomeLink, saveHomeLink } from "@/server/actions/home-revisions";
 
 export async function HomeLinkPanel({
   learnerId,
@@ -47,7 +47,7 @@ export async function HomeLinkPanel({
               {t("home.download")}
             </a>
           </div>
-          <div className="w-fit rounded-md bg-white p-2" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="w-fit rounded-md bg-card p-2" dangerouslySetInnerHTML={{ __html: svg }} />
         </div>
       ) : null}
       {enabled && active !== null ? (

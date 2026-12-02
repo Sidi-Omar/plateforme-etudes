@@ -12,7 +12,7 @@ const buttonVariants = cva(
         secondary: "border border-border bg-card text-foreground hover:bg-accent",
         outline: "border border-border bg-card text-foreground hover:bg-accent",
         ghost: "bg-transparent text-foreground hover:bg-accent",
-        destructive: "bg-destructive text-white hover:bg-destructive/90",
+        destructive: "bg-destructive text-primary-foreground hover:bg-destructive/90",
       },
       size: {
         default: "min-h-11",

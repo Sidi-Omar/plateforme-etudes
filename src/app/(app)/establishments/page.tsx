@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { displayName } from "@/lib/names";
 import { allowedColumns, allowedTabs, resolveTab } from "@/lib/views";
-import { archiveEstablishment, deleteEstablishment, saveDirector, saveEstablishment, saveRiwayah, setDirectorActive, updateEstablishment } from "@/server/actions";
+import { archiveEstablishment, deleteEstablishment, saveEstablishment, saveRiwayah, updateEstablishment } from "@/server/actions/centers";
+import { saveDirector, setDirectorActive } from "@/server/actions/staff";
 import { listDirectors, listEstablishments, requireProfile } from "@/server/queries";
 import { loadView } from "@/server/views";
 

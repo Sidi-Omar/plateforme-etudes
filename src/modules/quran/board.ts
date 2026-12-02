@@ -79,12 +79,14 @@ export function coveredLocals(history: Covering[], hizb: number, pace: Pace, mus
   return localsFromSixteenths(coveredSixteenths(history, mushaf), hizb, pace);
 }
 
-/** Hizb in progress, or the first one not started. */
-export function currentHizb(cells: HizbCell[]): number {
-  const started = cells.find((cell) => cell.tone === "started");
+/** Hizb in progress, or the next one not started, in the learner's direction (1→60 or 60→1). */
+export function currentHizb(cells: { number: number; tone: string }[], direction: "asc" | "desc" = "asc"): number {
+  const ordered = direction === "desc" ? [...cells].reverse() : cells;
+  const started = ordered.find((cell) => cell.tone === "started");
   if (started) return started.number;
-  const empty = cells.find((cell) => cell.tone === "empty");
-  return empty?.number ?? cells[cells.length - 1]?.number ?? 1;
+  const empty = ordered.find((cell) => cell.tone === "empty");
+  if (empty) return empty.number;
+  return direction === "desc" ? (cells[0]?.number ?? 1) : (cells[cells.length - 1]?.number ?? 1);
 }
 
 export function fractionLabel(cell: HizbCell): string | null {

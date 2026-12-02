@@ -7,8 +7,10 @@ describe("view rights", () => {
     expect(sanitizeColumns("learners", "teacher", ["name", "fee", "absences"])).toEqual(["name", "absences"]);
     expect(sanitizeColumns("learners", "center_admin", ["name", "fee"])).toEqual(["name", "fee"]);
     expect(sanitizeColumns("payments", "teacher", ["receipt", "amount"])).toEqual([]);
-    expect(resolveTab("learner", "teacher", "payments")).toBe("profil");
+    expect(resolveTab("learner", "teacher", undefined)).toBe("progress");
+    expect(resolveTab("learner", "teacher", "payments")).toBe("progress");
     expect(resolveTab("learner", "center_admin", "payments")).toBe("payments");
+    expect(resolveTab("learner", "center_admin", "stats")).toBe("stats");
     expect(resolveTab("group", "teacher", "settings")).toBe("settings");
   });
 

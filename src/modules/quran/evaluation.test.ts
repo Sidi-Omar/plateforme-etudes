@@ -7,6 +7,7 @@ import {
   describeUnit,
   gradeStats,
   newlyMemorized,
+  memorizationDirection,
   nextNewPortion,
   portionsToRedo,
   hizbPortion,
@@ -111,7 +112,59 @@ describe("recitation position", () => {
   });
 });
 
+describe("suggested hizb stays between 1 and 60 (Req-151.b)", () => {
+  const eighth = (hizb: number, local = 8) => ({
+    mode: "athman" as const,
+    denominator: 8 as const,
+    start: (hizb - 1) * 8 + local,
+    end: (hizb - 1) * 8 + local,
+  });
+
+  it("after hizb 60 in the usual 60→1 sense, suggests hizb 59, never 61", () => {
+    const history = [
+      { on: "2026-10-01", kind: "new", validates: true, portion: eighth(60, 1) },
+      { on: "2026-10-08", kind: "new", validates: true, portion: eighth(60, 8) },
+    ];
+    expect(memorizationDirection(history, "2026-10-22")).toBe("desc");
+    const next = nextNewPortion(history, 8, "2026-10-22").next;
+    expect(next).toEqual({ mode: "athman", denominator: 8, start: 465, end: 465 });
+  });
+
+  it("stays on hizb 1 after the last unit when going 60→1", () => {
+    const history = [
+      { on: "2026-09-01", kind: "new", validates: true, portion: eighth(2, 8) },
+      { on: "2026-10-01", kind: "new", validates: true, portion: eighth(1, 8) },
+    ];
+    const next = nextNewPortion(history, 8, "2026-10-22").next;
+    expect(next).toEqual({ mode: "athman", denominator: 8, start: 8, end: 8 });
+  });
+
+  it("stays on hizb 60 after the last unit when going 1→60", () => {
+    const history = [
+      { on: "2026-10-01", kind: "new", validates: true, portion: eighth(59, 8) },
+      { on: "2026-10-08", kind: "new", validates: true, portion: eighth(60, 8) },
+    ];
+    expect(memorizationDirection(history, "2026-10-22")).toBe("asc");
+    const next = nextNewPortion(history, 8, "2026-10-22").next;
+    expect(next).toEqual({ mode: "athman", denominator: 16, start: 960, end: 960 });
+  });
+
+  it("keeps a 1→60 learner advancing after hizb 1", () => {
+    const history = [
+      { on: "2026-10-01", kind: "new", validates: true, portion: eighth(1, 8) },
+    ];
+    expect(memorizationDirection(history, "2026-10-22")).toBe("asc");
+    expect(nextNewPortion(history, 8, "2026-10-22").next).toEqual({
+      mode: "athman",
+      denominator: 8,
+      start: 9,
+      end: 9,
+    });
+  });
+});
+
 describe("period figures", () => {
+
   const facts: EvalFact[] = [
     fact({ id: "a", on: "2026-10-02", kind: "new", validates: true, portion: { mode: "athman", denominator: 8, start: 1, end: 1 } }),
     fact({ id: "b", on: "2026-10-09", kind: "new", validates: true, portion: { mode: "athman", denominator: 8, start: 2, end: 2 } }),

@@ -9,7 +9,8 @@ import { WEEKDAYS } from "@/lib/schedule";
 import type { Translator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/types";
 import type { CenterConfig } from "@/server/center-config";
-import { addRestDate, deleteFeeTier, deleteRestDate, saveFeeTiers, saveFrequencies, saveRestDays, saveRevisionDelay } from "@/server/actions";
+import { addRestDate, deleteFeeTier, deleteRestDate, saveFeeTiers, saveFrequencies, saveRestDays, saveRevisionDelay } from "@/server/actions/center-config";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const TABLE = "w-full border-collapse text-sm";
 const TH = "border-b border-border bg-muted px-2 py-1.5 text-start text-xs font-medium text-muted-foreground";
@@ -98,31 +99,31 @@ export function CenterConfigPanel({
         <h2 className="mb-1 text-lg font-semibold">{t("config.fees")}</h2>
         <p className="mb-3 text-sm text-muted-foreground">{t("config.feesHint")}</p>
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className={`${TABLE} min-w-[36rem]`} data-testid="fee-tiers">
-            <thead>
-              <tr>
-                <th className={TH}>{t("config.feeName")}</th>
-                <th className={TH}>{t("config.feeNameAr")}</th>
-                <th className={TH}>{t("config.amount")}</th>
-                <th className={TH}>{t("config.feeLearners")}</th>
-                <th className={`${TH} w-16`} />
-              </tr>
-            </thead>
-            <tbody>
+          <Table className={`${TABLE} min-w-[36rem]`} data-testid="fee-tiers">
+            <TableHeader>
+              <TableRow>
+                <TableHead className={TH}>{t("config.feeName")}</TableHead>
+                <TableHead className={TH}>{t("config.feeNameAr")}</TableHead>
+                <TableHead className={TH}>{t("config.amount")}</TableHead>
+                <TableHead className={TH}>{t("config.feeLearners")}</TableHead>
+                <TableHead className={`${TH} w-16`} />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {config.fees.map((fee) => (
-                <tr key={fee.id}>
-                  <td className={TD}>
+                <TableRow key={fee.id}>
+                  <TableCell className={TD}>
                     <input form="fee-form" type="hidden" name="fee_id" value={fee.id} />
                     <Input form="fee-form" className={CELL} name={`fee_fr_${fee.id}`} defaultValue={fee.labelFr} required aria-label={t("config.feeName")} />
-                  </td>
-                  <td className={TD}>
+                  </TableCell>
+                  <TableCell className={TD}>
                     <Input form="fee-form" className={CELL} name={`fee_ar_${fee.id}`} dir="rtl" defaultValue={fee.labelAr ?? ""} aria-label={t("config.feeNameAr")} />
-                  </td>
-                  <td className={`${TD} w-32`}>
+                  </TableCell>
+                  <TableCell className={`${TD} w-32`}>
                     <Input form="fee-form" className={CELL} name={`fee_amount_${fee.id}`} type="number" min="0" step="0.01" dir="ltr" defaultValue={fee.amountMad} aria-label={t("config.amount")} />
-                  </td>
-                  <td className={`${TD} w-24 text-center`}>{fee.learners}</td>
-                  <td className={`${TD} text-end`}>
+                  </TableCell>
+                  <TableCell className={`${TD} w-24 text-center`}>{fee.learners}</TableCell>
+                  <TableCell className={`${TD} text-end`}>
                     <RowActions
                       icons={[
                         {
@@ -138,24 +139,24 @@ export function CenterConfigPanel({
                         },
                       ]}
                     />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-              <tr className="bg-muted">
-                <td className={TD}>
+              <TableRow className="bg-muted/50">
+                <TableCell className={TD}>
                   <Input form="fee-form" className={CELL} name="new_fee_fr" placeholder={t("config.addFee")} aria-label={t("config.feeName")} />
-                </td>
-                <td className={TD}>
+                </TableCell>
+                <TableCell className={TD}>
                   <Input form="fee-form" className={CELL} name="new_fee_ar" dir="rtl" aria-label={t("config.feeNameAr")} />
-                </td>
-                <td className={TD}>
+                </TableCell>
+                <TableCell className={TD}>
                   <Input form="fee-form" className={CELL} name="new_fee_amount" type="number" min="0" step="0.01" dir="ltr" aria-label={t("config.amount")} />
-                </td>
-                <td className={TD} />
-                <td className={TD} />
-              </tr>
-            </tbody>
-          </table>
+                </TableCell>
+                <TableCell className={TD} />
+                <TableCell className={TD} />
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
         <form id="fee-form" action={saveFeeTiers} className="mt-2">
           {hidden}
@@ -181,20 +182,20 @@ export function CenterConfigPanel({
         </form>
         <p className="mb-2 text-sm text-muted-foreground">{t("config.restDates")}</p>
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className={TABLE} data-testid="rest-dates">
-            <thead>
-              <tr>
-                <th className={TH}>{t("config.date")}</th>
-                <th className={TH}>{t("config.label")}</th>
-                <th className={`${TH} w-16`} />
-              </tr>
-            </thead>
-            <tbody>
+          <Table className={TABLE} data-testid="rest-dates">
+            <TableHeader>
+              <TableRow>
+                <TableHead className={TH}>{t("config.date")}</TableHead>
+                <TableHead className={TH}>{t("config.label")}</TableHead>
+                <TableHead className={`${TH} w-16`} />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {config.restDates.map((row) => (
-                <tr key={row.id}>
-                  <td className={TD} dir="ltr">{row.onDate}</td>
-                  <td className={TD}>{row.label ?? ""}</td>
-                  <td className={`${TD} text-end`}>
+                <TableRow key={row.id}>
+                  <TableCell className={TD} dir="ltr">{row.onDate}</TableCell>
+                  <TableCell className={TD}>{row.label ?? ""}</TableCell>
+                  <TableCell className={`${TD} text-end`}>
                     <RowActions
                       icons={[
                         {
@@ -210,20 +211,20 @@ export function CenterConfigPanel({
                         },
                       ]}
                     />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-              <tr className="bg-muted">
-                <td className={TD}>
+              <TableRow className="bg-muted/50">
+                <TableCell className={TD}>
                   <Input form="rest-date-form" className={CELL} name="on_date" type="date" dir="ltr" required aria-label={t("config.date")} />
-                </td>
-                <td className={TD}>
+                </TableCell>
+                <TableCell className={TD}>
                   <Input form="rest-date-form" className={CELL} name="label" aria-label={t("config.label")} />
-                </td>
-                <td className={TD} />
-              </tr>
-            </tbody>
-          </table>
+                </TableCell>
+                <TableCell className={TD} />
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
         <form id="rest-date-form" action={addRestDate} className="mt-2">
           {hidden}
@@ -238,64 +239,64 @@ export function CenterConfigPanel({
           {hidden}
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className={TABLE} data-testid="circle-frequencies">
-                <thead>
-                  <tr>
-                    <th className={TH}>{t("config.circle")}</th>
-                    <th className={TH}>{t("config.frequency")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className={TABLE} data-testid="circle-frequencies">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className={TH}>{t("config.circle")}</TableHead>
+                    <TableHead className={TH}>{t("config.frequency")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {config.groups.length === 0 ? (
-                    <tr>
-                      <td className={TD} colSpan={2}>{t("config.noCircles")}</td>
-                    </tr>
+                    <TableRow>
+                      <TableCell className={TD} colSpan={2}>{t("config.noCircles")}</TableCell>
+                    </TableRow>
                   ) : null}
                   {config.groups.map((group) => (
-                    <tr key={group.id}>
-                      <td className={TD}>
+                    <TableRow key={group.id}>
+                      <TableCell className={TD}>
                         <input type="hidden" name="group_id" value={group.id} />
                         {displayName({ name: group.name, nameAr: group.nameAr }, locale)}
-                      </td>
-                      <td className={`${TD} w-56`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-56`}>
                         <Select className={CELL} name={`freq_group_${group.id}`} defaultValue={group.perWeek ? String(group.perWeek) : "daily"} aria-label={t("config.frequency")}>
                           {frequencyOptions}
                         </Select>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className={TABLE} data-testid="teacher-frequencies">
-                <thead>
-                  <tr>
-                    <th className={TH}>{t("config.teacher")}</th>
-                    <th className={TH}>{t("config.frequency")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className={TABLE} data-testid="teacher-frequencies">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className={TH}>{t("config.teacher")}</TableHead>
+                    <TableHead className={TH}>{t("config.frequency")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {config.teachers.length === 0 ? (
-                    <tr>
-                      <td className={TD} colSpan={2}>{t("config.noTeachers")}</td>
-                    </tr>
+                    <TableRow>
+                      <TableCell className={TD} colSpan={2}>{t("config.noTeachers")}</TableCell>
+                    </TableRow>
                   ) : null}
                   {config.teachers.map((teacher) => (
-                    <tr key={teacher.id}>
-                      <td className={TD}>
+                    <TableRow key={teacher.id}>
+                      <TableCell className={TD}>
                         <input type="hidden" name="teacher_id" value={teacher.id} />
                         {displayName(teacher, locale)}
-                      </td>
-                      <td className={`${TD} w-56`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-56`}>
                         <Select className={CELL} name={`freq_teacher_${teacher.id}`} defaultValue={teacher.perWeek ? String(teacher.perWeek) : "daily"} aria-label={t("config.frequency")}>
                           {frequencyOptions}
                         </Select>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
           <div>

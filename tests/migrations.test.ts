@@ -40,6 +40,8 @@ const ORDER = [
   "20261118010000_recitation_verse.sql",
   "20261118020000_recitation_verse_surah.sql",
   "20261123010000_revision_delay.sql",
+  "20261130010000_acquired_hizbs.sql",
+  "20261201010000_home_revisions.sql",
 ];
 
 describe("migration order", () => {
@@ -54,7 +56,8 @@ describe("migration order", () => {
   });
 
   it("reads staff phones from profiles_directory, not from profiles", () => {
-    const queries = readFileSync(resolve("src/server/queries.ts"), "utf8");
+    // 1.4.2: the read layer is split by domain under src/server/queries/.
+    const queries = readdirSync(resolve("src/server/queries")).map((name) => readFileSync(resolve("src/server/queries", name), "utf8")).join("\n");
     expect(queries).toContain("from profiles_directory where id = $1");
     expect(queries).toContain("from profiles_directory where role = 'teacher'");
     expect(queries).not.toMatch(/from\s+profiles\s/i);

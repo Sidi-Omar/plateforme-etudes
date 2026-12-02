@@ -54,9 +54,84 @@ describe("journal en phrases (1.2.4a)", () => {
     expect(line.text).toContain("أحمد");
     expect(line.context).toContain("الفجر");
   });
+  it("nomme la sourate dans le journal d’une plage de versets (Req-13.1)", () => {
+    const line = describeAudit(
+      row({
+        action: "create",
+        entity: "evaluation",
+        summary: {
+          learner_id: L,
+          session_id: S,
+          kind: "revision",
+          portion_mode: "verse",
+          unit_start: 59,
+          ayah_start: 1,
+          ayah_end: 30,
+          surah_start: 78,
+          surah_end: 78,
+        },
+      }),
+      lookups,
+      tAr,
+      "ar",
+    )!;
+    expect(line.detail).toBe("مراجعة : الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30");
+  });
+
   it("liste les identifiants à résoudre", () => {
     const refs = auditReferences([row({ summary: { before: { learner_id: L, session_id: S }, after: { learner_id: L, session_id: S } } })]);
     expect(refs.learners).toEqual([L]);
     expect(refs.sessions).toEqual([S]);
+  });
+
+  it("distingue une révision maison d’une récitation de séance (Req-168.a)", () => {
+    const line = describeAudit(
+      row({
+        action: "create",
+        entity: "evaluation",
+        actorName: null,
+        actorNameAr: null,
+        summary: {
+          learner_id: L,
+          kind: "revision",
+          declared_at_home: true,
+          home_status: "pending",
+          portion_mode: "athman",
+          unit_denominator: 8,
+          unit_start: 1,
+          unit_end: 8,
+          comment: "avec le père",
+        },
+      }),
+      lookups,
+      t,
+      "fr",
+    )!;
+    expect(line.badge).toBe("Révision maison");
+    expect(line.detail).toMatch(/^Révision maison/);
+    expect(line.detail).not.toMatch(/^Révision :/);
+    const arabic = describeAudit(
+      row({
+        action: "create",
+        entity: "evaluation",
+        summary: {
+          learner_id: L,
+          kind: "revision",
+          declared_at_home: true,
+          home_status: "pending",
+          portion_mode: "athman",
+          unit_denominator: 8,
+          unit_start: 1,
+          unit_end: 8,
+        },
+      }),
+      lookups,
+      tAr,
+      "ar",
+    )!;
+    expect(arabic.badge).toBe("مراجعة منزلية");
+    expect(arabic.detail).toContain("الحزب 1 (الحمد لله رب)");
+    expect(arabic.detail).not.toMatch(/ثمن/);
+    expect(arabic.detail).not.toMatch(/ثمن 1 و 2/);
   });
 });

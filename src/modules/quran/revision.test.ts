@@ -22,10 +22,10 @@ describe("revision granularity", () => {
   });
 
   it("names a half and a whole hizb on their own line", () => {
-    expect(formatRecitation(half(12, 2), "Bien")).toBe("Hizb 12, 1/2 n°2, Bien");
-    expect(formatRecitation(whole(12), "Bien")).toBe("Hizb 12, Bien");
-    expect(formatRecitation(half(12, 1), "Très bien", "ar")).toBe("الحزب 12، نصف 1، جيد جدا");
-    expect(formatRecitation(whole(3), "Bien", "ar")).toBe("الحزب 3، جيد");
+    expect(formatRecitation(half(12, 2), "Bien")).toBe("Hizb 12 (قال رجلن من), 1/2 n°2, Bien");
+    expect(formatRecitation(whole(12), "Bien")).toBe("Hizb 12 (قال رجلن من), Bien");
+    expect(formatRecitation(half(12, 1), "Très bien", "ar")).toBe("الحزب 12 (قال رجلن من)، نصف 1، جيد جدا");
+    expect(formatRecitation(whole(3), "Bien", "ar")).toBe("الحزب 3 (سيقول السفهاء من)، جيد");
   });
 });
 

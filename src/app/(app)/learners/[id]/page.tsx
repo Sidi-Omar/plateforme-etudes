@@ -16,9 +16,15 @@ import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
 import { allowedTabs, resolveTab } from "@/lib/views";
 import { hizbBoard } from "@/modules/quran/board";
-import { formatRecitation } from "@/modules/quran/format";
+import { applyRevisionAlert, lastActivityByHizb } from "@/modules/quran/prior";
+import { revisionDelayDays } from "@/server/center-config";
+import { formatHizbPosition } from "@/modules/quran/format";
+import { formatHomeRevisionRange, groupHomeRevisions } from "@/modules/quran/home-revision";
+import { LearnerStatsPanel } from "@/components/learner-stats-panel";
+import { lastSevenDates, periodRange } from "@/lib/core/stats";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { cancelEvaluation, openPortalAccess, resetAccountPassword, setPortalActive } from "@/server/actions";
+import { cancelEvaluation } from "@/server/actions/sessions";
+import { openPortalAccess, resetAccountPassword, setPortalActive } from "@/server/actions/staff";
 import {
   canManage,
   canWriteDirectory,
@@ -31,11 +37,13 @@ import {
   learnerHomeLink,
   learnerPortalAccess,
   learnerRecitations,
+  listGrades,
   listHomeRevisions,
   loadMushaf,
   paymentsForSubject,
   requireProfile,
 } from "@/server/queries";
+import { learnerPresenceFacts } from "@/server/stats-queries";
 
 export default async function LearnerPage({
   params,
@@ -69,24 +77,43 @@ export default async function LearnerPage({
 
   const access = tab === "profil" && manage ? await learnerPortalAccess(id) : null;
   const deletable = tab === "profil" && write ? await learnerDeletable(id) : false;
-  const recitations = tab === "progress" ? await learnerRecitations(id) : [];
-  const covering = tab === "profil" || tab === "progress" ? await learnerCovering(id) : [];
-  const mushaf = (tab === "profil" || tab === "progress") && learner.establishmentId ? await loadMushaf(learner.establishmentId) : null;
+  const recitations = tab === "profil" || tab === "progress" || tab === "stats" ? await learnerRecitations(id) : [];
+  const covering = tab === "profil" || tab === "progress" || tab === "stats" ? await learnerCovering(id) : [];
+  const mushaf = (tab === "profil" || tab === "progress" || tab === "stats") && learner.establishmentId ? await loadMushaf(learner.establishmentId) : null;
   const attendance = tab === "profil" ? await learnerAttendance(id) : [];
   const exams = tab === "exams" && FEATURES.exams ? await learnerExams(id) : [];
-  const homeNotes = tab === "profil" ? await listHomeRevisions(id) : [];
-  const homeLink = tab === "profil" && manage ? await learnerHomeLink(id) : null;
+  const homeNotes = tab === "profil" || tab === "progress" ? await listHomeRevisions(id) : [];
+  const homeLink = tab === "profil" && write ? await learnerHomeLink(id) : null;
   const payments = tab === "payments" && manage ? await paymentsForSubject({ learnerId: id }) : [];
-  const token = tab === "profil" && /^[0-9a-f]{64}$/.test(query.token ?? "") ? query.token! : "";
+  const token = tab === "profil" && write && /^[0-9a-f]{64}$/.test(query.token ?? "") ? query.token! : "";
   const shown = Boolean(token) && (await homeLinkMatches(id, createHash("sha256").update(token).digest("hex")));
-  const headerList = tab === "profil" && manage ? await headers() : null;
+  const headerList = tab === "profil" && write ? await headers() : null;
   const host = headerList?.get("x-forwarded-host") ?? headerList?.get("host");
   const proto = headerList?.get("x-forwarded-proto") ?? "http";
   const homeUrl = shown && host ? `${proto}://${host}/r/${token}` : null;
-  const board = tab === "profil" || tab === "progress" ? hizbBoard(covering, learner.paceDenominator, mushaf ?? undefined) : [];
+  const rawBoard = tab === "profil" || tab === "progress" || tab === "stats" ? hizbBoard(covering, learner.paceDenominator, mushaf ?? undefined) : [];
+  const delayDays = (tab === "profil" || tab === "progress" || tab === "stats") && learner.establishmentId ? await revisionDelayDays(learner.establishmentId) : 30;
+  const board = rawBoard.length
+    ? applyRevisionAlert(rawBoard, lastActivityByHizb(recitations), ctx.today.iso, delayDays)
+    : [];
   const guarded = needsGuardian(learner.kind, learner.birthDate ?? "", ctx.today.iso);
-  const acquired = board.filter((cell) => cell.tone === "acquired").length;
+  const acquired = board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").length;
   const startedCells = board.filter((cell) => cell.tone === "started").length;
+  const grades = tab === "stats" && learner.establishmentId ? await listGrades(learner.establishmentId) : [];
+  const statsFrom = periodRange(ctx.today.iso, "month").from < lastSevenDates(ctx.today.iso)[0] ? periodRange(ctx.today.iso, "month").from : lastSevenDates(ctx.today.iso)[0];
+  const presenceFacts = tab === "stats" ? await learnerPresenceFacts(id, statsFrom, ctx.today.iso) : [];
+  const homeBatches = groupHomeRevisions(
+    homeNotes.map((note) => ({
+      id: note.id,
+      learnerId: note.learnerId,
+      on: note.on,
+      createdAt: note.createdAt,
+      hizb: note.hizb,
+      note: note.note,
+      status: note.status,
+    })),
+  );
+
 
   return (
     <div>
@@ -95,16 +122,20 @@ export default async function LearnerPage({
         hint={`${groupLabel} · ${levelLabel} · ${ctx.t("level.hizbs", { n: learner.level.hizbs })}`}
         action={
           <>
+            {write ? (
+              <Link
+                href={`/learners/${learner.id}/edit`}
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                data-testid="learner-edit"
+              >
+                {ctx.t("common.edit")}
+              </Link>
+            ) : null}
             {FEATURES.exams ? <PrimaryLink href={`/exams/new?learner=${learner.id}`}>{ctx.t("level.record")}</PrimaryLink> : null}
             <ActionsMenu label={ctx.t("chrome.more")}>
               <Link href={`/reports/learner/${learner.id}`} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm">
                 {ctx.t("report.open")}
               </Link>
-              {write ? (
-                <Link href={`/learners/${learner.id}/edit`} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm">
-                  {ctx.t("common.edit")}
-                </Link>
-              ) : null}
             </ActionsMenu>
           </>
         }
@@ -121,7 +152,14 @@ export default async function LearnerPage({
             <Item label={ctx.t("common.gender")} value={ctx.t(`gender.${learner.gender}`)} />
             <Item label={ctx.t("learner.birthDate")} value={learner.birthDate ? formatDate(learner.birthDate, ctx.locale) : ctx.t("common.none")} />
             <Item label={ctx.t("common.phone")} value={learner.phone ?? ctx.t("common.none")} />
-            <Item label={ctx.t("learner.startingLevel")} value={learner.startingLevel ?? ctx.t("common.none")} />
+            <Item
+              label={ctx.t("learner.acquiredHizbs")}
+              value={
+                learner.acquiredHizbs != null
+                  ? `${learner.acquiredHizbs}/60 · ${ctx.t(learner.acquiredDirection === "asc" ? "learner.acquiredFrom1" : "learner.acquiredFrom60")}`
+                  : ctx.t("common.none")
+              }
+            />
             <Item
               label={ctx.t("learner.pace")}
               value={ctx.t(
@@ -220,7 +258,7 @@ export default async function LearnerPage({
           <section className="mt-6" data-testid="learner-progress-summary">
             <h2 className="font-semibold">{ctx.t("view.tab.progress")}</h2>
             <p className="mt-1 text-sm">
-              {acquired}/60 {ctx.t("advance.acquired")} · {startedCells} {ctx.t("advance.started")}
+              {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
             </p>
           </section>
           <section className="mt-6">
@@ -237,13 +275,18 @@ export default async function LearnerPage({
           </section>
           <section className="mt-6">
             <h2 className="font-semibold">{ctx.t("view.tab.home")}</h2>
-            {homeNotes.length === 0 ? <p className="mt-1 text-sm text-muted-foreground">{ctx.t("home.noNotes")}</p> : null}
+            {homeBatches.length === 0 ? <p className="mt-1 text-sm text-muted-foreground">{ctx.t("home.noNotes")}</p> : null}
             <ul className="mt-2 grid gap-2 text-sm">
-              {homeNotes.slice(0, 8).map((note) => (
-                <li key={note.id}>
-                  {formatDate(note.on, ctx.locale)} · {ctx.t("home.hizb", { n: note.hizb })} · {ctx.t(note.known ? "home.known" : "home.review")} · {ctx.t(`home.status.${note.status}`)}
+              {homeBatches.slice(0, 8).map((batch) => {
+                const label = formatHomeRevisionRange(batch.hizbs, ctx.locale);
+                const statusLabel = batch.status === "confirmed" ? ctx.t("home.validated") : ctx.t("home.declared");
+                return (
+                <li key={batch.ids.join("-")}>
+                  {formatDate(batch.on, ctx.locale)} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {statusLabel}
+                  {batch.note ? <span className="mt-0.5 block text-muted-foreground">{batch.note}</span> : null}
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {homeLink ? <HomeLinkPanel learnerId={learner.id} enabled={homeLink.enabled} active={homeLink.active} url={homeUrl} t={ctx.t} /> : null}
           </section>
@@ -252,7 +295,7 @@ export default async function LearnerPage({
       {tab === "progress" ? (
         <section data-testid="learner-progress">
           <p className="text-sm">
-            {acquired}/60 {ctx.t("advance.acquired")} · {startedCells} {ctx.t("advance.started")}
+            {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
           </p>
           {board.every((cell) => cell.tone === "empty") ? <p className="mt-2 text-sm text-muted-foreground">{ctx.t("learner.noProgress")}</p> : null}
           <div className="mt-3 grid grid-cols-6 gap-1 sm:grid-cols-10">
@@ -260,10 +303,10 @@ export default async function LearnerPage({
               <div
                 key={hizb.number}
                 data-tone={hizb.tone}
-                className="flex h-8 items-center justify-center rounded text-[10px] font-semibold"
+                className="flex h-8 items-center justify-center rounded text-xs font-semibold"
                 style={{
-                  background: hizb.tone === "acquired" ? "#1F8F7E" : hizb.tone === "started" ? "#F3E6C4" : "#E7EDF3",
-                  color: hizb.tone === "acquired" ? "#fff" : "#1F3A5F",
+                  background: hizb.tone === "due" ? "var(--due)" : hizb.tone === "acquired" ? "var(--success)" : hizb.tone === "started" ? "var(--started)" : "var(--border)",
+                  color: hizb.tone === "due" || hizb.tone === "acquired" ? "var(--success-foreground)" : "var(--primary)",
                 }}
               >
                 {hizb.number}
@@ -278,11 +321,15 @@ export default async function LearnerPage({
                 const redo = !record.cancelled && !record.validates;
                 const label = ctx.locale === "ar" ? record.labelAr : record.labelFr;
                 return (
-                <li key={record.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 ${record.cancelled ? "line-through opacity-70" : ""} ${redo ? "border-[#F3D2B3] bg-[#FFF1E6]" : ""}`}>
+                <li key={record.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 ${record.cancelled ? "line-through opacity-70" : ""} ${redo ? "border-due-border bg-due-soft" : ""}`}>
                   <span>
                     <span className="block text-xs text-muted-foreground">{formatDate(record.on, ctx.locale)}</span>
-                    <span className={redo ? "text-[#C2410C]" : ""}>
-                      {formatRecitation(record.portion, label, ctx.locale)}
+                    <span className={redo ? "text-due" : ""}>
+                      {ctx.locale === "ar" ? (
+                        <bdi dir="rtl">{`${formatHizbPosition(record.portion, ctx.locale)}، ${label}`}</bdi>
+                      ) : (
+                        `${formatHizbPosition(record.portion, ctx.locale)}, ${label}`
+                      )}
                       {record.cancelled ? ` · ${ctx.t("life.cancelled", { reason: record.cancelReason ?? "" })}` : ""}
                     </span>
                   </span>
@@ -302,8 +349,38 @@ export default async function LearnerPage({
                 );
               })}
             </ul>
+            {homeNotes.length ? (
+              <div className="mt-6 grid gap-3" data-testid="learner-home-records">
+                <h2 className="font-semibold">{ctx.t("nav.homeRevisions")}</h2>
+                <ul className="grid gap-2 text-sm">
+                  {homeBatches.map((batch) => {
+                    const label = formatHomeRevisionRange(batch.hizbs, ctx.locale);
+                    const statusLabel = batch.status === "confirmed" ? ctx.t("home.validated") : ctx.t("home.declared");
+                    return (
+                      <li key={batch.ids.join("-")} className="rounded-lg border border-border px-3 py-2">
+                        <span className="block text-xs text-muted-foreground">{formatDate(batch.on, ctx.locale)}</span>
+                        <span>{ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {statusLabel}</span>
+                        {batch.note ? <span className="mt-0.5 block text-muted-foreground">{batch.note}</span> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </section>
+      ) : null}
+      {tab === "stats" ? (
+        <LearnerStatsPanel
+          board={board}
+          recitations={recitations}
+          facts={presenceFacts}
+          grades={grades.map((grade) => ({ value: grade.value, labelFr: grade.labelFr, labelAr: grade.labelAr }))}
+          today={ctx.today.iso}
+          delayDays={delayDays}
+          locale={ctx.locale}
+          t={ctx.t}
+        />
       ) : null}
       {tab === "exams" && FEATURES.exams ? (
         exams.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("level.noHistory")}</p> : (

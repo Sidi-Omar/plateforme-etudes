@@ -3,7 +3,7 @@ import { ErrorNote, Field, PageHeader } from "@/components/ui-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { isDemoMode } from "@/lib/mode";
-import { alignCenterLogos, savePlatformSettings } from "@/server/actions";
+import { alignCenterLogos, savePlatformSettings } from "@/server/actions/centers";
 import { requireProfile } from "@/server/queries";
 
 export default async function SettingsPage({

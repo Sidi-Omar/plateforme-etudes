@@ -1,15 +1,30 @@
 import Link from "next/link";
-import { deleteGroup } from "@/server/actions";
+import { deleteGroup } from "@/server/actions/groups";
 import { DataTable } from "@/components/data-table";
 import { PageHeader, PrimaryLink } from "@/components/ui-bits";
 import { displayName } from "@/lib/names";
 import { allowedColumns } from "@/lib/views";
 import { canManage, canWriteDirectory, listGroups, requireProfile } from "@/server/queries";
+import { loadCircleStats } from "@/server/stats-queries";
+import { parseStatsPeriod } from "@/lib/core/stats";
+import { GroupStatsPanel } from "@/components/group-stats-panel";
 import { loadView } from "@/server/views";
 
-export default async function GroupsPage() {
+export default async function GroupsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string; teacher?: string }>;
+}) {
   const ctx = await requireProfile();
-  const [groups, state] = await Promise.all([listGroups(), loadView(ctx.profile, "groups")]);
+  const query = await searchParams;
+  const period = parseStatsPeriod(query.period);
+  const teacherId = /^[0-9a-f-]{36}$/i.test(query.teacher ?? "") ? query.teacher! : undefined;
+  const manageStats = canManage(ctx.profile.role);
+  const [groups, state, stats] = await Promise.all([
+    listGroups(),
+    loadView(ctx.profile, "groups"),
+    ctx.profile.role === "teacher" || manageStats ? loadCircleStats({ period, teacherId }) : Promise.resolve(null),
+  ]);
   const manage = canManage(ctx.profile.role);
   const write = canWriteDirectory(ctx.profile.role);
   const columns = allowedColumns("groups", ctx.profile.role).map((column) => ({
@@ -21,6 +36,7 @@ export default async function GroupsPage() {
     return (
       <div>
         <PageHeader title={ctx.t("group.title")} />
+        {stats ? <GroupStatsPanel stats={stats} role="teacher" locale={ctx.locale} t={ctx.t} /> : null}
         {mine.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("session.emptyGroups")}</p> : null}
         <ul className="grid gap-2" data-testid="teacher-circles">
           {mine.map((group) => (
@@ -56,6 +72,7 @@ export default async function GroupsPage() {
         }
       />
       {write ? null : <p className="mb-4 text-sm text-muted-foreground">{ctx.t("group.readOnly")}</p>}
+      {stats ? <GroupStatsPanel stats={stats} role="director" locale={ctx.locale} t={ctx.t} /> : null}
       <DataTable
         screen="groups"
         path="/groups"

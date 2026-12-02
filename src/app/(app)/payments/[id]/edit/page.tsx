@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { updatePayment } from "@/server/actions";
+import { updatePayment } from "@/server/actions/payments";
 import { canManage, getPayment, requireProfile } from "@/server/queries";
 
 export default async function EditPaymentPage({

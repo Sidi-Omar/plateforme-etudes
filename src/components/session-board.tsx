@@ -1,6 +1,7 @@
 "use client";
 
-import { includeLearnerOnDate, saveSessionSheet } from "@/server/actions";
+import { includeLearnerOnDate } from "@/server/actions/groups";
+import { saveSessionSheet } from "@/server/actions/sessions";
 import { useI18n } from "@/lib/i18n/provider";
 import type { AttendanceStatus } from "@/lib/types";
 import type { Pace } from "@/modules/quran/evaluation";
@@ -63,14 +64,14 @@ export function SessionBoard({
                 <input type="hidden" name="group_id" value={groupId} />
                 <input type="hidden" name="date" value={date} />
                 <input type="hidden" name="learner_id" value={learner.id} />
-                <button type="submit" className="min-h-9 rounded-full bg-primary px-3 text-xs text-white">
+                <button type="submit" className="min-h-9 rounded-full bg-primary px-3 text-xs text-primary-foreground">
                   {t("session.include")}
                 </button>
               </form>
             ) : null}
             {learner.pendingJoin ? null : state === "present" ? (
               <span className="flex items-center gap-2" data-testid="presence-present">
-                <span className="rounded-full bg-[#1F8F7E] px-3 py-1 text-xs text-white">{t("attendance.present")}</span>
+                <span className="rounded-full bg-success px-3 py-1 text-xs text-success-foreground">{t("attendance.present")}</span>
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="absent" label={t("attendance.absent")} />
               </span>
             ) : null}
@@ -82,7 +83,7 @@ export function SessionBoard({
             ) : null}
             {!learner.pendingJoin && state === "pending" ? (
               <span className="flex items-center gap-1">
-                <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">{t("session.pending")}</span>
+                <span className="rounded-full bg-border px-2 py-1 text-xs text-muted-foreground">{t("session.pending")}</span>
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="present" label={t("attendance.present")} />
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="absent" label={t("attendance.absent")} />
               </span>

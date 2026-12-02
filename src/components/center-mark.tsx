@@ -11,7 +11,7 @@ export function CenterMark({
   className?: string;
 }) {
   if (src) {
-    return <img src={src} alt="" className={cn("size-10 shrink-0 rounded-md bg-white object-contain", className)} />;
+    return <img src={src} alt="" className={cn("size-10 shrink-0 rounded-md bg-card object-contain", className)} />;
   }
   return (
     <span

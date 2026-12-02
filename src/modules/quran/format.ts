@@ -1,7 +1,9 @@
 import type { Locale } from "@/lib/i18n/types";
-import { absoluteUnits, type AthmanPortion, type Portion } from "./evaluation";
+import { absoluteUnits, type AthmanPortion, type AyahPortion, type Portion, type VersePortion } from "./evaluation";
+import { shortHizbNameAr } from "./hizb-names";
 import { HIZBS, surahByNumber } from "./reference";
 import { resolveMemo, type MemoRangeInput, type Mushaf } from "./progress";
+import { guessSurah } from "./verse-picker";
 
 /** Keeps "1–7" from rendering as "7–1" inside an Arabic RTL paragraph. */
 function ltr(value: string): string {
@@ -84,22 +86,35 @@ function hizbOfAyah(surah: number, ayah: number): number {
   return found?.number ?? 1;
 }
 
-/** Part of a recitation, always with its number or its verses. */
+/** Part of a recitation: Warsh name + position (same wording everywhere). */
 export function formatRecitationPart(portion: Portion, locale: Locale = "fr"): string {
-  if (portion.mode === "verse" || portion.mode === "ayah") {
-    const hizb = portion.mode === "verse" ? portion.hizb : hizbOfAyah(portion.surahStart, portion.ayahStart);
-    const from = portion.mode === "verse" ? portion.verseFrom : portion.ayahStart;
-    const to = portion.mode === "verse" ? portion.verseTo : portion.ayahEnd;
-    if (locale === "ar") {
-      return `الحزب ${hizb}، من الآية ${from} إلى الآية ${to}`;
-    }
-    return `Hizb ${hizb}, du verset ${from} au verset ${to}`;
-  }
-  return formatAthman(portion, locale);
+  return formatHizbPosition(portion, locale);
 }
 
-function formatAthman(portion: AthmanPortion, locale: Locale): string {
-  const cut = cutLabel(portion.denominator);
+/** Recitation line: position with the Warsh name, then the grade. */
+export function formatRecitation(portion: Portion, grade: string, locale: Locale = "fr"): string {
+  const label = locale === "ar" ? (CANONICAL_GRADE_AR[grade] ?? grade) : grade;
+  const separator = locale === "ar" ? "، " : ", ";
+  return `${formatRecitationPart(portion, locale)}${separator}${label}`;
+}
+
+/** « الحزب 53 (قال فما خطبكم) » — Warsh name in parentheses when it is known. */
+function hizbWithName(hizb: number, locale: Locale): string {
+  const name = shortHizbNameAr(hizb);
+  if (locale === "ar") return name ? `الحزب ${hizb} (${name})` : `الحزب ${hizb}`;
+  return name ? `Hizb ${hizb} (${name})` : `Hizb ${hizb}`;
+}
+
+function halfLabel(local: number, locale: Locale): { eighth: number; half: string } {
+  const eighth = Math.ceil(local / 2);
+  const first = local % 2 === 1;
+  return {
+    eighth,
+    half: locale === "ar" ? (first ? "الأول" : "الثاني") : first ? "1re moitié" : "2e moitié",
+  };
+}
+
+function formatPositionAthman(portion: AthmanPortion, locale: Locale): string {
   const grouped = new Map<number, number[]>();
   for (const unit of absoluteUnits(portion)) {
     const hizb = Math.floor((unit - 1) / portion.denominator) + 1;
@@ -113,19 +128,89 @@ function formatAthman(portion: AthmanPortion, locale: Locale): string {
     const local = ((Math.max(portion.start, 1) - 1) % portion.denominator) + 1;
     grouped.set(hizb, [local]);
   }
+  const joiner = locale === "ar" ? " · " : " · ";
   return [...grouped.entries()]
     .map(([hizb, locals]) => {
-      if (portion.denominator === 1) return locale === "ar" ? `الحزب ${hizb}` : `Hizb ${hizb}`;
-      if (locale === "ar") return `الحزب ${hizb}، ${arabicCut(portion.denominator)} ${arabicPartNumbers(locals)}`;
+      const head = hizbWithName(hizb, locale);
+      if (portion.denominator === 1) return head;
+      if (portion.denominator === 16) {
+        const parts = locals.map((local) => {
+          const { eighth, half } = halfLabel(local, locale);
+          return locale === "ar" ? `نصف ثمن ${eighth} (${half})` : `huitième ${eighth} (${half})`;
+        });
+        const joined = locale === "ar" ? parts.join(" و") : parts.join(", ");
+        return locale === "ar" ? `${head}، ${joined}` : `${head}, ${joined}`;
+      }
+      if (locale === "ar") return `${head}، ${arabicCut(portion.denominator)} ${arabicPartNumbers(locals)}`;
+      const cut = cutLabel(portion.denominator);
       const numbers = locals.map((local) => `n°${local}`).join(", ");
-      return `Hizb ${hizb}, ${cut} ${numbers}`;
+      return `${head}, ${cut} ${numbers}`;
     })
-    .join(" · ");
+    .join(joiner);
 }
 
-/** Exact line: « Hizb 50, 1/8 n°3, Bien » or « Hizb 50, du verset 5 au verset 20, Bien ». */
-export function formatRecitation(portion: Portion, grade: string, locale: Locale = "fr"): string {
-  const label = locale === "ar" ? (CANONICAL_GRADE_AR[grade] ?? grade) : grade;
-  const separator = locale === "ar" ? "، " : ", ";
-  return `${formatRecitationPart(portion, locale)}${separator}${label}`;
+/** « (سورة النبأ) » — Arabic name in Arabic, French name otherwise. */
+function surahTag(number: number, locale: Locale): string {
+  const surah = surahByNumber(number);
+  if (!surah) return "";
+  return locale === "ar" ? `(سورة ${surah.nameAr})` : `(sourate ${surah.nameFr})`;
 }
+
+function verseEnds(portion: VersePortion | AyahPortion): {
+  hizb: number;
+  fromSurah: number;
+  toSurah: number;
+  from: number;
+  to: number;
+} {
+  if (portion.mode === "ayah") {
+    return {
+      hizb: hizbOfAyah(portion.surahStart, portion.ayahStart),
+      fromSurah: portion.surahStart,
+      toSurah: portion.surahEnd,
+      from: portion.ayahStart,
+      to: portion.ayahEnd,
+    };
+  }
+  return {
+    hizb: portion.hizb,
+    fromSurah: portion.surahFrom ?? guessSurah(portion.hizb, portion.verseFrom),
+    toSurah: portion.surahTo ?? guessSurah(portion.hizb, portion.verseTo),
+    from: portion.verseFrom,
+    to: portion.verseTo,
+  };
+}
+
+/**
+ * Verse span with the Warsh hizb and the surah name.
+ * « الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30 ».
+ * A span that crosses surahs names both.
+ */
+function formatVersePosition(portion: VersePortion | AyahPortion, locale: Locale): string {
+  const { hizb, fromSurah, toSurah, from, to } = verseEnds(portion);
+  const head = hizbWithName(hizb, locale);
+  const startTag = surahTag(fromSurah, locale);
+  const same = fromSurah === toSurah;
+  const endTag = same ? "" : surahTag(toSurah, locale);
+  if (locale === "ar") {
+    const tail = same
+      ? [startTag, `من الآية ${from} إلى الآية ${to}`].filter(Boolean).join(" ")
+      : [startTag, `من الآية ${from} إلى`, endTag, `الآية ${to}`].filter(Boolean).join(" ");
+    return `${head}، ${tail}`;
+  }
+  const tail = same
+    ? [startTag, `du verset ${from} au verset ${to}`].filter(Boolean).join(" ")
+    : [startTag, `du verset ${from} à`, endTag, `verset ${to}`].filter(Boolean).join(" ");
+  return `${head}, ${tail}`;
+}
+
+/**
+ * Position the teacher sees (saisie and learner sheet).
+ * Example: « الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الأول) ».
+ * A verse span also names the surah: « الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30 ».
+ */
+export function formatHizbPosition(portion: Portion, locale: Locale = "fr"): string {
+  if (portion.mode === "verse" || portion.mode === "ayah") return formatVersePosition(portion, locale);
+  return formatPositionAthman(portion, locale);
+}
+

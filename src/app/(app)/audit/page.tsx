@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { AUDIT_CATEGORIES, auditReferences, describeAudit, type AuditLine } from "@/lib/audit-sentence";
 import { displayName } from "@/lib/names";
 import { auditLookups, listAudit, requireProfile } from "@/server/queries";
+import { Select } from "@/components/ui/select";
 
 /** 1.2.4a: each operation is a readable sentence (who, what, on whom, where, before → after, when) with filters. */
 export default async function AuditPage({
@@ -25,32 +26,31 @@ export default async function AuditPage({
   const zone = ctx.establishment?.timezone || "Africa/Casablanca";
   const when = new Intl.DateTimeFormat(ctx.locale === "ar" ? "ar-MA" : "fr-MA", { dateStyle: "medium", timeStyle: "short", timeZone: zone });
   const filtered = Boolean(query.actor || type || query.day);
-  const select = "flex min-h-11 w-full rounded-md border border-input bg-card px-2 text-sm";
   return (
     <div>
       <PageHeader title={ctx.t("audit.title")} />
       <form method="get" className="mb-4 grid gap-2 rounded-2xl bg-muted p-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end" data-testid="audit-filters">
         <label className="grid gap-1 text-sm">
           <span className="text-muted-foreground">{ctx.t("audit.filterActor")}</span>
-          <select name="actor" defaultValue={query.actor ?? ""} className={select} data-testid="audit-actor">
+          <Select name="actor" defaultValue={query.actor ?? ""} data-testid="audit-actor">
             <option value="">{ctx.t("common.all")}</option>
             {lookups.authors.map((author) => (
               <option key={author.id} value={author.id}>
                 {displayName(author, ctx.locale)} · {ctx.t(`role.${author.role}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="grid gap-1 text-sm">
           <span className="text-muted-foreground">{ctx.t("audit.filterType")}</span>
-          <select name="type" defaultValue={type} className={select} data-testid="audit-type">
+          <Select name="type" defaultValue={type} data-testid="audit-type">
             <option value="">{ctx.t("common.all")}</option>
             {AUDIT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
                 {ctx.t(`audit.cat.${category}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="grid gap-1 text-sm">
           <span className="text-muted-foreground">{ctx.t("audit.filterDay")}</span>
@@ -72,9 +72,16 @@ export default async function AuditPage({
         {lines.map((line) => (
           <li key={line.id} className="card-edu px-4 py-3 text-sm" data-testid="audit-line" data-category={line.category}>
             <p className="leading-relaxed">
+              {line.badge ? (
+                <span className="me-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary" data-testid="audit-home-badge">
+                  {line.badge}
+                </span>
+              ) : null}
               <strong className="text-primary">{line.who}</strong> {line.text}
             </p>
-            {line.detail ? <p className="mt-0.5 text-primary">{line.detail}</p> : null}
+            {line.detail ? (
+              <p className="mt-0.5 text-primary">{ctx.locale === "ar" ? <bdi dir="rtl">{line.detail}</bdi> : line.detail}</p>
+            ) : null}
             {line.context ? <p className="mt-0.5 text-muted-foreground">{line.context}</p> : null}
             {line.changes.length ? (
               <ul className="mt-1 grid gap-0.5" data-testid="audit-changes">
@@ -83,13 +90,13 @@ export default async function AuditPage({
                     <span className="text-muted-foreground">{change.field} : </span>
                     {change.before ? (
                       <>
-                        <span>{change.before}</span>
+                        <span>{ctx.locale === "ar" ? <bdi dir="rtl">{change.before}</bdi> : change.before}</span>
                         <span className="mx-1" aria-hidden>
                           {ctx.locale === "ar" ? "←" : "→"}
                         </span>
                       </>
                     ) : null}
-                    <strong>{change.after}</strong>
+                    <strong>{ctx.locale === "ar" ? <bdi dir="rtl">{change.after}</bdi> : change.after}</strong>
                   </li>
                 ))}
               </ul>

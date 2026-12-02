@@ -9,7 +9,7 @@ import { formatMad, formatMonth } from "@/lib/core/dates";
 import { sumRemainders } from "@/lib/core/billing";
 import { displayName } from "@/lib/names";
 import { canManage, listUnpaid, requireProfile } from "@/server/queries";
-import { savePayment } from "@/server/actions";
+import { savePayment } from "@/server/actions/payments";
 
 export default async function NewPaymentPage({
   searchParams,

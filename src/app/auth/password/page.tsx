@@ -1,4 +1,4 @@
-import { updateOwnPassword } from "@/server/actions";
+import { updateOwnPassword } from "@/server/actions/auth";
 import { ErrorNote, Field } from "@/components/ui-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";

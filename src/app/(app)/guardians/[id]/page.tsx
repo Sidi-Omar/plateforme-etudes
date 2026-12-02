@@ -9,7 +9,8 @@ import { formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
 import { allowedTabs, resolveTab } from "@/lib/views";
-import { archiveGuardian, deleteGuardian, resetAccountPassword, saveGuardian } from "@/server/actions";
+import { archiveGuardian, deleteGuardian, saveGuardian } from "@/server/actions/learners";
+import { resetAccountPassword } from "@/server/actions/staff";
 import { canManage, listGuardians, listLearners, paymentsForSubject, requireProfile } from "@/server/queries";
 import { FEATURES } from "@/lib/features";
 

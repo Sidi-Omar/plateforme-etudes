@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { setLearnerStatus } from "@/server/actions";
+import { setLearnerStatus } from "@/server/actions/learners";
 import { useI18n } from "@/lib/i18n/provider";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";

@@ -2,12 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { saveSessionSheet } from "@/server/actions";
+import { saveSessionSheet } from "@/server/actions/sessions";
 import { useI18n } from "@/lib/i18n/provider";
 import { localsFromSixteenths } from "@/modules/quran/board";
 import { shiftHizb } from "@/modules/quran/circle";
 import { portionFromParts, type RecitationCut, type VersePortion } from "@/modules/quran/evaluation";
-import { formatRecitationPart } from "@/modules/quran/format";
+import { formatHizbPosition } from "@/modules/quran/format";
 import type { AyahPoint, Eighth } from "@/modules/quran/progress";
 import { SURAHS, type Surah } from "@/modules/quran/reference";
 import { portionsFor, type RevisionDraft, type RevisionTone } from "@/modules/quran/revision";
@@ -17,6 +17,7 @@ import { RevisionPanel } from "./revision-panel";
 import { SubmitButton } from "./submit-button";
 import { Field } from "./ui-bits";
 import { Textarea } from "./ui/textarea";
+import { Select } from "@/components/ui/select";
 
 type Grade = { id: string; labelFr: string; labelAr: string; validates: boolean; value: number };
 type Kind = { code: string; labelFr: string; labelAr: string };
@@ -91,7 +92,7 @@ export function HizbEntry({
             surahTo: verseTo.surah,
           }
         : null;
-  const strip = portion ? formatRecitationPart(portion, locale) : chosen === "verse" ? "" : t("sheet.pickPart");
+  const strip = portion ? formatHizbPosition(portion, locale) : chosen === "verse" ? "" : t("sheet.pickPart");
 
   return (
     <form action={saveSessionSheet} data-testid="hizb-entry" data-cut={String(chosen)} className="grid gap-4 pb-8">
@@ -113,7 +114,7 @@ export function HizbEntry({
             type="button"
             aria-pressed={kind === item.code}
             onClick={() => setKind(item.code === "revision" ? "revision" : "new")}
-            className={`min-h-11 rounded-full px-3 text-sm font-medium ${kind === item.code ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
+            className={`min-h-11 rounded-full px-3 text-sm font-medium ${kind === item.code ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
           >
             {item.code === "new" ? t("sheet.kindNew") : item.code === "revision" ? t("sheet.kindRevision") : locale === "ar" ? item.labelAr : item.labelFr}
           </button>
@@ -142,7 +143,7 @@ export function HizbEntry({
                 setChosen(item);
                 setPicked([]);
               }}
-              className={`min-h-11 px-3 text-sm font-medium ${chosen === item ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
+              className={`min-h-11 px-3 text-sm font-medium ${chosen === item ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}
             >
               {t(NEW_CUT_LABEL[item])}
             </button>
@@ -162,9 +163,9 @@ export function HizbEntry({
       {fraction ? (
         <>
           <Field label={t("advance.partNumber")}>
-            <select
+            <Select
               aria-label={t("advance.partNumber")}
-              className="min-h-11 w-full rounded-md border border-border bg-card px-3 text-sm"
+              className="text-sm"
               value=""
               onChange={(event) => {
                 if (event.target.value) toggle(Number(event.target.value));
@@ -176,7 +177,7 @@ export function HizbEntry({
                   {picked.includes(part) ? `✓ ${part}` : part}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <HizbCircle
             spot={{
@@ -222,9 +223,8 @@ export function HizbEntry({
         />
       )}
       {strip ? (
-        <p data-testid="portion-name" className="rounded-full bg-[#FBF6E8] px-3 py-2 text-sm text-[#8A6A2F]">
-          {strip}
-          {hizbName ? <span className="ms-2 text-primary">{hizbName}</span> : null}
+        <p data-testid="portion-name" dir={locale === "ar" ? "rtl" : undefined} className="rounded-full bg-started/50 px-3 py-2 text-sm text-started-foreground">
+          {locale === "ar" ? <bdi dir="rtl">{strip}</bdi> : strip}
         </p>
       ) : null}
       {fraction ? (
@@ -245,7 +245,7 @@ export function HizbEntry({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setGradeId(grade.id)}
-                className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${selected ? "bg-[#1F8F7E] text-white" : "bg-muted text-primary"}`}
+                className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${selected ? "bg-primary text-primary-foreground" : "bg-muted text-primary"}`}
               >
                 {locale === "ar" ? grade.labelAr : grade.labelFr}
               </button>
@@ -263,12 +263,13 @@ export function HizbEntry({
   );
 }
 
-type PickCell = { number: number; tone: "acquired" | "started" | "empty" };
+type PickCell = { number: number; tone: "acquired" | "started" | "empty" | "due" };
 
 const PICK_TONE: Record<PickCell["tone"], string> = {
-  acquired: "bg-[#1F8F7E] text-white",
-  started: "bg-[#F3E6C4] text-[#6B5420]",
-  empty: "bg-muted text-muted-foreground",
+  acquired: "bg-success text-success-foreground",
+  started: "bg-started text-started-foreground",
+  empty: "bg-border text-muted-foreground",
+  due: "bg-due text-due-foreground",
 };
 
 /** 1.2.2b: ‹ Hizb N › plus a direct choice among the 60 hizbs (the grid of 1.2.1a), in both cut and verse modes. */
@@ -293,7 +294,7 @@ function HizbPicker({ hizb, cells, onPick }: { hizb: number; cells: PickCell[]; 
           data-testid="hizb-picker-toggle"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 text-base font-semibold text-primary shadow-sm"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-base font-semibold text-primary shadow-sm"
         >
           {t("sheet.hizbOf", { n: hizb })}
           <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -375,7 +376,7 @@ function VerseFields({
         aria-haspopup="dialog"
         aria-expanded={open === which}
         onClick={() => openSheet(which)}
-        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border bg-card px-3 text-start text-base ${open === which ? "border-[#1F8F7E] ring-2 ring-[#1F8F7E]/20" : "border-border"}`}
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border bg-card px-3 text-start text-base ${open === which ? "border-primary ring-2 ring-primary/20" : "border-border"}`}
       >
         <span dir="ltr" className="text-primary">{value ? value.ayah : ""}</span>
         <span className="truncate text-xs text-muted-foreground">{surahName(value)}</span>
@@ -450,8 +451,8 @@ function VerseSheet({
   return (
     <div className="fixed inset-0 z-50" data-testid="verse-sheet">
       <button type="button" aria-label={t("common.close")} className="absolute inset-0 bg-primary/35" onClick={onClose} />
-      <div role="dialog" aria-label={title} className="absolute inset-x-0 bottom-0 mx-auto max-w-lg rounded-t-3xl bg-white px-4 pt-3 pb-6 shadow-2xl">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D5DCE5]" />
+      <div role="dialog" aria-label={title} className="absolute inset-x-0 bottom-0 mx-auto max-w-lg rounded-t-3xl bg-card px-4 pt-3 pb-6 shadow-2xl">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input" />
         <p className="mb-3 text-center text-base font-semibold text-primary">{title}</p>
         <div className="grid grid-cols-2 gap-3">
           <SnapColumn
@@ -512,7 +513,7 @@ function SnapColumn({
     <div className="grid gap-1" data-testid={testId} data-value={selected}>
       <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <div className="relative h-[240px]">
-        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-12 -translate-y-1/2 rounded-xl border border-[#BFE6DE] bg-[#E8F6F3]" />
+        <div className="pointer-events-none absolute inset-x-1 top-1/2 z-0 h-12 -translate-y-1/2 rounded-xl border border-brand-accent/30 bg-accent" />
         <div
           ref={ref}
           className="relative z-10 h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"

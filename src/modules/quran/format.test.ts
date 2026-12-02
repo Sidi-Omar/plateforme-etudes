@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hizbBoard, currentHizb } from "./board";
 import { portionFromParts, rememberedCut } from "./evaluation";
-import { formatMemo, formatRecitation, recitationGrade } from "./format";
+import { formatHizbPosition, formatMemo, formatRecitation, recitationGrade } from "./format";
 
 describe("formatMemo", () => {
   it("keeps an ayah range in logical left-to-right order inside Arabic", () => {
@@ -39,57 +39,52 @@ describe("formatMemo", () => {
 
 describe("recitation line", () => {
   it("names the hizb, the cut and the part number", () => {
-    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien")).toBe("Hizb 50, 1/8 n°3, Bien");
-    expect(formatRecitation(portionFromParts(16, 50, [5])!, "Bien")).toBe("Hizb 50, 1/16 n°5, Bien");
-    expect(formatRecitation(portionFromParts(4, 50, [2])!, "Bien")).toBe("Hizb 50, 1/4 n°2, Bien");
-    expect(formatRecitation(portionFromParts(8, 1, [3])!, "À refaire")).toBe("Hizb 1, 1/8 n°3, À refaire");
+    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien")).toBe("Hizb 50 (قل اولو جيتكم), 1/8 n°3, Bien");
+    expect(formatRecitation(portionFromParts(16, 50, [5])!, "Bien")).toBe("Hizb 50 (قل اولو جيتكم), huitième 3 (1re moitié), Bien");
+    expect(formatRecitation(portionFromParts(4, 50, [2])!, "Bien")).toBe("Hizb 50 (قل اولو جيتكم), 1/4 n°2, Bien");
+    expect(formatRecitation(portionFromParts(8, 1, [3])!, "À refaire")).toBe("Hizb 1 (الحمد لله رب), 1/8 n°3, À refaire");
   });
 
-  it("names a verse span inside the hizb", () => {
+  it("names a verse span inside the hizb, with the surah", () => {
     expect(
       formatRecitation({ mode: "verse", hizb: 50, verseFrom: 5, verseTo: 20 }, "Bien"),
-    ).toBe("Hizb 50, du verset 5 au verset 20, Bien");
+    ).toBe("Hizb 50 (قل اولو جيتكم), (sourate Ad-Dukhan) du verset 5 au verset 20, Bien");
   });
 
   it("never prints a cut without its number", () => {
-    for (const line of [
-      formatRecitation(portionFromParts(8, 50, [3])!, "Bien"),
-      formatRecitation(portionFromParts(16, 13, [1])!, "Moyen"),
-      formatRecitation(portionFromParts(4, 2, [4])!, "Très bien"),
-    ]) {
-      expect(line).toMatch(/1\/(?:16|8|4) n°\d+/);
-      expect(line).not.toMatch(/1\/(?:16|8|4)(?! n°)/);
-    }
+    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien")).toMatch(/1\/8 n°3/);
+    expect(formatRecitation(portionFromParts(16, 13, [1])!, "Moyen")).toContain("huitième 1 (1re moitié)");
+    expect(formatRecitation(portionFromParts(4, 2, [4])!, "Très bien")).toMatch(/1\/4 n°4/);
   });
 });
 
 describe("arabic recitation line", () => {
   it("names an eighth, then its number, then Bien", () => {
-    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien", "ar")).toBe("الحزب 50، ثمن 3، جيد");
+    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien", "ar")).toBe("الحزب 50 (قل اولو جيتكم)، ثمن 3، جيد");
   });
 
   it("names a quarter, then its number, then Très bien", () => {
-    expect(formatRecitation(portionFromParts(4, 12, [2])!, "Très bien", "ar")).toBe("الحزب 12، ربع 2، جيد جدا");
+    expect(formatRecitation(portionFromParts(4, 12, [2])!, "Très bien", "ar")).toBe("الحزب 12 (قال رجلن من)، ربع 2، جيد جدا");
   });
 
   it("names a half-eighth, then its number, then À refaire", () => {
-    expect(formatRecitation(portionFromParts(16, 60, [5])!, "À refaire", "ar")).toBe("الحزب 60، نصف ثمن 5، يعاد");
+    expect(formatRecitation(portionFromParts(16, 60, [5])!, "À refaire", "ar")).toBe("الحزب 60 (سبح اسم ربك)، نصف ثمن 3 (الأول)، يعاد");
   });
 
-  it("names a verse span with the Arabic comma and Western digits", () => {
+  it("names a verse span with the surah, the Arabic comma and Western digits", () => {
     expect(formatRecitation({ mode: "verse", hizb: 50, verseFrom: 24, verseTo: 35 }, "Bien", "ar")).toBe(
-      "الحزب 50، من الآية 24 إلى الآية 35، جيد",
+      "الحزب 50 (قل اولو جيتكم)، (سورة الزخرف) من الآية 24 إلى الآية 35، جيد",
     );
   });
 
   it("joins two parts with waw glued to the next number", () => {
     expect(formatRecitation(portionFromParts(16, 60, [2, 4])!, "Très bien", "ar")).toBe(
-      "الحزب 60، نصف ثمن 2 و4، جيد جدا",
+      "الحزب 60 (سبح اسم ربك)، نصف ثمن 1 (الثاني) ونصف ثمن 2 (الثاني)، جيد جدا",
     );
   });
 
   it("keeps the French line unchanged", () => {
-    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien", "fr")).toBe("Hizb 50, 1/8 n°3, Bien");
+    expect(formatRecitation(portionFromParts(8, 50, [3])!, "Bien", "fr")).toBe("Hizb 50 (قل اولو جيتكم), 1/8 n°3, Bien");
   });
 });
 
@@ -151,3 +146,68 @@ describe("remembered cut", () => {
     expect(rememberedCut([{ portion: whole }], 16)).toBe(16);
   });
 });
+
+describe("formatHizbPosition (Req-166.a)", () => {
+  it("names the Warsh hizb and the first half of an eighth", () => {
+    expect(formatHizbPosition(portionFromParts(16, 53, [5])!, "ar")).toBe(
+      "الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الأول)",
+    );
+  });
+
+  it("uses الثاني for the second half of an eighth", () => {
+    expect(formatHizbPosition(portionFromParts(16, 53, [6])!, "ar")).toBe(
+      "الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الثاني)",
+    );
+  });
+
+  it("names a plain eighth without a half marker", () => {
+    expect(formatHizbPosition(portionFromParts(8, 53, [3])!, "ar")).toBe(
+      "الحزب 53 (قال فما خطبكم)، ثمن 3",
+    );
+  });
+
+  it("keeps a French line with the same Warsh name", () => {
+    expect(formatHizbPosition(portionFromParts(16, 53, [5])!, "fr")).toBe(
+      "Hizb 53 (قال فما خطبكم), huitième 3 (1re moitié)",
+    );
+  });
+
+  it("keeps the verse span and adds the Warsh name and the surah", () => {
+    expect(formatHizbPosition({ mode: "verse", hizb: 58, verseFrom: 1, verseTo: 17 }, "ar")).toBe(
+      "الحزب 58 (قل اوحي الي)، (سورة الجن) من الآية 1 إلى الآية 17",
+    );
+  });
+});
+
+describe("formatHizbPosition (Req-13.1)", () => {
+  it("names the Warsh hizb, the surah and the ayah range", () => {
+    expect(
+      formatHizbPosition({ mode: "verse", hizb: 59, verseFrom: 1, verseTo: 30, surahFrom: 78, surahTo: 78 }, "ar"),
+    ).toBe("الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30");
+  });
+
+  it("finds the surah when an older verse row did not store it", () => {
+    expect(formatHizbPosition({ mode: "verse", hizb: 59, verseFrom: 1, verseTo: 30 }, "ar")).toBe(
+      "الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30",
+    );
+  });
+
+  it("names both surahs when the span crosses one", () => {
+    expect(
+      formatHizbPosition({ mode: "verse", hizb: 59, verseFrom: 35, verseTo: 5, surahFrom: 78, surahTo: 79 }, "ar"),
+    ).toBe("الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 35 إلى (سورة النازعات) الآية 5");
+    expect(
+      formatHizbPosition({ mode: "verse", hizb: 59, verseFrom: 35, verseTo: 5, surahFrom: 78, surahTo: 79 }, "fr"),
+    ).toBe("Hizb 59 (عم يتساءلون عن), (sourate An-Naba) du verset 35 à (sourate An-Nazi'at) verset 5");
+  });
+
+  it("keeps the half-eighth wording of 1.2.4c", () => {
+    expect(formatHizbPosition(portionFromParts(16, 53, [5])!, "ar")).toBe(
+      "الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الأول)",
+    );
+    expect(formatRecitation(portionFromParts(16, 60, [5])!, "À refaire", "ar")).toBe(
+      "الحزب 60 (سبح اسم ربك)، نصف ثمن 3 (الأول)، يعاد",
+    );
+  });
+});
+

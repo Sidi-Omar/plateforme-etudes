@@ -2,11 +2,11 @@ import Link from "next/link";
 
 /** 1.2.3: EduTrack card (accueil v5): tinted card, white icon tile, coloured figure above its label. */
 const TONES = {
-  blue: { bg: "#E8F0FD", ink: "#1F4FA0" },
-  teal: { bg: "#E4F5F1", ink: "#1F8F7E" },
-  green: { bg: "#E8F6EC", ink: "#1F8F4E" },
-  orange: { bg: "#FDF1E2", ink: "#D9822B" },
-  red: { bg: "#FDECEC", ink: "#C4473A" },
+  blue: { bg: "var(--accent)", ink: "var(--accent-foreground)" },
+  teal: { bg: "var(--success-soft)", ink: "var(--success)" },
+  green: { bg: "var(--excellent-soft)", ink: "var(--excellent)" },
+  orange: { bg: "var(--warning-soft)", ink: "var(--warning)" },
+  red: { bg: "var(--danger-soft)", ink: "var(--danger)" },
 } as const;
 type Tone = keyof typeof TONES;
 
@@ -44,10 +44,10 @@ export function StatCard({
   const colors = TONES[tone];
   const body = (
     <div
-      className={`flex h-full min-w-0 items-center gap-2.5 rounded-2xl p-3 max-sm:gap-2 max-sm:rounded-xl max-sm:p-2 shadow-[0_3px_10px_#16356B10] ${href ? "transition-[filter] hover:brightness-[0.97]" : ""}`}
+      className={`flex h-full min-w-0 items-center gap-2.5 rounded-2xl p-3 max-sm:gap-2 max-sm:rounded-xl max-sm:p-2 shadow-sm ${href ? "transition-[filter] hover:brightness-[0.97]" : ""}`}
       style={{ background: colors.bg }}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white max-sm:size-8 max-sm:rounded-lg [&>svg]:max-sm:size-[18px]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card max-sm:size-8 max-sm:rounded-lg [&>svg]:max-sm:size-[18px]">
         <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {ICON_PATHS[icon]}
         </svg>

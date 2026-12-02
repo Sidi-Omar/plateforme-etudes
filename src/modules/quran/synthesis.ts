@@ -1,7 +1,9 @@
+import { isCountedPresent, sessionIsHeld } from "@/lib/core/presence";
 import type { Locale } from "@/lib/i18n/types";
 import type { AttendanceStatus } from "@/lib/types";
 import type { AthmanPortion, Portion } from "./evaluation";
 import { formatRecitationPart } from "./format";
+import { shortHizbNameAr } from "./hizb-names";
 
 /** 1.2.3: presence of a learner in one session. An explicit mark wins, so a teacher can correct it both ways. */
 export type SessionPresence = "present" | "absent" | "pending";
@@ -45,9 +47,14 @@ export function wholeHizbs(portion: Portion): [number, number] | null {
   return [(portion.start - 1) / d + 1, portion.end / d];
 }
 
+function hizbWithName(hizb: number, locale: Locale): string {
+  const name = shortHizbNameAr(hizb);
+  if (locale === "ar") return name ? `الحزب ${hizb} (${name})` : `الحزب ${hizb}`;
+  return name ? `Hizb ${hizb} (${name})` : `Hizb ${hizb}`;
+}
+
 export function hizbRangeLabel(from: number, to: number, locale: Locale): string {
-  const word = locale === "ar" ? "الحزب" : "Hizb";
-  return from === to ? `${word} ${from}` : `${word} ${from} → ${to}`;
+  return from === to ? hizbWithName(from, locale) : `${hizbWithName(from, locale)} → ${hizbWithName(to, locale)}`;
 }
 
 function toneOf(grade: Grade | undefined, grades: Grade[]): NoteTone {
@@ -82,8 +89,14 @@ function itemsOf(passages: Passage[], grades: Grade[], locale: Locale, wholeAsRa
   return items.map(({ text, note, tone }) => ({ text, note, tone }));
 }
 
-export function sessionSynthesis(learners: Learner[], grades: Grade[], locale: Locale): SessionSynthesis {
+export function sessionSynthesis(
+  learners: Learner[],
+  grades: Grade[],
+  locale: Locale,
+  options?: { cancelled?: boolean },
+): SessionSynthesis {
   const members = learners.filter((learner) => !learner.pendingJoin);
+  const held = sessionIsHeld({ cancelled: options?.cancelled, members });
   const row = (learner: Learner, items: SynthesisItem[] = []): SynthesisRow => ({
     id: learner.id,
     fullName: learner.fullName,
@@ -102,8 +115,9 @@ export function sessionSynthesis(learners: Learner[], grades: Grade[], locale: L
         const sorted = [...ofKind(learner, "revision")].sort((a, b) => startOf(a.portion) - startOf(b.portion));
         return row(learner, itemsOf(sorted, grades, locale, true));
       }),
-    present: members.filter((learner) => sessionPresence(learner) === "present").map((learner) => row(learner)),
-    absent: members.filter((learner) => sessionPresence(learner) !== "present").map((learner) => row(learner)),
+    // Held session: unmarked members are present (same rule as presenceLines). Excused stay out of both lists.
+    present: members.filter((learner) => held && isCountedPresent(learner.attendance)).map((learner) => row(learner)),
+    absent: members.filter((learner) => held && learner.attendance === "absent").map((learner) => row(learner)),
   };
 }
 

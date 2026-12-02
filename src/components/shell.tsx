@@ -18,6 +18,7 @@ const ALL = [
   { href: "/teachers", key: "nav.teachers" },
   { href: "/exams", key: "nav.exams" },
   { href: "/follow", key: "nav.follow" },
+  { href: "/home-revisions", key: "nav.homeRevisions" },
   { href: "/payments", key: "nav.payments" },
   { href: "/guardians", key: "nav.guardians" },
   { href: "/pedagogy", key: "nav.pedagogy" },
@@ -37,10 +38,10 @@ function roleLinks(role: Profile["role"]) {
   const hidden = new Set(["/exams"]);
   if (role === "super_admin") {
     return ALL.filter((link) =>
-      ["/", "/learners", "/groups", "/teachers", "/guardians", "/payments", "/pedagogy", "/establishments", "/settings", "/audit"].includes(link.href),
+      ["/", "/learners", "/groups", "/teachers", "/guardians", "/payments", "/pedagogy", "/establishments", "/settings", "/audit", "/home-revisions"].includes(link.href),
     );
   }
-  if (role === "teacher") return ALL.filter((link) => ["/", "/learners", "/groups", "/sessions", "/follow"].includes(link.href));
+  if (role === "teacher") return ALL.filter((link) => ["/", "/learners", "/groups", "/sessions", "/follow", "/home-revisions"].includes(link.href));
   return ALL.filter((link) => link.href !== "/establishments" && link.href !== "/settings" && !hidden.has(link.href));
 }
 

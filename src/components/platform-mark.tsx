@@ -22,7 +22,7 @@ export function PlatformMark({ className }: { className?: string }) {
         alt=""
         onLoad={() => setReady(true)}
         onError={() => setReady(false)}
-        className={cn("shrink-0 rounded-md bg-white object-contain", className, ready ? "" : "hidden")}
+        className={cn("shrink-0 rounded-md bg-card object-contain", className, ready ? "" : "hidden")}
       />
       {ready ? null : <Mark className={className} />}
     </>

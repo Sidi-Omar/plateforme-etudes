@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RowActions, type RowIcon } from "./row-actions";
 import { useI18n } from "@/lib/i18n/provider";
@@ -10,6 +10,8 @@ import type { SavedView } from "@/lib/views";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { Select } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export type TableColumn = { id: string; label: string };
 export type TableFilter = { id: string; label: string; options: { value: string; label: string }[] };
@@ -31,8 +33,8 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
   return (
     <span className="inline-flex min-w-0 items-center gap-2 align-middle" data-testid="learner-progress" title={label} aria-label={label}>
-      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-muted sm:w-24" aria-hidden>
-        <span className="absolute inset-y-0 start-0 rounded-full bg-[#1F8F7E]" style={{ width: `${pct}%` }} />
+      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-border sm:w-24" aria-hidden>
+        <span className="absolute inset-y-0 start-0 rounded-full bg-success" style={{ width: `${pct}%` }} />
       </span>
       <span className="text-[13px] font-semibold whitespace-nowrap text-primary" dir="ltr">
         {done}/{total}
@@ -54,6 +56,7 @@ export function DataTable({
   pageSize,
   views,
   sortOptions,
+  server,
 }: {
   screen: string;
   path: string;
@@ -68,15 +71,50 @@ export function DataTable({
   views: SavedView[];
   /** 1.2.4a: when given, a « Trier par » select and an up/down button, on phones too. */
   sortOptions?: TableColumn[];
+  /**
+   * 1.4.2: server-side pagination. `rows` is then only the current page, already filtered and sorted in SQL;
+   * search, filters, sort, page size and page are written to the URL (q, status, group, sort, dir, size, page).
+   */
+  server?: { total: number; page: number; query: string };
 }) {
   const { t } = useI18n();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [sort, setSort] = useState<{ key: string | null; dir: "asc" | "desc" | null }>({ key: sortKey, dir: sortDir });
   const [activeFilters, setActiveFilters] = useState(filterValues);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(server?.query ?? "");
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(pageSize);
+
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+  }, []);
+
+  /** 1.4.2: server mode: move to the URL that describes the requested page. */
+  function navigate(next: {
+    q?: string;
+    filters?: Record<string, string>;
+    sortKey?: string | null;
+    sortDir?: "asc" | "desc" | null;
+    size?: number;
+    page?: number;
+  }) {
+    const params = new URLSearchParams();
+    const q = next.q ?? query;
+    if (q.trim()) params.set("q", q.trim());
+    const nextFilters = next.filters ?? activeFilters;
+    for (const filter of filters) params.set(filter.id, nextFilters[filter.id] || "all");
+    const key = next.sortKey === undefined ? sort.key : next.sortKey;
+    const dir = next.sortDir === undefined ? sort.dir : next.sortDir;
+    params.set("sort", key ?? "");
+    if (key) params.set("dir", dir === "desc" ? "desc" : "asc");
+    params.set("size", String(next.size ?? size));
+    params.set("page", String((next.page ?? 0) + 1));
+    startTransition(() => {
+      router.replace(`${path}?${params.toString()}`, { scroll: false });
+    });
+  }
 
   function persist(next: {
     columns: string[];
@@ -95,11 +133,12 @@ export function DataTable({
     form.set("page_size", String(next.pageSize));
     startTransition(async () => {
       await saveViewPreference(form);
-      router.refresh();
+      // In server mode the URL change already renders the new page.
+      if (!server) router.refresh();
     });
   }
 
-  const filtered = rows.filter((row) => {
+  const filtered = server ? rows : rows.filter((row) => {
     const needle = query.trim().toLowerCase();
     for (const [key, value] of Object.entries(activeFilters)) {
       if (!value || value === "all") continue;
@@ -109,7 +148,7 @@ export function DataTable({
     if (!needle) return true;
     return Object.values(row.cells).join(" ").toLowerCase().includes(needle);
   });
-  const sorted = !sort.key
+  const sorted = server || !sort.key
     ? filtered
     : [...filtered].sort((a, b) => {
         const key = sort.key as string;
@@ -121,9 +160,15 @@ export function DataTable({
         return left.localeCompare(right, undefined, { numeric: true }) * dir;
       });
 
-  const pages = Math.max(1, Math.ceil(sorted.length / size));
-  const current = Math.min(page, pages - 1);
-  const slice = sorted.slice(current * size, current * size + size);
+  const total = server ? server.total : sorted.length;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const current = server ? Math.min(server.page, pages - 1) : Math.min(page, pages - 1);
+  const slice = server ? sorted : sorted.slice(current * size, current * size + size);
+
+  function goTo(next: number) {
+    if (server) navigate({ page: next });
+    else setPage(next);
+  }
   const chosen = columns.filter((column) => visible.includes(column.id));
   const labels = Object.fromEntries(columns.map((column) => [column.id, column.label]));
 
@@ -131,11 +176,13 @@ export function DataTable({
     const dir = sort.key === id && sort.dir !== "desc" ? "desc" : "asc";
     setSort({ key: id, dir });
     persist({ columns: visible, sortKey: id, sortDir: dir, filters: activeFilters, pageSize: size });
+    if (server) navigate({ sortKey: id, sortDir: dir });
   }
 
   function onSortPick(id: string, dir: "asc" | "desc") {
     setSort({ key: id || null, dir: id ? dir : null });
     persist({ columns: visible, sortKey: id || null, sortDir: id ? dir : null, filters: activeFilters, pageSize: size });
+    if (server) navigate({ sortKey: id || null, sortDir: id ? dir : null });
   }
 
   function onFilter(id: string, value: string) {
@@ -144,6 +191,7 @@ export function DataTable({
     setActiveFilters(next);
     setPage(0);
     persist({ columns: visible, sortKey: sort.key, sortDir: sort.dir, filters: next, pageSize: size });
+    if (server) navigate({ filters: next });
   }
 
   function applyView(view: SavedView) {
@@ -157,6 +205,7 @@ export function DataTable({
       filters: view.filters,
       pageSize: size,
     });
+    if (server) navigate({ filters: view.filters, sortKey: view.sortKey, sortDir: view.sortDir });
   }
 
   return (
@@ -165,8 +214,13 @@ export function DataTable({
         <Input
           value={query}
           onChange={(event) => {
-            setQuery(event.target.value);
+            const value = event.target.value;
+            setQuery(value);
             setPage(0);
+            if (server) {
+              if (searchTimer.current) clearTimeout(searchTimer.current);
+              searchTimer.current = setTimeout(() => navigate({ q: value }), 300);
+            }
           }}
           placeholder={t("common.search")}
           className="lg:max-w-xs lg:flex-1"
@@ -174,8 +228,8 @@ export function DataTable({
         {filters.map((filter) => (
           <label key={filter.id} className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">{filter.label}</span>
-            <select
-              className="min-h-11 rounded-md border border-input bg-card px-2"
+            <Select
+              inline
               value={activeFilters[filter.id] ?? "all"}
               onChange={(event) => onFilter(filter.id, event.target.value)}
             >
@@ -185,15 +239,15 @@ export function DataTable({
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         ))}
         {sortOptions?.length ? (
           <div className="flex items-center gap-2 text-sm" data-testid="sort-controls">
             <label className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
               <span className="shrink-0 text-muted-foreground">{t("view.sortBy")}</span>
-              <select
-                className="min-h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-2"
+              <Select
+                className="min-w-0 flex-1"
                 value={sort.key ?? ""}
                 data-testid="sort-key"
                 onChange={(event) => onSortPick(event.target.value, event.target.value === "progress" ? "desc" : "asc")}
@@ -204,7 +258,7 @@ export function DataTable({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <button
               type="button"
@@ -220,8 +274,8 @@ export function DataTable({
           </div>
         ) : null}
         {views.length > 0 ? (
-          <select
-            className="min-h-11 rounded-md border border-input bg-card px-2 text-sm"
+          <Select
+            inline className="text-sm"
             aria-label={t("view.saved")}
             defaultValue=""
             onChange={(event) => {
@@ -235,10 +289,10 @@ export function DataTable({
                 {view.shared ? `${view.name} · ${t("view.shared")}` : view.name}
               </option>
             ))}
-          </select>
+          </Select>
         ) : null}
       </div>
-      {sorted.length === 0 ? (
+      {total === 0 ? (
         <p className="surface card-edu text-sm text-muted-foreground" role="status">
           {t("view.empty")}
         </p>
@@ -277,28 +331,28 @@ export function DataTable({
         ))}
       </div>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="bg-primary text-start text-white">
+        <Table className="w-full border-collapse text-sm">
+          <TableHeader>
+            <TableRow className="bg-primary text-start text-primary-foreground">
               {chosen.map((column) => (
-                <th key={column.id} className="px-2 py-2 font-medium">
-                  <button type="button" className="inline-flex min-h-11 items-center gap-1 text-white" onClick={() => onSort(column.id)}>
+                <TableHead key={column.id} className="px-2 py-2 font-medium">
+                  <button type="button" className="inline-flex min-h-11 items-center gap-1 text-primary-foreground" onClick={() => onSort(column.id)}>
                     {column.label}
                     {sort.key === column.id ? (sort.dir === "desc" ? " ↓" : " ↑") : ""}
                   </button>
-                </th>
+                </TableHead>
               ))}
-              {slice.some((row) => row.icons?.length || row.action) ? <th className="px-2 py-2 font-medium">{t("common.actions")}</th> : null}
-            </tr>
-          </thead>
-          <tbody>
+              {slice.some((row) => row.icons?.length || row.action) ? <TableHead className="px-2 py-2 font-medium">{t("common.actions")}</TableHead> : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {slice.map((row) => (
-              <tr key={row.id} className="border-b border-s-[3px] border-border border-s-transparent hover:border-s-brand-accent hover:bg-accent">
+              <TableRow key={row.id} className="border-b border-s-[3px] border-border border-s-transparent hover:border-s-brand-accent hover:bg-accent">
                 {chosen.map((column) => (
-                  <td key={column.id} className="px-2 py-2">
+                  <TableCell key={column.id} className="px-2 py-2">
                     {column.id === "name" ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="inline-flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-primary">
+                        <span className="inline-flex size-8 items-center justify-center rounded-full bg-border text-xs font-semibold text-primary">
                           {(row.cells[column.id] ?? "").trim().slice(0, 1)}
                         </span>
                         {row.href ? <Link href={row.href} className="font-medium text-primary">{row.cells[column.id]}</Link> : row.cells[column.id]}
@@ -312,10 +366,10 @@ export function DataTable({
                     ) : (
                       row.cells[column.id]
                     )}
-                  </td>
+                  </TableCell>
                 ))}
                 {row.icons?.length || row.action ? (
-                  <td className="px-2 py-2">
+                  <TableCell className="px-2 py-2">
                     <span className="inline-flex items-center gap-1">
                       {row.icons?.length ? <RowActions icons={row.icons} /> : null}
                       {row.action ? (
@@ -324,20 +378,20 @@ export function DataTable({
                         </Link>
                       ) : null}
                     </span>
-                  </td>
+                  </TableCell>
                 ) : null}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <p className="text-muted-foreground">
-          {t("view.total", { n: sorted.length })} · {t("view.page", { page: current + 1, pages })}
+          {t("view.total", { n: total })} · {t("view.page", { page: current + 1, pages })}
         </p>
         <div className="flex items-center gap-2">
-          <select
-            className="min-h-11 rounded-md border border-input bg-card px-2"
+          <Select
+            inline
             aria-label={t("view.page", { page: current + 1, pages })}
             value={size}
             onChange={(event) => {
@@ -345,16 +399,17 @@ export function DataTable({
               setSize(next);
               setPage(0);
               persist({ columns: visible, sortKey: sort.key, sortDir: sort.dir, filters: activeFilters, pageSize: next });
+              if (server) navigate({ size: next });
             }}
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
             <option value={50}>50</option>
-          </select>
-          <Button type="button" variant="secondary" disabled={current === 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>
+          </Select>
+          <Button type="button" variant="secondary" disabled={current === 0} onClick={() => goTo(Math.max(0, current - 1))}>
             {t("view.prev")}
           </Button>
-          <Button type="button" variant="secondary" disabled={current >= pages - 1} onClick={() => setPage((value) => value + 1)}>
+          <Button type="button" variant="secondary" disabled={current >= pages - 1} onClick={() => goTo(current + 1)}>
             {t("view.next")}
           </Button>
         </div>

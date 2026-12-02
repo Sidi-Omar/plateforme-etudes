@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { attendanceRate, type AttendanceStatus } from "./attendance";
-import { averagePresence, presenceLines, presenceRatio, sessionAbsences, sortByPresence } from "./presence";
+import { averagePresence, countSessionPresence, presenceLines, presenceRatio, sessionAbsences, sessionIsHeld, sortByPresence } from "./presence";
 
 describe("presence 1.2.3", () => {
   it("counts entered days, not marked absent = present", () => {
@@ -87,5 +87,31 @@ describe("absents par séance 1.2.3", () => {
     const fromAbsents = sessionAbsences(facts).reduce((sum, session) => sum + session.learnerIds.length, 0);
     expect(fromAbsents).toBe(3);
     expect(fromAbsents).toBe(fromPresence);
+  });
+});
+
+describe("présences par séance 1.3.1a", () => {
+  it("5 élèves actives, 3 lignes present, 0 absent/excused => 5 présentes, 0 absente", () => {
+    const members = [
+      { attendance: "present" },
+      { attendance: "present" },
+      { attendance: "present" },
+      { attendance: null },
+      { attendance: null },
+    ];
+    expect(sessionIsHeld({ members })).toBe(true);
+    expect(countSessionPresence(members, { held: true })).toEqual({ present: 5, absent: 0 });
+  });
+
+  it("ignore une séance non tenue ou annulée, et sort l'excusée du compte", () => {
+    const members = [
+      { attendance: "present" },
+      { attendance: "absent" },
+      { attendance: "excused" },
+      { attendance: null },
+    ];
+    expect(countSessionPresence(members, { held: false })).toEqual({ present: 0, absent: 0 });
+    expect(countSessionPresence(members, { held: true, cancelled: true })).toEqual({ present: 0, absent: 0 });
+    expect(countSessionPresence(members, { held: true })).toEqual({ present: 2, absent: 1 });
   });
 });

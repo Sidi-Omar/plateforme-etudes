@@ -1,4 +1,4 @@
-/** 1.2.5: colour palettes of the chrome. The tokens live in globals.css under [data-palette="…"]. */
+/** 1.3.0: colour palettes of the chrome. The tokens live in globals.css under [data-palette="…"]. */
 export const PALETTES = ["blue", "graphite", "rose"] as const;
 export type Palette = (typeof PALETTES)[number];
 export const PALETTE_KEY = "palette";

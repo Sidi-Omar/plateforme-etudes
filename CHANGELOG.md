@@ -1,5 +1,134 @@
 # Journal des versions
 
+## 1.4.3 — 2 décembre 2026
+
+- Pop-up d’inscription unifiée (prototype validé) : sur `/learners`, le bouton « + Nouvel apprenant » ouvre une fenêtre modale (Enfant / Adulte) en deux blocs. Informations obligatoires : nom en arabe, genre, « A déjà des hizbs retenus » coché par défaut (nombre de hizbs 0–60 + bascule de sens من الناس / من الفاتحة ; décoché = 0 hizb), paiement pré-rempli sur le palier Standard du centre (repli 100 DH). Informations complémentaires repliées : nom en latin, date de naissance, téléphone, cercle (professeur), rythme, date d’inscription, statut, tuteur (enfant, ou adulte déjà lié), facturation, consentement, notes — enregistrés comme avant. `/learners/new` et la modification utilisent le même formulaire (bloc complémentaire ouvert en modification).
+- `/teachers` : le formulaire fixe « Nouvel enseignant » en bas de page est supprimé ; bouton « + Ajouter un prof / + أستاذ جديد » en haut qui ouvre la pop-up. Seul le nom en arabe est obligatoire ; nom en latin, téléphone, fonction et e-mail (avec un e-mail : compte de connexion ; sans : personnel sans compte) dans le bloc complémentaire.
+- Nom en arabe seul accepté partout : `full_name` reprend le nom arabe s’il est vide (règle existante `pairNames`).
+- `/groups` : graphique « Présence — 7 derniers jours » limité à 200 px de haut sur grand écran et colonnes alignées en haut (`items-start`) : plus de grand vide sous le tableau.
+- Boutons, onglets actifs, titres de bloc et cases à cocher de la pop-up sur les jetons de la palette active (`primary`, `primary-foreground`, `border`, `ring`…), aucune couleur figée.
+- Aucune migration de base.
+
+## 1.4.2 — 2 décembre 2026
+
+- Lot Architecture & Rapidité de l’audit externe.
+- `src/server/queries.ts` (2 467 lignes) découpé par domaine sous `src/server/queries/` ; `queries.ts` reste un simple index de ré-exports (aucun import existant à changer).
+- `src/server/actions.ts` (2 464 lignes) découpé par domaine sous `src/server/actions/` (chaque module `"use server"`, aides communes dans `_shared.ts` sans directive). Next 15.5 refuse un index `"use server"` de ré-exports : les imports pointent désormais directement vers `@/server/actions/<domaine>` et l’ancien fichier est supprimé.
+- `/learners` : pagination côté serveur (LIMIT / OFFSET + COUNT(*) filtré), recherche, filtres statut / cercle, tri, taille et numéro de page dans l’URL (`q`, `status`, `group`, `sort`, `dir`, `size`, `page`) ; la préférence enregistrée reste la valeur par défaut. Chiffres du haut agrégés en SQL.
+- Tableau de bord : les compteurs du mois par cercle (séances, présences selon la règle 1.3.1a, absences, récitations) viennent d’une seule requête CTE + GROUP BY au lieu de quatre sous-requêtes par cercle ; la liste des centres aussi. Parité vérifiée sur les données de démonstration (test `tests/perf-142.test.ts` et comparaison page à page avec la 1.4.1).
+- Cache léger (`unstable_cache`, une étiquette par centre) du barème, des paliers et réglages de niveau et des types d’évaluation ; invalidé par chaque enregistrement ou suppression correspondant, jamais partagé entre centres.
+- Aucune migration de base.
+
+## 1.4.1 — 2 décembre 2026
+
+- Lot Design de l’audit externe (Req-169.a) : fin des couleurs codées en dur. Structure, surfaces, cartes, carte du hizb, synthèse de séance, finances, cartes de chiffres, tableaux, bordures et boutons lisent les jetons de la palette active (`primary`, `card`, `muted`, `accent`, `border`…) : les palettes noir/gris, rose et bleu s’appliquent partout.
+- Nouveaux jetons sémantiques d’état (`success`, `excellent`, `warning`, `due`, `danger`, `started` + variantes `-soft`), identiques dans toutes les palettes ; encres assombries pour un contraste d’au moins 4,5:1.
+- Graphique du hizb et pastilles en variables CSS (`var(--success)`, `var(--border)`…) au lieu de couleurs figées.
+- Composants communs `Select` (option `inline`) et `Table` / `TableHeader` / `TableBody` / `TableRow` / `TableHead` / `TableCell` dans `src/components/ui/` ; tous les `<select>` et `<table>` écrits à la main des écrans sont migrés, sans changer les comportements (envoi automatique, RTL/LTR, mobile).
+- Texte de 10,5 px de la synthèse de séance porté à 12 px.
+- Aucune migration de base. Les 1.4.0 à 1.4.0c restent en place.
+
+## 1.4.0c — 2 décembre 2026
+
+- Page des cercles (`/groups`) : les 4 cartes statistiques utilisent le même composant compact `StatCard` que l’accueil et les apprenants, en grille 2×2 sur mobile (`grid-cols-2 gap-2.5 lg:grid-cols-4`).
+- Même grille compacte sur l’onglet Statistiques du dossier apprenant.
+- Les filtres période et professeur se soumettent dès la sélection, sans bouton « Afficher » / « عرض ».
+- Le graphique de présence des 7 derniers jours est mieux proportionné sur mobile (barre plus lisible, légende sous le graphe).
+- Aucune migration de base. La 1.4.0b (lot rapide) reste en place.
+
+
+## 1.4.0b — 2 décembre 2026
+
+- Lot rapide : les tests e2e ouvrent le menu du compte avant de cliquer sur Déconnexion / خروج.
+- Bouton Retour : depuis un lien externe (WhatsApp, e-mail) ou sans historique interne, on rejoint la page parente logique (`/learners`, `/groups`, accueil) au lieu de quitter l’application.
+- Fil d’Ariane à 3 niveaux sur les fiches de détail (Accueil > Apprenants > nom, et de même pour les autres fiches).
+- Le filtre centre du super-admin se soumet dès la sélection, comme le filtre du mois.
+- Textes d’interface portés au minimum à 12 px (`text-xs`).
+- Sur ordinateur, le logo et le nom du centre ne sont plus répétés entre la barre latérale et l’en-tête (ils restent dans l’en-tête sur téléphone).
+- `npm run dev` refuse de démarrer si `DATABASE_URL` est défini sans `DEMO_MODE=true` ni `ALLOW_LIVE_DB_DEV=true`. Sans effet sur `build`, `start` ou Vercel.
+- Aucune migration de base. La 1.4.0a (révisions maison regroupées sur أحزاب للمراجعة) reste en place.
+
+
+## 1.4.0a — 2 décembre 2026
+
+- Révisions maison : la page أحزاب للمراجعة (`/follow`, section مصرّح بها في البيت) regroupe désormais un envoi en une seule carte, avec le libellé court (`الأحزاب 1 إلى 12` ou `الحزب 1 (الحمد لله رب)`), et non plus la liste verbeuse des huit Athman.
+- Même regroupement et même libellé court sur le tableau de séance (révisions en attente) et dans le journal (`/audit`) pour une révision maison d’un hizb complet.
+- Aucune migration de base. La 1.4.0 (statistiques, créneaux, bouton Modifier, palettes) reste en place.
+
+## 1.4.0 — 1 décembre 2026
+
+- Statistiques Lot 1 (Req-165.a/b/c) : indicateurs et graphiques SVG sur l’onglet Statistiques du dossier apprenant (l’onglet Avancement reste l’onglet par défaut) ; tableaux et barres de présence pour le professeur et le directeur sur `/groups`.
+- Révisions maison (Req-168.a) : une déclaration groupée en une seule carte, libellé officiel, bouton d’envoi désactivé pendant le traitement, et ignore des soumissions identiques en 15–30 s côté serveur (sans migration).
+- Créneaux de cercle (Req-30.b) : cases à cocher des 7 jours avec horaire par jour coché (plusieurs horaires le même jour conservés). Les horaires propres au professeur ne sont pas stockés (pas de table `teacher_slots`) : affichage des jours de séance des cercles sur la fiche professeur.
+- En-têtes de tableaux : le bleu fixe est remplacé par les jetons de la palette active (`bg-primary text-primary-foreground`).
+- Le bouton Modifier / تعديل est visible dans l’en-tête du dossier apprenant.
+- Aucune migration de base. Les corrections 1.3.1b restent en place.
+
+
+## 1.3.1b — 1 décembre 2026
+
+- Filtre du mois (tableau de bord) : sans sélecteur de mois natif (Safari/Firefox bureau), le champ est un texte ; le formulaire n’est envoyé que lorsqu’un mois complet (AAAA-MM) est saisi, plus à chaque frappe.
+- Aucune migration de base. Les corrections de la 1.3.1a (présences, retrait du bouton de langue dans le menu) restent en place.
+
+## 1.3.1a — 1 décembre 2026
+
+- Présences : sur une séance tenue, chaque membre active du cercle qui n’est pas marquée absente ou excusée est présente par défaut, comme dans l’onglet Membres (`presenceLines`). Les compteurs de Séances, de la synthèse et de l’accueil directeur utilisent la même règle (plus de « 3 présentes » quand 5 élèves le sont toutes, ni d’élèves non pointées listées comme absentes).
+- Le sélecteur de langue a été retiré du menu latéral et du tiroir du téléphone (il reste dans l’en-tête et sur les pages publiques).
+- Aucune migration de base. Les fonctions de la 1.3.1 (révisions maison, Req-168.a) sont inchangées.
+
+
+## 1.3.1 — 1 décembre 2026
+
+- Lien personnel de révision maison (`/r/…`) : le directeur ou le professeur le génère, le copie (WhatsApp) et le renouvelle ou le révoque depuis la fiche élève.
+- Page publique, mobile, arabe RTL par défaut : nom du centre et de l’élève, choix du hizb (1 à 60, nom warsh, plage simple), date, remarque facultative. Après envoi, confirmation et liste récente. Jeton long, révocation immédiate, plafonds anti-abus.
+- Journal d’activité et historique élève : badge distinct « Révision maison » / « مراجعة منزلية », sans modifier les récitations notées en séance.
+- Nouvel onglet direction « Révisions maison » / « المراجعات المنزلية » (`/home-revisions`) : liste (date, élève, cercle, portion warsh, note, statut déclarée / validée), filtre par cercle ou élève, bouton de validation.
+- Migration additive `20261201010000_home_revisions` (colonne `note` sur les lots, fonctions publiques enrichies). Non appliquée sur la base live.
+
+## 1.3.0a — 1 décembre 2026
+
+- Accueil directeur : le bouton « Enregistrer un paiement » n’apparaît plus ici (il reste dans Paiements) ; le mois s’applique dès le choix, sans bouton Afficher.
+- Affichage compact sur téléphone (champs, boutons, cartes de statistiques, en-tête).
+- Sur téléphone, les cartes de liste portent les mêmes actions voir / modifier / supprimer que le tableau.
+- Pastille du compte : jusqu’à deux initiales (premier et dernier mot), en ignorant « ال » comme pour les centres.
+- Le sélecteur de langue est aussi proposé dans le menu latéral et le tiroir du téléphone. Les icônes d’action suivent la palette choisie.
+- Sur la page d’accueil, le fil d’Ariane qui répétait « Tableau de bord » n’est plus affiché.
+- Aucune migration de base. Les règles déjà en production en 1.3.0 (en-tête deux lignes, palettes, sourate dans les logs, boutons précédent / suivant) sont inchangées.
+
+## 1.3.0 — 1 décembre 2026
+
+- En-tête en deux lignes : logo et nom du centre, bouton de palette, sélecteur FR/ع et pastille de compte sur la première ligne ; Retour, Page parente et fil d’Ariane sur la deuxième.
+- Trois palettes de couleurs (bleu, noir/gris, rose), au choix de l’utilisateur, mémorisées dans le navigateur et appliquées avant l’affichage. La barre latérale et la navigation utilisent les mêmes couleurs.
+- Aucune migration de base. Les règles déjà en production en 1.2.5 / 1.2.5a (noms warsh, sourate dans les logs, seuil de révision, boutons السابق / التالي) sont inchangées.
+
+## 1.2.5a — 1 décembre 2026
+
+- Logs de révision et d’avancement : une plage de versets nomme la sourate, par exemple « الحزب 59 (عم يتساءلون عن)، (سورة النبأ) من الآية 1 إلى الآية 30 ». Le format « نصف ثمن » de la 1.2.4c est inchangé.
+- Vue Avancement : boutons Précédent et Suivant pour passer à l’étudiant précédent ou suivant du cercle, désactivés en début et en fin de liste.
+- Aucune migration de base.
+
+## 1.2.5 — 30 novembre 2026
+
+- Délai de révision réglable par le directeur (défaut 30 jours).
+- Sur la carte des 60 hizbs (prof et fiche élève), un hizb acquis dont la dernière révision ou récitation dépasse le délai passe en orange foncé (à réviser en priorité).
+- À l’inscription, un champ facultatif « hizbs acquis » (nombre et sens 60→1 ou 1→60) remplace le champ libre « niveau », conservé en base. Les hizbs déjà saisis comme acquis avant inscription ne sont pas doublés.
+- Tant que les 60 hizbs ne sont pas couverts, la suggestion reste « nouveau » ; ensuite, seulement des révisions.
+- Migration additive 20261130010000 (colonnes centre/élève), sans perte de données.
+
+## 1.2.4c — 30 novembre 2026
+
+- Toutes les positions de récitation (synthèse de séance, fiche, saisie, rapport de période, panneau de révision, journal d’audit, lien public /r) utilisent le format avec le nom warsh, par exemple « الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الأول) ». Les plages de versets gardent les numéros : « الحزب 58 (قل اوحي الي)، من الآية 1 إلى الآية 17 ».
+- Aucune migration de base.
+
+## 1.2.4b — 30 novembre 2026
+
+- Position de récitation (saisie et fiche élève) : le nom warsh du hizb et la position s’affichent, par exemple « الحزب 53 (قال فما خطبكم)، نصف ثمن 3 (الأول) ».
+- Le prochain hizb suggéré reste entre 1 et 60, dans le sens habituel 60→1 ou 1→60 selon le parcours de l’élève.
+- Fiche élève : toutes les récitations sont listées, plus seulement les 40 dernières.
+- Les initiales ignorent بن / ابن / ben / ibn : زيد بن شقرون → زش.
+- Aucune migration de base.
+
+
 ## 1.2.2b — 18 novembre 2026
 
 - Tableau de bord, vue Absents : les séances du vendredi sont exclues, comme dans la vue Présence.

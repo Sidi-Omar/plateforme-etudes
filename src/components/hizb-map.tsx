@@ -2,12 +2,12 @@ import Link from "next/link";
 import { fractionLabel, type HizbTone } from "@/modules/quran/board";
 
 const TONE: Record<string, { background: string; color: string }> = {
-  acquired: { background: "#1F8F7E", color: "#FFFFFF" },
-  started: { background: "#F3E6C4", color: "#6B5420" },
-  empty: { background: "#E7EDF3", color: "#5C6B80" },
-  unlearned: { background: "#E7EDF3", color: "#5C6B80" },
-  due: { background: "#C2410C", color: "#FFFFFF" },
-  fresh: { background: "#1F8F7E", color: "#FFFFFF" },
+  acquired: { background: "var(--success)", color: "var(--success-foreground)" },
+  started: { background: "var(--started)", color: "var(--started-foreground)" },
+  empty: { background: "var(--border)", color: "var(--muted-foreground)" },
+  unlearned: { background: "var(--border)", color: "var(--muted-foreground)" },
+  due: { background: "var(--due)", color: "var(--due-foreground)" },
+  fresh: { background: "var(--success)", color: "var(--success-foreground)" },
 };
 
 type MapCell = {
@@ -55,7 +55,7 @@ export function HizbMap<T extends MapCell>({
         const body = (
           <>
             <span>{cell.number}</span>
-            {fraction ? <span className="text-[10px] font-medium leading-none">{fraction}</span> : null}
+            {fraction ? <span className="text-xs font-medium leading-none">{fraction}</span> : null}
           </>
         );
         if (onToggle) {

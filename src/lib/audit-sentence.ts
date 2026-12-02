@@ -1,6 +1,8 @@
 import type { Locale } from "@/lib/i18n/types";
 import type { Translator } from "@/lib/i18n/translate";
 import { formatRecitationPart, recitationGrade } from "@/modules/quran/format";
+import { formatHomeRevisionHizbs } from "@/modules/quran/home-revision";
+import { portionHizbs, type AthmanPortion } from "@/modules/quran/evaluation";
 import type { Portion } from "@/modules/quran/evaluation";
 
 /** 1.2.4a: the operations journal written as plain sentences (no table name, no identifier). */
@@ -39,6 +41,7 @@ export type AuditLine = {
   context: string | null;
   changes: AuditChange[];
   at: string;
+  badge?: string;
 };
 
 type Json = Record<string, unknown>;
@@ -119,18 +122,28 @@ function portionOf(row: Json): Portion | null {
   return null;
 }
 
+function isHomeRevision(row: Json): boolean {
+  return row.declared_at_home === true || row.declared_at_home === "true";
+}
+
 function recitationText(row: Json, lookups: AuditLookups, t: Translator, locale: Locale): string {
   const portion = portionOf(row);
   let part = "";
   try {
-    part = portion ? formatRecitationPart(portion, locale) : "";
+    if (isHomeRevision(row) && portion && portion.mode === "athman") {
+      part = formatHomeRevisionHizbs(portionHizbs(portion as AthmanPortion), locale);
+    } else {
+      part = portion ? formatRecitationPart(portion, locale) : "";
+    }
   } catch {
     part = "";
   }
   const grade = lookups.grades.get(str(row.grade_id));
   const gradeText = grade ? recitationGrade(grade.labelFr, grade.labelAr, locale) : "";
   const kind = str(row.kind);
-  const kindText = t(kind === "revision" ? "dashboard.kindRevision" : kind === "exam" ? "dashboard.kindExam" : "dashboard.kindNew");
+  const kindText = isHomeRevision(row)
+    ? t("home.badge")
+    : t(kind === "revision" ? "dashboard.kindRevision" : kind === "exam" ? "dashboard.kindExam" : "dashboard.kindNew");
   const sep = locale === "ar" ? "، " : ", ";
   return [kindText + (part ? ` : ${part}` : ""), gradeText].filter(Boolean).join(sep);
 }
@@ -232,14 +245,15 @@ export function describeAudit(row: AuditRow, lookups: AuditLookups, t: Translato
     }
     case "evaluation": {
       const context = sessionContext(str(data.session_id), lookups, t, locale, str(data.evaluated_on));
+      const badge = isHomeRevision(isUpdate ? after : data) || isHomeRevision(before) ? t("home.badge") : undefined;
       if (isUpdate) {
         const wasCancelled = before.cancelled_at != null;
         const isCancelled = after.cancelled_at != null;
         if (!wasCancelled && isCancelled) {
-          return { ...base, category: "recitation", text: act("recitationCancel", { learner: learner() }), detail: recitationText(after, lookups, t, locale), context, changes: after.cancel_reason ? [{ field: t("life.reason"), before: "", after: str(after.cancel_reason) }] : [] };
+          return { ...base, category: "recitation", text: act("recitationCancel", { learner: learner() }), detail: recitationText(after, lookups, t, locale), context, changes: after.cancel_reason ? [{ field: t("life.reason"), before: "", after: str(after.cancel_reason) }] : [], badge };
         }
         if (wasCancelled && !isCancelled) {
-          return { ...base, category: "recitation", text: act("recitationRestore", { learner: learner() }), detail: recitationText(after, lookups, t, locale), context };
+          return { ...base, category: "recitation", text: act("recitationRestore", { learner: learner() }), detail: recitationText(after, lookups, t, locale), context, badge };
         }
         const was = recitationText(before, lookups, t, locale);
         const now = recitationText(after, lookups, t, locale);
@@ -248,7 +262,7 @@ export function describeAudit(row: AuditRow, lookups: AuditLookups, t: Translato
         const changes: AuditChange[] = [];
         if (was !== now) changes.push({ field: t("audit.field.recitation"), before: was, after: now });
         if (comment) changes.push({ field: t("audit.field.comment"), before: valueText("evaluation", "comment", before.comment, lookups, t, locale), after: valueText("evaluation", "comment", after.comment, lookups, t, locale) });
-        return { ...base, category: "recitation", text: act("recitationUpdate", { learner: learner() }), context, changes };
+        return { ...base, category: "recitation", text: act("recitationUpdate", { learner: learner() }), context, changes, badge };
       }
       return {
         ...base,
@@ -256,6 +270,7 @@ export function describeAudit(row: AuditRow, lookups: AuditLookups, t: Translato
         text: act(row.action === "delete" ? "recitationDelete" : "recitationCreate", { learner: learner() }),
         detail: recitationText(data, lookups, t, locale),
         context,
+        badge,
       };
     }
     case "learner": {

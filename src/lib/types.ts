@@ -52,6 +52,8 @@ export type Learner = {
   birthDate: string | null;
   phone: string | null;
   startingLevel: string | null;
+  acquiredHizbs: number | null;
+  acquiredDirection: "asc" | "desc";
   paceDenominator: Pace;
   enrollmentDate: string;
   leftOn: string | null;

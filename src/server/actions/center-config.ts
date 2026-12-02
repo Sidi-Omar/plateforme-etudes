@@ -1,0 +1,156 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { feeOrZero, pairNames } from "@/lib/directory";
+import { withUser } from "@/lib/db/client";
+import { parseFrequency, parseWeekdays } from "@/lib/schedule";
+import { centerManager, fail, isNextRedirect, text } from "./_shared";
+
+export async function saveRevisionDelay(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  const days = Number(text(formData, "revision_delay_days"));
+  try {
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw new Error("invalid");
+    await withUser(ctx.session.userId, (db) =>
+      db.query(
+        `insert into center_config (establishment_id, revision_delay_days, updated_at)
+         values ($1, $2, now())
+         on conflict (establishment_id) do update
+           set revision_delay_days = excluded.revision_delay_days, updated_at = now()`,
+        [establishmentId, days],
+      ),
+    );
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function saveRestDays(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  const days = parseWeekdays(formData.getAll("rest_weekday"));
+  try {
+    await withUser(ctx.session.userId, (db) =>
+      db.query(
+        `insert into center_config (establishment_id, rest_weekdays, updated_at) values ($1, $2::smallint[], now())
+         on conflict (establishment_id) do update set rest_weekdays = excluded.rest_weekdays, updated_at = now()`,
+        [establishmentId, `{${days.join(",")}}`],
+      ),
+    );
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function addRestDate(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  const onDate = text(formData, "on_date");
+  try {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(onDate)) throw new Error("invalid");
+    await withUser(ctx.session.userId, (db) =>
+      db.query(
+        `insert into center_rest_dates (establishment_id, on_date, label) values ($1, $2, $3)
+         on conflict (establishment_id, on_date) do update set label = excluded.label`,
+        [establishmentId, onDate, text(formData, "label") || null],
+      ),
+    );
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function deleteRestDate(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  try {
+    await withUser(ctx.session.userId, (db) =>
+      db.query(`delete from center_rest_dates where id = $1 and establishment_id = $2`, [text(formData, "id"), establishmentId]),
+    );
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function saveFrequencies(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  try {
+    await withUser(ctx.session.userId, async (db) => {
+      for (const groupId of formData.getAll("group_id").map(String)) {
+        const perWeek = parseFrequency(text(formData, `freq_group_${groupId}`));
+        await db.query(`delete from schedule_frequencies where group_id = $1`, [groupId]);
+        await db.query(
+          `insert into schedule_frequencies (establishment_id, group_id, per_week) values ($1, $2, $3)`,
+          [establishmentId, groupId, perWeek],
+        );
+      }
+      for (const teacherId of formData.getAll("teacher_id").map(String)) {
+        const perWeek = parseFrequency(text(formData, `freq_teacher_${teacherId}`));
+        await db.query(`delete from schedule_frequencies where teacher_id = $1 and establishment_id = $2`, [teacherId, establishmentId]);
+        await db.query(
+          `insert into schedule_frequencies (establishment_id, teacher_id, per_week) values ($1, $2, $3)`,
+          [establishmentId, teacherId, perWeek],
+        );
+      }
+    });
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function saveFeeTiers(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  try {
+    await withUser(ctx.session.userId, async (db) => {
+      for (const id of formData.getAll("fee_id").map(String)) {
+        const named = pairNames(text(formData, `fee_fr_${id}`), text(formData, `fee_ar_${id}`));
+        if (!named) throw new Error("invalid");
+        await db.query(
+          `update fee_tiers set label_fr = $3, label_ar = $4, amount_mad = $5 where id = $1 and establishment_id = $2`,
+          [id, establishmentId, named.fullName, named.fullNameAr, feeOrZero(text(formData, `fee_amount_${id}`))],
+        );
+      }
+      const newFr = text(formData, "new_fee_fr");
+      const newAr = text(formData, "new_fee_ar");
+      if (newFr || newAr) {
+        await db.query(
+          `insert into fee_tiers (establishment_id, label_fr, label_ar, amount_mad, sort_order)
+           values ($1, $2, $3, $4, (select coalesce(max(sort_order), 0) + 1 from fee_tiers where establishment_id = $1))`,
+          [establishmentId, newFr || newAr, newAr || null, feeOrZero(text(formData, "new_fee_amount"))],
+        );
+      }
+    });
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}
+
+export async function deleteFeeTier(formData: FormData) {
+  const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  try {
+    await withUser(ctx.session.userId, (db) =>
+      db.query(`delete from fee_tiers where id = $1 and establishment_id = $2`, [text(formData, "id"), establishmentId]),
+    );
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    fail(back, error);
+  }
+  revalidatePath("/", "layout");
+  redirect(back);
+}

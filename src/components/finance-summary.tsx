@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { displayName } from "@/lib/names";
 import type { FinanceSummary, FinanceTier, FinanceLearner } from "@/lib/core/finance-summary";
+import { Select } from "@/components/ui/select";
 
 /** Tiny triangle of 1.2.3: folded it looks toward the other side (right in French, left in Arabic), unfolded it looks down. */
 function Triangle({ open }: { open: boolean }) {
@@ -38,7 +39,7 @@ function Fold({
   const { t } = useI18n();
   const [open, setOpen] = useState(initial);
   return (
-    <section className="overflow-hidden rounded-2xl bg-card shadow-[0_3px_10px_#16356B10]" data-testid={`finance-${id}`} data-open={open ? "1" : "0"}>
+    <section className="overflow-hidden rounded-2xl bg-card shadow-sm" data-testid={`finance-${id}`} data-open={open ? "1" : "0"}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -102,7 +103,7 @@ export function FinanceSummaryView({
       </button>
       {open ? (
         <div className="mt-3 grid gap-2.5">
-          <Fold id="uptodate" title={t("finance.upToDate")} figure={`${summary.upToDatePct} % · ${summary.upToDate.length}`} ink="#1F8F4E" tint="#E8F6EC">
+          <Fold id="uptodate" title={t("finance.upToDate")} figure={`${summary.upToDatePct} % · ${summary.upToDate.length}`} ink="var(--excellent)" tint="var(--excellent-soft)">
             {summary.upToDate.length === 0 ? (
               <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
             ) : (
@@ -115,7 +116,7 @@ export function FinanceSummaryView({
               </ul>
             )}
           </Fold>
-          <Fold id="late" title={t("finance.late")} figure={`${summary.latePct} % · ${summary.late.length}`} ink="#C4473A" tint="#FDECEC">
+          <Fold id="late" title={t("finance.late")} figure={`${summary.latePct} % · ${summary.late.length}`} ink="var(--danger)" tint="var(--danger-soft)">
             {summary.late.length === 0 ? (
               <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">{t("synth.empty")}</p>
             ) : (
@@ -124,7 +125,7 @@ export function FinanceSummaryView({
                   <li key={learner.id} className="grid gap-0.5 border-t border-border px-3 py-2" data-testid="finance-row">
                     <span className="flex min-w-0 items-center gap-2">
                       <Name learner={learner} />
-                      <span className="shrink-0 text-[13px] font-bold text-[#C4473A]">{amounts[learner.id]}</span>
+                      <span className="shrink-0 text-[13px] font-bold text-danger">{amounts[learner.id]}</span>
                     </span>
                     <span className="text-[12.5px] text-muted-foreground">
                       {t("finance.months", { n: learner.months.length })} : {learner.months.map((m) => monthNames[`${m.year}-${m.month}`]).join(" · ")}
@@ -134,7 +135,7 @@ export function FinanceSummaryView({
               </ul>
             )}
           </Fold>
-          <Fold id="types" title={t("finance.byType")} figure={String(summary.byType.length)} ink="#1F4FA0" tint="#E8F0FD">
+          <Fold id="types" title={t("finance.byType")} figure={String(summary.byType.length)} ink="var(--accent-foreground)" tint="var(--accent)">
             <div id="finance-types" className="grid gap-2 border-t border-border p-2.5">
               <p className="px-0.5 text-[12.5px] text-muted-foreground">
                 {t("finance.typeHint")}{" "}
@@ -183,7 +184,7 @@ function TypeBlock({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-xl border border-border bg-white" data-testid="finance-type">
+    <div className="rounded-xl border border-border bg-card" data-testid="finance-type">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -194,7 +195,7 @@ function TypeBlock({
           <Triangle open={open} />
         </span>
         <span className="min-w-0 flex-1 break-words">{title}</span>
-        <span className="shrink-0 text-[13px] font-bold text-[#1F4FA0]">
+        <span className="shrink-0 text-[13px] font-bold text-accent-foreground">
           {pct} % · {learners.length}
         </span>
       </button>
@@ -229,13 +230,13 @@ function TypeSelect({ learner, tiers, tierName }: { learner: FinanceLearner; tie
   const pending = busy;
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      <select
+      <Select
         name="fee_tier_id"
         defaultValue={learner.feeTierId ?? ""}
         aria-label={t("finance.typeOf")}
         data-testid="fee-type-select"
         disabled={pending}
-        className="min-h-10 max-w-40 rounded-md border border-input bg-card px-1.5 text-[13px] disabled:opacity-60"
+        inline className="min-h-10 max-w-40 px-1.5 text-[13px]"
         onChange={(event) => {
           const feeTierId = event.target.value;
           setFailed(false);
@@ -262,9 +263,9 @@ function TypeSelect({ learner, tiers, tierName }: { learner: FinanceLearner; tie
             {tierName(tier)}
           </option>
         ))}
-      </select>
+      </Select>
       {pending ? <span className="text-[12px] text-muted-foreground">{t("common.saving")}</span> : null}
-      {failed ? <span className="text-[12px] text-[#C4473A]" role="alert">{t("finance.typeFailed")}</span> : null}
+      {failed ? <span className="text-[12px] text-danger" role="alert">{t("finance.typeFailed")}</span> : null}
     </span>
   );
 }

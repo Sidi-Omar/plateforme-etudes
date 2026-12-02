@@ -1,16 +1,17 @@
 import { redirect } from "next/navigation";
 import { DataTable } from "@/components/data-table";
-import { ErrorNote, Field, PageHeader } from "@/components/ui-bits";
-import { SubmitButton } from "@/components/submit-button";
+import { ErrorNote, PageHeader } from "@/components/ui-bits";
+import { AddTeacherDialog } from "@/components/add-dialogs";
 import { Input } from "@/components/ui/input";
 import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
 import { allowedColumns } from "@/lib/views";
-import { markTeacherPresence, saveTeacher } from "@/server/actions";
+import { markTeacherPresence } from "@/server/actions/sessions";
 import { teacherPresence } from "@/server/center-config";
 import { Button } from "@/components/ui/button";
 import { canManage, listEstablishments, listTeachers, requireProfile } from "@/server/queries";
 import { loadView } from "@/server/views";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function TeachersPage({ searchParams }: { searchParams: Promise<{ error?: string; date?: string }> }) {
   const ctx = await requireProfile();
@@ -30,7 +31,15 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
   }));
   return (
     <div>
-      <PageHeader title={ctx.t("teacher.title")} />
+      <PageHeader
+        title={ctx.t("teacher.title")}
+        action={
+          <AddTeacherDialog
+            establishments={centers.map((center) => ({ id: center.id, name: center.name, nameAr: center.nameAr }))}
+            demo={isDemoMode()}
+          />
+        }
+      />
       <ErrorNote code={error} t={ctx.t} />
       <DataTable
         screen="teachers"
@@ -80,34 +89,34 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
             </Button>
           </form>
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-primary text-white">
-                  <th className="px-3 py-2 text-start font-medium">{ctx.t("config.teacher")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("presence.sessions")}</th>
-                  <th className="px-3 py-2 text-start font-medium">{ctx.t("presence.title")}</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="bg-primary text-primary-foreground">
+                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("config.teacher")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("presence.sessions")}</TableHead>
+                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("presence.title")}</TableHead>
+                  <TableHead className="px-3 py-2" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {presence.map((row) => (
-                  <tr key={row.id} className="border-t border-border">
-                    <td className="px-3 py-1.5">{displayName(row, ctx.locale)}</td>
-                    <td className="px-3 py-1.5 text-end">{row.sessions}</td>
-                    <td className="px-3 py-1.5">
+                  <TableRow key={row.id} className="border-t border-border">
+                    <TableCell className="px-3 py-1.5">{displayName(row, ctx.locale)}</TableCell>
+                    <TableCell className="px-3 py-1.5 text-end">{row.sessions}</TableCell>
+                    <TableCell className="px-3 py-1.5">
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                           row.present === true
                             ? "bg-accent text-accent-foreground"
                             : row.present === false
-                              ? "bg-[#FDECEC] text-[#9B2C2C]"
+                              ? "bg-danger-soft text-destructive"
                               : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {ctx.t(row.present === true ? "presence.present" : row.present === false ? "presence.absent" : "presence.none")}
                       </span>
-                    </td>
-                    <td className="px-3 py-1.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-1.5">
                       <div className="flex justify-end gap-1">
                         {(["true", "false"] as const).map((value) => (
                           <form key={value} action={markTeacherPresence}>
@@ -126,61 +135,14 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
                           </form>
                         ))}
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </section>
       ) : null}
-      <form action={saveTeacher} className="mt-8 grid gap-4 card-edu p-4">
-        <h2 className="font-semibold">{ctx.t("teacher.new")}</h2>
-        {centers.length === 1 ? <input type="hidden" name="establishment_id" value={centers[0].id} /> : null}
-        {centers.length > 1 ? (
-          <Field label={ctx.t("establishment.title")}>
-            <select name="establishment_id" defaultValue={centers[0].id} className="rounded-md border border-border bg-background px-3 py-2">
-              {centers.map((center) => (
-                <option key={center.id} value={center.id}>
-                  {displayName(center, ctx.locale)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        ) : null}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={ctx.t("common.nameAr")}>
-            <Input name="full_name_ar" dir="rtl" />
-          </Field>
-          <Field label={ctx.t("common.name")}>
-            <Input name="full_name" dir="ltr" />
-          </Field>
-          <Field label={ctx.t("teacher.duty")}>
-            <Input name="duty" list="staff-duties" defaultValue={ctx.locale === "ar" ? "أستاذ" : "Professeur"} />
-            <datalist id="staff-duties">
-              <option value="أستاذ" />
-              <option value="Professeur" />
-              <option value="مراقب" />
-              <option value="Surveillant" />
-              <option value="متدرب" />
-              <option value="Apprenti" />
-            </datalist>
-          </Field>
-          <Field label={`${ctx.t("common.phone")} · ${ctx.t("common.optional")}`}>
-            <Input name="phone" dir="ltr" />
-          </Field>
-          <Field label={`${ctx.t("common.email")} · ${ctx.t("common.optional")}`}>
-            <Input name="email" type="email" dir="ltr" />
-          </Field>
-          {isDemoMode() ? (
-            <Field label={`${ctx.t("teacher.password")} · ${ctx.t("common.optional")}`}>
-              <Input name="password" type="text" dir="ltr" />
-            </Field>
-          ) : null}
-        </div>
-        <p className="text-xs text-muted-foreground">{ctx.t("learner.nameHint")} {ctx.t(isDemoMode() ? "teacher.passwordHint" : "teacher.inviteHint")}</p>
-        <SubmitButton label={ctx.t("teacher.new")} pendingLabel={ctx.t("common.saving")} />
-      </form>
     </div>
   );
 }

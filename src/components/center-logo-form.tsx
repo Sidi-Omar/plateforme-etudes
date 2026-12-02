@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { removeCenterLogo, saveCenterLogo } from "@/server/actions";
+import { removeCenterLogo, saveCenterLogo } from "@/server/actions/centers";
 import { SubmitButton } from "./submit-button";
 
 /** Largest side sent to the server. The server stores the logo at 256 px anyway. */

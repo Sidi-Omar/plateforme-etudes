@@ -34,3 +34,36 @@ export function parseFrequency(value: string): number | null {
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 && n <= 7 ? n : null;
 }
+
+export type WeekSlot = { weekday: number; start: string; end: string };
+
+const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/;
+
+export function normalizeTime(value: string): string {
+  const match = TIME.exec(value.trim());
+  return match ? `${match[1]}:${match[2]}` : value;
+}
+
+/** Build slots from the 7-checkbox form (weekday / start_time / end_time, repeated). */
+export function slotsFromFields(weekdays: string[], starts: string[], ends: string[]): WeekSlot[] {
+  const slots: WeekSlot[] = [];
+  for (let index = 0; index < weekdays.length; index += 1) {
+    const weekday = Number(weekdays[index]);
+    const start = normalizeTime(starts[index] ?? "");
+    const end = normalizeTime(ends[index] ?? "");
+    if (!start || !end) continue;
+    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || !TIME.test(start) || !TIME.test(end) || end <= start) {
+      throw new Error("invalid");
+    }
+    slots.push({ weekday, start, end });
+  }
+  return slots.sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start));
+}
+
+/** Group existing slots by weekday for the checkbox editor (several times on the same day are kept). */
+export function slotsByWeekday(slots: WeekSlot[]): { weekday: number; checked: boolean; times: { start: string; end: string }[] }[] {
+  return WEEKDAYS.map((weekday) => {
+    const times = slots.filter((slot) => slot.weekday === weekday).map((slot) => ({ start: normalizeTime(slot.start), end: normalizeTime(slot.end) }));
+    return { weekday, checked: times.length > 0, times: times.length ? times : [{ start: "09:00", end: "10:30" }] };
+  });
+}

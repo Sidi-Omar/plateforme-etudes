@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ClipboardList,
   GraduationCap,
+  House,
   LayoutDashboard,
   Menu,
   PanelLeft,
@@ -20,7 +21,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { logout } from "@/server/actions";
+import { logout } from "@/server/actions/auth";
 import { AboutDialog } from "./about-dialog";
 import { NavLink } from "./nav-link";
 import { LocaleSwitch } from "./locale-switch";
@@ -29,6 +30,7 @@ import { PlatformMark } from "./platform-mark";
 import type { Profile } from "@/lib/types";
 import { Button } from "./ui/button";
 import { NavBack } from "./nav-back";
+import { BreadcrumbProvider, useBreadcrumbTitle } from "./breadcrumb-current";
 import { PaletteSwitch } from "./palette-switch";
 import { useDismiss } from "@/lib/use-dismiss";
 import { personInitials } from "@/lib/initials";
@@ -41,6 +43,7 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   "/teachers": Users,
   "/exams": ClipboardList,
   "/follow": BookOpen,
+  "/home-revisions": House,
   "/payments": Receipt,
   "/guardians": Users,
   "/audit": ScrollText,
@@ -119,8 +122,6 @@ export function AppFrame({
 
   const parts = pathname.split("/").filter(Boolean);
   const section = parts[0] ? links.find((link) => link.href === `/${parts[0]}`) : undefined;
-  const crumbs = [{ href: "/", label: homeLabel }];
-  if (section && section.href !== "/") crumbs.push(section);
 
   const nav = (compact: boolean) =>
     links.map((link) => {
@@ -134,6 +135,7 @@ export function AppFrame({
     });
 
   return (
+    <BreadcrumbProvider>
     <div className="app-viewport flex h-dvh min-h-0 flex-1">
       <aside
         className={`sidebar no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar px-2 py-4 text-sidebar-foreground md:flex ${collapsed ? "w-[4.5rem]" : "w-64"}`}
@@ -146,11 +148,6 @@ export function AppFrame({
           {nav(collapsed)}
         </nav>
         <div className="mt-auto grid gap-3 pt-4">
-          {collapsed ? null : (
-            <div className="px-2" data-testid="sidebar-locale">
-              <LocaleSwitch />
-            </div>
-          )}
           <p className={`flex items-center gap-2 px-2 text-xs ${collapsed ? "sr-only" : ""}`}>
             <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
               {platformMark ? null : <PlatformMark className="size-5" />}
@@ -170,7 +167,7 @@ export function AppFrame({
               <Menu className="size-4" aria-hidden />
               <span className="sr-only">{menuLabel}</span>
             </Button>
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg" data-testid="header-brand">
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg md:hidden" data-testid="header-brand">
               {platformMark ? (
                 <PlatformMark className="size-[38px] shrink-0 rounded-[10px]" />
               ) : (
@@ -183,7 +180,7 @@ export function AppFrame({
                 {motto ? <span className="hidden truncate text-xs text-muted-foreground sm:block">{motto}</span> : null}
               </span>
             </Link>
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" data-testid="header-tools">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 ms-auto" data-testid="header-tools">
               <PaletteSwitch />
               <LocaleSwitch />
               <AccountMenu who={who} person={person} accountLabel={accountLabel} accountHref={accountHref} logoutLabel={logoutLabel} />
@@ -195,27 +192,7 @@ export function AppFrame({
                 <NavBack backLabel={backLabel} parentLabel={parentLabel} />
               </Suspense>
               {/* Req-167.a: on the home page the lone « Tableau de bord » crumb would repeat the page title. */}
-              {crumbs.length > 1 || pathname !== "/" ? (
-              <nav aria-label={crumbLabel} className="min-w-0 flex-1" data-testid="breadcrumb">
-                <ol className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-                  {crumbs.map((crumb, index) => {
-                    const last = index === crumbs.length - 1 && crumb.href === pathname;
-                    return (
-                      <li key={crumb.href} className={`flex items-center gap-1 ${last ? "min-w-0" : "shrink-0"}`}>
-                        {index > 0 ? <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:rotate-180" aria-hidden /> : null}
-                        <Link
-                          href={crumb.href}
-                          aria-current={last ? "page" : undefined}
-                          className={`truncate underline-offset-2 hover:underline ${last ? "font-semibold text-foreground" : ""}`}
-                        >
-                          {crumb.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </nav>
-              ) : null}
+              <AppBreadcrumbs homeLabel={homeLabel} section={section} crumbLabel={crumbLabel} pathname={pathname} />
             </div>
           )}
         </header>
@@ -236,9 +213,6 @@ export function AppFrame({
               </Button>
             </div>
             <nav className="grid gap-1 overflow-y-auto">{nav(false)}</nav>
-            <div className="px-2" data-testid="drawer-locale">
-              <LocaleSwitch />
-            </div>
             <p className="mt-auto flex items-center gap-2 px-2 pt-2 text-xs">
               <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
                 {platformMark ? null : <PlatformMark className="size-5" />}
@@ -248,6 +222,49 @@ export function AppFrame({
         </div>
       ) : null}
     </div>
+    </BreadcrumbProvider>
+  );
+}
+
+function AppBreadcrumbs({
+  homeLabel,
+  section,
+  crumbLabel,
+  pathname,
+}: {
+  homeLabel: string;
+  section?: { href: string; label: string };
+  crumbLabel: string;
+  pathname: string;
+}) {
+  const title = useBreadcrumbTitle();
+  const crumbs = [{ href: "/", label: homeLabel }];
+  if (section && section.href !== "/") crumbs.push(section);
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length >= 2 && title && title !== homeLabel && title !== section?.label) {
+    crumbs.push({ href: pathname, label: title });
+  }
+  if (crumbs.length <= 1) return null;
+  return (
+    <nav aria-label={crumbLabel} className="min-w-0 flex-1" data-testid="breadcrumb">
+      <ol className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+        {crumbs.map((crumb, index) => {
+          const last = index === crumbs.length - 1;
+          return (
+            <li key={`${crumb.href}-${crumb.label}`} className={`flex items-center gap-1 ${last ? "min-w-0" : "shrink-0"}`}>
+              {index > 0 ? <ChevronRight className="size-3.5 shrink-0 opacity-60 rtl:rotate-180" aria-hidden /> : null}
+              <Link
+                href={crumb.href}
+                aria-current={last ? "page" : undefined}
+                className={`truncate underline-offset-2 hover:underline ${last ? "font-semibold text-foreground" : ""}`}
+              >
+                {crumb.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 

@@ -22,7 +22,8 @@
     "portal": "Suivi",
     "logout": "Sortir",
     "account": "Mes réglages",
-    "center": "Profil du centre"
+    "center": "Profil du centre",
+    "homeRevisions": "Révisions maison"
   },
   "login": {
     "subtitleStaff": "Direction, enseignants et apprenants adultes.",
@@ -188,7 +189,19 @@
     "statByCircle": "Apprenants actifs par cercle",
     "statByLevel": "Apprenants actifs par niveau",
     "noCircle": "Sans cercle",
-    "progressLabel": "{n} hizbs mémorisés sur 60"
+    "progressLabel": "{n} hizbs mémorisés sur 60",
+    "acquiredHizbs": "Hizbs acquis",
+    "acquiredDirection": "Sens des hizbs acquis",
+    "acquiredFrom60": "Depuis le hizb 60 (habituel)",
+    "acquiredFrom1": "Depuis le hizb 1",
+    "acquiredHizbsHint": "Nombre déjà acquis à l’inscription, facultatif. Ils apparaissent sur la carte, sans créer de récitation.",
+    "hasHizbs": "A déjà des hizbs retenus",
+    "hizbCount": "Nombre de hizbs",
+    "memoDirection": "Sens de mémorisation",
+    "fromNas": "Depuis an-Nās (fin, habituel)",
+    "fromFatiha": "Depuis al-Fātiḥa (début)",
+    "payment": "Paiement / tarif mensuel",
+    "kindLabel": "Type d’apprenant"
   },
   "group": {
     "removeConfirm": "Retirer {name} de ce cercle ? L’historique est conservé.",
@@ -217,7 +230,9 @@
     "deactivate": "Suspendre",
     "inactive": "Suspendue",
     "presence": "présence {value}",
-    "today": "Séance d’aujourd’hui"
+    "today": "Séance d’aujourd’hui",
+    "slotTime": "Horaire",
+    "addDayTime": "Autre horaire ce jour-là"
   },
   "teacher": {
     "duty": "Fonction (texte libre)",
@@ -231,7 +246,10 @@
     "password": "Mot de passe initial",
     "passwordHint": "Facultatif. Sans e-mail, la personne est enregistrée sans compte de connexion. Le mot de passe n’a pas de longueur minimale.",
     "inviteHint": "Un e-mail d’invitation est envoyé. Aucun mot de passe n’est choisi ici.",
-    "edit": "Modifier l’enseignant"
+    "edit": "Modifier l’enseignant",
+    "add": "Ajouter un prof",
+    "requiredNote": "Pour l’instant, seul le nom en arabe est obligatoire. Les champs obligatoires pourront être configurés par centre.",
+    "emailAccount": "Facultatif. Avec un e-mail, un compte de connexion est ouvert (invitation envoyée). Sans e-mail, la fiche est enregistrée dans le personnel sans compte."
   },
   "session": {
     "title": "Séance",
@@ -349,7 +367,12 @@
     "previousSurah": "Sourate précédente",
     "nextSurah": "Sourate suivante",
     "previousVerse": "Verset précédent",
-    "nextVerse": "Verset suivant"
+    "nextVerse": "Verset suivant",
+    "due": "À réviser",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "previousLearner": "Étudiant précédent : {name}",
+    "nextLearner": "Étudiant suivant : {name}"
   },
   "report": {
     "open": "Bilan de la période",
@@ -769,7 +792,7 @@
     "known": "Bien su",
     "review": "À revoir",
     "send": "Envoyer",
-    "sent": "Révision envoyée. Le professeur la verra à la prochaine séance.",
+    "sent": "Révision maison envoyée. Elle apparaît ci-dessous et dans le suivi du centre, sans modifier les notes du professeur.",
     "badRange": "Le premier hizb doit précéder le second.",
     "invalid": "Ce lien ne fonctionne pas.",
     "revoked": "Ce lien a été désactivé. Demandez-en un nouveau au centre.",
@@ -812,7 +835,24 @@
       "confirmed": "confirmée",
       "corrected": "corrigée",
       "rejected": "rejetée"
-    }
+    },
+    "note": "Remarque",
+    "noteHint": "Facultatif, par exemple « avec le père ».",
+    "noteTooLong": "La remarque est trop longue (280 caractères au plus).",
+    "recent": "Dernières révisions envoyées",
+    "badge": "Révision maison",
+    "declared": "déclarée",
+    "validated": "validée",
+    "validate": "Valider",
+    "validatedDone": "Révision maison validée.",
+    "center": "Centre",
+    "filterGroup": "Cercle",
+    "filterLearner": "Apprenant",
+    "allGroups": "Tous les cercles",
+    "allLearners": "Tous les apprenants",
+    "emptyCenter": "Aucune révision déclarée à la maison dans ce centre.",
+    "hizbNamed": "Hizb {n} ({name})",
+    "sending": "Envoi…"
   },
   "guardian": {
     "title": "Parents et tuteurs",
@@ -920,7 +960,7 @@
     },
     "tab": {
       "profil": "Profil",
-      "progress": "Progression",
+      "progress": "Avancement",
       "records": "Récitations",
       "absences": "Absences",
       "exams": "Examens",
@@ -933,7 +973,8 @@
       "settings": "Réglages",
       "fiche": "Profil",
       "directors": "Directeurs",
-      "config": "Configuration"
+      "config": "Configuration",
+      "stats": "Statistiques"
     },
     "block": {
       "stats": "Chiffres",
@@ -1080,5 +1121,70 @@
     "householdHint": "mensualité du tuteur",
     "typeOf": "Type de paiement",
     "typeFailed": "Échec, réessayez."
+  },
+  "stats": {
+    "title": "Statistiques",
+    "covered": "Hizbs couverts",
+    "coveredDetail": "{percent} % du Coran",
+    "pace": "Rythme moyen",
+    "paceHizbs": "{value} hizb / sem.",
+    "paceEighths": "{value} huitième / sem.",
+    "paceWeeks": "Sur les {n} dernières semaines",
+    "eta": "Fin estimée des 60",
+    "etaDone": "Terminé",
+    "etaNone": "—",
+    "etaDetail": "Estimation au rythme actuel",
+    "appreciation": "Appréciation moyenne",
+    "appreciationScale": "Barème du centre (jamais /20)",
+    "appreciationEmpty": "—",
+    "presence": "Présence",
+    "presenceDetail": "{present} / {total} séances",
+    "due": "À réviser en priorité",
+    "dueCount": "{n} à réviser",
+    "dueNone": "Aucun hizb prioritaire",
+    "dueAgo": "Dernière révision il y a {n} jours",
+    "dueNever": "Pas encore révisé",
+    "dueThreshold": "Seuil du centre : {n} jours",
+    "dueOk": "À jour",
+    "priority": "Prioritaire",
+    "toRevise": "À réviser",
+    "ok": "OK",
+    "chartGrades": "Évolution des appréciations",
+    "chartGradesCaption": "Échelle réelle des appréciations du centre, jamais /20",
+    "chartPresence": "Présence — 7 derniers jours",
+    "chartPresenceCaption": "Séance tenue : non marquée = présente. Sans séance = repos.",
+    "rest": "Repos",
+    "present": "Présente",
+    "absent": "Absente",
+    "periodMonth": "Mois en cours",
+    "periodWeek": "7 derniers jours",
+    "circles": "Cercles gérés",
+    "circlesDirector": "Cercles",
+    "studentsDetail": "{n} élèves au total",
+    "sessions": "Séances",
+    "presences": "Présences",
+    "presenceRate": "{percent} % de présence",
+    "recitations": "Récitations",
+    "byCircle": "Par cercle",
+    "myStudents": "Ensemble de mes élèves (tous cercles confondus)",
+    "colStudent": "Élève",
+    "colCircle": "Cercle",
+    "colHizbs": "Hizbs",
+    "colPresence": "Présence",
+    "colRecitations": "Récitations",
+    "colAlert": "Appréciation / Alerte",
+    "alertDue": "À réviser ({n})",
+    "filterTeacher": "Filtrer par professeur",
+    "allTeachers": "Tous les professeurs",
+    "byTeacher": "Récapitulatif par professeur",
+    "colTeacher": "Professeur",
+    "teacherDays": "Jours de séance des cercles",
+    "teacherDaysHint": "L’horaire de chaque jour se règle sur le cercle. Le schéma actuel n’a pas de créneaux propres au professeur."
+  },
+  "form": {
+    "required": "Informations obligatoires",
+    "extra": "Informations complémentaires",
+    "extraShow": "Afficher les informations complémentaires",
+    "extraHide": "Masquer les informations complémentaires"
   }
 }

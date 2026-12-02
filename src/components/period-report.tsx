@@ -142,7 +142,7 @@ function LearnerBlock({
             const label = grade ? (locale === "ar" ? grade.labelAr : grade.labelFr) : "";
             return (
               <li key={fact.id} className="flex flex-wrap justify-between gap-2">
-                <span>{formatRecitation(fact.portion, label, locale)}</span>
+                <span>{locale === "ar" ? <bdi dir="rtl">{formatRecitation(fact.portion, label, locale)}</bdi> : formatRecitation(fact.portion, label, locale)}</span>
                 <span className="text-muted-foreground" dir="ltr">
                   {fact.on}
                 </span>
@@ -189,7 +189,7 @@ function LearnerBlock({
       ) : (
         <ul className="mt-1 grid gap-1 text-sm">
           {redo.map((portion, index) => (
-            <li key={index}>{formatPortion(portion, locale, t)}</li>
+            <li key={index}>{locale === "ar" ? <bdi dir="rtl">{formatPortion(portion, locale, t)}</bdi> : formatPortion(portion, locale, t)}</li>
           ))}
         </ul>
       )}

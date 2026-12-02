@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
 import { allowedTabs, resolveTab } from "@/lib/views";
-import { resetAccountPassword, setTeacherActive, updateTeacher } from "@/server/actions";
+import { resetAccountPassword, setTeacherActive, updateTeacher } from "@/server/actions/staff";
 import { canManage, listGroups, listTeachers, requireProfile } from "@/server/queries";
 import Link from "next/link";
 
@@ -89,20 +89,31 @@ export default async function TeacherPage({
         </div>
       ) : null}
       {tab === "groups" ? (
-        groups.length === 0 ? (
+        <div>
+        <h2 className="mb-2 font-semibold">{ctx.t("stats.teacherDays")}</h2>
+        {groups.length === 0 ? (
           <p className="surface card-edu text-sm text-muted-foreground">{ctx.t("view.empty")}</p>
         ) : (
+          <>
+          <p className="mb-3 text-sm text-muted-foreground">{ctx.t("stats.teacherDaysHint")}</p>
           <ul className="grid gap-2">
             {groups.map((group) => (
               <li key={group.id}>
-                <Link href={`/groups/${group.id}`} className="surface block card-edu">
-                  {displayName({ name: group.name, nameAr: group.nameAr }, ctx.locale)}
-                  <span className="ms-2 text-sm text-muted-foreground">{group.memberCount}</span>
+                <Link href={`/groups/${group.id}?tab=settings`} className="surface block card-edu no-underline">
+                  <span className="block font-semibold text-foreground">{displayName({ name: group.name, nameAr: group.nameAr }, ctx.locale)}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[
+                      ctx.t("group.count", { count: group.memberCount }),
+                      group.slots.map((slot) => `${ctx.t(`weekday.${slot.weekday}`)} ${slot.start}–${slot.end}`).join(" · ") || ctx.t("common.none"),
+                    ].join(" · ")}
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
-        )
+          </>
+        )}
+        </div>
       ) : null}
     </div>
   );

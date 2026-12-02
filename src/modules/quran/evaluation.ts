@@ -143,6 +143,35 @@ export function fromSixteenths(start: number, end: number, pace: Pace): AthmanPo
   };
 }
 
+export type HizbDirection = "asc" | "desc";
+
+function hizbOfPortion(portion: Portion): number[] {
+  if (portion.mode === "athman") return portionHizbs(portion);
+  if (portion.mode === "verse") return [portion.hizb];
+  return [];
+}
+
+/**
+ * Direction of new memorization: usual 60→1, some learners 1→60.
+ * Taken from the chronological sequence of new portions.
+ */
+export function memorizationDirection(
+  history: { on: string; kind: string; portion: Portion }[],
+  before?: string,
+): HizbDirection {
+  const hizbs = history
+    .filter((item) => item.kind === "new" && (!before || item.on < before))
+    .sort((a, b) => a.on.localeCompare(b.on))
+    .flatMap((item) => hizbOfPortion(item.portion));
+  if (hizbs.length === 0) return "asc";
+  if (hizbs.length === 1) return hizbs[0] === 60 ? "desc" : "asc";
+  const first = hizbs[0];
+  const last = hizbs[hizbs.length - 1];
+  if (last < first) return "desc";
+  if (last > first) return "asc";
+  return first === 60 ? "desc" : "asc";
+}
+
 /** Next new-memorization unit from the whole history. Revisions do not move the stop. */
 export function nextNewPortion(
   history: { on: string; kind: string; validates: boolean; portion: Portion }[],
@@ -154,15 +183,37 @@ export function nextNewPortion(
     .sort((a, b) => a.on.localeCompare(b.on))
     .at(-1);
   const picked = last ? { portion: last.portion, validates: last.validates } : null;
-  return { last: picked, next: suggestNext(picked, pace) };
+  return { last: picked, next: suggestNext(picked, pace, memorizationDirection(history, before)) };
 }
 
-export function suggestNext(last: { portion: Portion; validates: boolean } | null, pace: Pace): AthmanPortion {
+function firstUnitOfHizb(hizb: number, pace: Pace): AthmanPortion {
+  const width = 16 / pace;
+  const start = (hizb - 1) * 16 + 1;
+  return fromSixteenths(start, start + width - 1, pace);
+}
+
+function lastUnitOfHizb(hizb: number, pace: Pace): AthmanPortion {
+  const width = 16 / pace;
+  const end = hizb * 16;
+  return fromSixteenths(end - width + 1, end, pace);
+}
+
+export function suggestNext(
+  last: { portion: Portion; validates: boolean } | null,
+  pace: Pace,
+  direction: HizbDirection = "asc",
+): AthmanPortion {
   if (!last || last.portion.mode !== "athman") {
     return { mode: "athman", denominator: pace, start: 1, end: 1 };
   }
   if (!last.validates) return { ...last.portion };
   const span = toSixteenths(last.portion);
+  const hizb = Math.floor((span.end - 1) / 16) + 1;
+  const atHizbEnd = span.end % 16 === 0;
+  if (atHizbEnd && direction === "desc") {
+    if (hizb <= 1) return lastUnitOfHizb(1, pace);
+    return firstUnitOfHizb(hizb - 1, pace);
+  }
   if (span.end >= SIXTEENTHS) {
     return { mode: "athman", denominator: 16, start: SIXTEENTHS, end: SIXTEENTHS };
   }

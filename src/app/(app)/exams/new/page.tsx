@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { displayName } from "@/lib/names";
-import { saveExam } from "@/server/actions";
+import { saveExam } from "@/server/actions/pedagogy";
 import { getLearner, levelSettings, requireProfile } from "@/server/queries";
 
 export default async function NewExamPage({

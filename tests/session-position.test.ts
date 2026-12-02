@@ -110,7 +110,7 @@ describe("demo recitation position", () => {
     const omarHistory = history.rows.filter((row) => row.learner_id === OMAR);
     expect(omarHistory.length).toBeGreaterThan(0);
     expect(omarHistory.every((row) => row.group_id === FAJR)).toBe(true);
-    expect(readFileSync(resolve("src/server/queries.ts"), "utf8")).toContain("nextNewPortion");
+    expect(readdirSync(resolve("src/server/queries")).map((name) => readFileSync(resolve("src/server/queries", name), "utf8")).join("\n")).toContain("nextNewPortion");
   });
 
   it("keeps an existing demo database when the pedagogy seed runs again", async () => {

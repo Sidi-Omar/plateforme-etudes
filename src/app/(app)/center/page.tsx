@@ -8,7 +8,7 @@ import { centerConfig } from "@/server/center-config";
 import { ErrorNote, Field, PageHeader } from "@/components/ui-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
-import { saveCenterMotto } from "@/server/actions";
+import { saveCenterMotto } from "@/server/actions/centers";
 import { displayName } from "@/lib/names";
 import { requireProfile } from "@/server/queries";
 import { LOGO_VERSION_COOKIE, logoUrl } from "@/server/logo";

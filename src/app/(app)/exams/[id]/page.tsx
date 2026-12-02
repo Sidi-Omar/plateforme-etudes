@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { displayName } from "@/lib/names";
-import { cancelEvaluation, saveExam } from "@/server/actions";
+import { saveExam } from "@/server/actions/pedagogy";
+import { cancelEvaluation } from "@/server/actions/sessions";
 import { canManage, getLearner, learnerExams, levelSettings, requireProfile } from "@/server/queries";
 
 export default async function EditExamPage({

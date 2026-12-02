@@ -2,10 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { Translator } from "@/lib/i18n/translate";
+import { BreadcrumbCurrent } from "./breadcrumb-current";
 
-export function PageHeader({ title, hint, action }: { title: ReactNode; hint?: string; action?: ReactNode }) {
+export function PageHeader({ title, hint, action, crumb }: { title: ReactNode; hint?: string; action?: ReactNode; crumb?: string }) {
+  const crumbTitle = crumb ?? (typeof title === "string" ? title : null);
   return (
     <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-background/95 px-4 py-3 backdrop-blur">
+      {crumbTitle ? <BreadcrumbCurrent title={crumbTitle} /> : null}
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold leading-tight tracking-tight break-words sm:text-[1.75rem]">{title}</h1>
         {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}

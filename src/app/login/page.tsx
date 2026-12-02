@@ -14,7 +14,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { translate } from "@/lib/i18n";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoMode } from "@/lib/mode";
 import { APP_VERSION } from "@/lib/version";
-import { requestPasswordReset } from "@/server/actions";
+import { requestPasswordReset } from "@/server/actions/auth";
 import { getPlatformBrand } from "@/server/brand";
 import { knownCenterBrand } from "@/server/logo";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { login } from "@/server/actions";
+import { login } from "@/server/actions/auth";
 import { useI18n } from "@/lib/i18n/provider";
 import { Field } from "./ui-bits";
 import { SubmitButton } from "./submit-button";

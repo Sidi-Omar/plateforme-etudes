@@ -4,9 +4,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { deleteGrade, deleteTier, saveGrades, saveKinds, saveLevels } from "@/server/actions";
+import { deleteGrade, deleteTier, saveGrades, saveKinds, saveLevels } from "@/server/actions/pedagogy";
 import { canManage, levelSettings, listEstablishments, listGrades, listKinds, requireProfile } from "@/server/queries";
 import { displayName } from "@/lib/names";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const TABLE = "w-full border-collapse text-sm";
 const TH = "border-b border-border bg-muted px-2 py-1.5 text-start text-xs font-medium text-muted-foreground";
@@ -94,47 +95,47 @@ export default async function PedagogyPage({
               </label>
             </div>
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className={TABLE} data-testid="tiers-table">
-                <thead>
-                  <tr>
-                    <th className={TH}>{ctx.t("pedagogy.labelFr")}</th>
-                    <th className={TH}>{ctx.t("pedagogy.labelAr")}</th>
-                    <th className={TH}>{ctx.t("level.minHizbs")}</th>
-                    <th className={TH}>{ctx.t("life.visible")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className={TABLE} data-testid="tiers-table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelFr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelAr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("level.minHizbs")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("life.visible")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {levels.tiers.map((tier) => (
-                    <tr key={tier.id}>
-                      <td className={TD}>
+                    <TableRow key={tier.id}>
+                      <TableCell className={TD}>
                         <input type="hidden" name="tier_id" value={tier.id} />
                         <Input className={CELL} name={`tier_fr_${tier.id}`} defaultValue={tier.labelFr} aria-label={ctx.t("pedagogy.labelFr")} required />
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Input className={CELL} name={`tier_ar_${tier.id}`} defaultValue={tier.labelAr} aria-label={ctx.t("pedagogy.labelAr")} required />
-                      </td>
-                      <td className={`${TD} w-28`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-28`}>
                         <Input className={CELL} name={`tier_min_${tier.id}`} type="number" min={0} dir="ltr" defaultValue={tier.minHizbs} aria-label={ctx.t("level.minHizbs")} required />
-                      </td>
-                      <td className={`${TD} w-20 text-center`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-20 text-center`}>
                         <input type="checkbox" name={`tier_active_${tier.id}`} defaultChecked={tier.active} aria-label={ctx.t("life.visible")} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                  <tr className="bg-muted">
-                    <td className={TD}>
+                  <TableRow className="bg-muted/50">
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_tier_fr" placeholder={ctx.t("level.addTier")} aria-label={ctx.t("pedagogy.labelFr")} />
-                    </td>
-                    <td className={TD}>
+                    </TableCell>
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_tier_ar" aria-label={ctx.t("pedagogy.labelAr")} />
-                    </td>
-                    <td className={TD}>
+                    </TableCell>
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_tier_min" type="number" min={0} dir="ltr" aria-label={ctx.t("level.minHizbs")} />
-                    </td>
-                    <td className={TD} />
-                  </tr>
-                </tbody>
-              </table>
+                    </TableCell>
+                    <TableCell className={TD} />
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
             <SubmitButton label={ctx.t("common.save")} pendingLabel={ctx.t("common.saving")} />
           </form>
@@ -164,54 +165,54 @@ export default async function PedagogyPage({
           <form action={saveGrades} className="grid gap-4">
             <input type="hidden" name="establishment_id" value={establishmentId} />
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className={TABLE} data-testid="grades-table">
-                <thead>
-                  <tr>
-                    <th className={TH}>{ctx.t("pedagogy.labelFr")}</th>
-                    <th className={TH}>{ctx.t("pedagogy.labelAr")}</th>
-                    <th className={TH}>{ctx.t("pedagogy.value")}</th>
-                    <th className={TH}>{ctx.t("pedagogy.validates")}</th>
-                    <th className={TH}>{ctx.t("life.visible")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className={TABLE} data-testid="grades-table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelFr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelAr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("pedagogy.value")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("pedagogy.validates")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("life.visible")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {grades.map((grade) => (
-                    <tr key={grade.id}>
-                      <td className={TD}>
+                    <TableRow key={grade.id}>
+                      <TableCell className={TD}>
                         <input type="hidden" name="grade_id" value={grade.id} />
                         <Input className={CELL} name={`label_fr_${grade.id}`} defaultValue={grade.labelFr} aria-label={ctx.t("pedagogy.labelFr")} required />
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Input className={CELL} name={`label_ar_${grade.id}`} defaultValue={grade.labelAr} aria-label={ctx.t("pedagogy.labelAr")} required />
-                      </td>
-                      <td className={`${TD} w-24`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-24`}>
                         <Input className={CELL} name={`value_${grade.id}`} type="number" dir="ltr" defaultValue={grade.value} aria-label={ctx.t("pedagogy.value")} required />
-                      </td>
-                      <td className={`${TD} w-24 text-center`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-24 text-center`}>
                         <input type="checkbox" name={`validates_${grade.id}`} defaultChecked={grade.validates} aria-label={ctx.t("pedagogy.validates")} />
-                      </td>
-                      <td className={`${TD} w-20 text-center`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-20 text-center`}>
                         <input type="checkbox" name={`active_${grade.id}`} defaultChecked={grade.active} aria-label={ctx.t("life.visible")} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                  <tr className="bg-muted">
-                    <td className={TD}>
+                  <TableRow className="bg-muted/50">
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_label_fr" placeholder={ctx.t("pedagogy.add")} aria-label={ctx.t("pedagogy.labelFr")} />
-                    </td>
-                    <td className={TD}>
+                    </TableCell>
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_label_ar" aria-label={ctx.t("pedagogy.labelAr")} />
-                    </td>
-                    <td className={TD}>
+                    </TableCell>
+                    <TableCell className={TD}>
                       <Input className={CELL} name="new_value" type="number" dir="ltr" aria-label={ctx.t("pedagogy.value")} />
-                    </td>
-                    <td className={`${TD} text-center`}>
+                    </TableCell>
+                    <TableCell className={`${TD} text-center`}>
                       <input type="checkbox" name="new_validates" defaultChecked aria-label={ctx.t("pedagogy.validates")} />
-                    </td>
-                    <td className={TD} />
-                  </tr>
-                </tbody>
-              </table>
+                    </TableCell>
+                    <TableCell className={TD} />
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
             <SubmitButton label={ctx.t("common.save")} pendingLabel={ctx.t("common.saving")} />
           </form>
@@ -234,31 +235,31 @@ export default async function PedagogyPage({
             <h2 className="text-lg font-semibold">{ctx.t("life.kinds")}</h2>
             <input type="hidden" name="establishment_id" value={establishmentId} />
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className={TABLE} data-testid="kinds-table">
-                <thead>
-                  <tr>
-                    <th className={TH}>{ctx.t("pedagogy.labelFr")}</th>
-                    <th className={TH}>{ctx.t("pedagogy.labelAr")}</th>
-                    <th className={TH}>{ctx.t("life.visible")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className={TABLE} data-testid="kinds-table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelFr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("pedagogy.labelAr")}</TableHead>
+                    <TableHead className={TH}>{ctx.t("life.visible")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {kinds.map((kind) => (
-                    <tr key={kind.code}>
-                      <td className={TD}>
+                    <TableRow key={kind.code}>
+                      <TableCell className={TD}>
                         <input type="hidden" name="kind_code" value={kind.code} />
                         <Input className={CELL} name={`kind_fr_${kind.code}`} defaultValue={kind.labelFr} aria-label={ctx.t("pedagogy.labelFr")} />
-                      </td>
-                      <td className={TD}>
+                      </TableCell>
+                      <TableCell className={TD}>
                         <Input className={CELL} name={`kind_ar_${kind.code}`} defaultValue={kind.labelAr} aria-label={ctx.t("pedagogy.labelAr")} />
-                      </td>
-                      <td className={`${TD} w-20 text-center`}>
+                      </TableCell>
+                      <TableCell className={`${TD} w-20 text-center`}>
                         <input type="checkbox" name={`kind_active_${kind.code}`} defaultChecked={kind.active} aria-label={ctx.t("life.visible")} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
             <SubmitButton label={ctx.t("common.save")} pendingLabel={ctx.t("common.saving")} />
           </form>

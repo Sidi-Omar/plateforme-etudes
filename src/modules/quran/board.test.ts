@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fractionLabel, hizbBoard } from "./board";
+import { currentHizb, fractionLabel, hizbBoard } from "./board";
 
 const portion = (denominator: 4 | 8 | 16, start: number, end: number) => ({
   mode: "athman" as const,
@@ -43,3 +43,30 @@ describe("hizb map", () => {
     expect(history[0].portion.denominator).toBe(16);
   });
 });
+
+describe("currentHizb (Req-151.b)", () => {
+  const acquired = (hizbs: number[]) =>
+    hizbBoard(
+      hizbs.map((hizb) => ({
+        kind: "new",
+        validates: true,
+        portion: portion(8, (hizb - 1) * 8 + 1, hizb * 8),
+      })),
+      8,
+    );
+
+  it("opens the next lower hizb after 60, 59, 58 in the usual 60→1 sense", () => {
+    expect(currentHizb(acquired([60, 59, 58]), "desc")).toBe(57);
+  });
+
+  it("stays between 1 and 60 when the 60 are acquired", () => {
+    const all = acquired(Array.from({ length: 60 }, (_, index) => index + 1));
+    expect(currentHizb(all, "desc")).toBe(1);
+    expect(currentHizb(all, "asc")).toBe(60);
+  });
+
+  it("keeps the 1→60 sense after the first hizbs", () => {
+    expect(currentHizb(acquired([1, 2, 3]), "asc")).toBe(4);
+  });
+});
+

@@ -6,8 +6,9 @@ import { formatDate, formatMad, formatMonth } from "@/lib/core/dates";
 import { brandLabel } from "@/lib/brand";
 import { displayName } from "@/lib/names";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { cancelPayment, restorePayment } from "@/server/actions";
+import { cancelPayment, restorePayment } from "@/server/actions/payments";
 import { canManage, getReceipt, requireProfile } from "@/server/queries";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -40,7 +41,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <PrintButton label={ctx.t("common.print")} />
         </div>
       </div>
-      <article className={`mx-auto max-w-xl rounded-xl border border-border bg-white p-6 text-sm print:border-0 ${receipt.cancelled ? "line-through" : ""}`}>
+      <article className={`mx-auto max-w-xl rounded-xl border border-border bg-card p-6 text-sm print:border-0 ${receipt.cancelled ? "line-through" : ""}`}>
         {receipt.cancelled ? <p className="mb-4 text-sm no-underline">{ctx.t("life.cancelled", { reason: receipt.cancelReason ?? "" })}</p> : null}
         <header className="mb-6 border-b border-border pb-4">
           <PrintBrand
@@ -70,24 +71,24 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             <dd>{ctx.t(`payment.${receipt.method}`)}</dd>
           </div>
         </dl>
-        <table className="mt-6 w-full text-start">
-          <thead>
-            <tr className="border-b border-border text-muted-foreground">
-              <th className="py-2 font-medium">{ctx.t("payment.lines")}</th>
-              <th className="py-2 font-medium">{ctx.t("payment.month")}</th>
-              <th className="py-2 text-end font-medium">{ctx.t("payment.amount")}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="mt-6 w-full text-start">
+          <TableHeader>
+            <TableRow className="border-b border-border text-muted-foreground">
+              <TableHead className="py-2 font-medium">{ctx.t("payment.lines")}</TableHead>
+              <TableHead className="py-2 font-medium">{ctx.t("payment.month")}</TableHead>
+              <TableHead className="py-2 text-end font-medium">{ctx.t("payment.amount")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {receipt.lines.map((line) => (
-              <tr key={`${line.year}-${line.month}-${line.label}`} className="border-b border-border">
-                <td className="py-2">{displayName({ fullName: line.label, fullNameAr: line.labelAr }, ctx.locale)}</td>
-                <td className="py-2">{formatMonth(line.year, line.month, ctx.locale)}</td>
-                <td className="py-2 text-end">{formatMad(line.amountMad, ctx.locale)}</td>
-              </tr>
+              <TableRow key={`${line.year}-${line.month}-${line.label}`} className="border-b border-border">
+                <TableCell className="py-2">{displayName({ fullName: line.label, fullNameAr: line.labelAr }, ctx.locale)}</TableCell>
+                <TableCell className="py-2">{formatMonth(line.year, line.month, ctx.locale)}</TableCell>
+                <TableCell className="py-2 text-end">{formatMad(line.amountMad, ctx.locale)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         <p className="mt-4 text-end text-lg font-semibold">{formatMad(receipt.amountMad, ctx.locale)}</p>
         {receipt.notes ? <p className="mt-3 text-muted-foreground">{receipt.notes}</p> : null}
         <p className="mt-6 text-xs text-muted-foreground">{ctx.t("payment.thanks")}</p>

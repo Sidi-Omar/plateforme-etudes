@@ -3,14 +3,36 @@ import { notFound } from "next/navigation";
 import { HomeDeclareForm } from "@/components/home-declare-form";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { SubmitButton } from "@/components/submit-button";
-import { zonedToday } from "@/lib/core/dates";
+import { formatDate, zonedToday } from "@/lib/core/dates";
+import { asDate } from "@/lib/db/map";
 import { withOwner } from "@/lib/db/client";
 import { translate } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/locale";
+import { displayName } from "@/lib/names";
+import { formatHomeRevisionRange, groupHomeRevisions } from "@/modules/quran/home-revision";
 import { hizbNamesAr } from "@/modules/quran/hizb-names";
-import { acceptHomeLink } from "@/server/actions";
+import { acceptHomeLink } from "@/server/actions/home-revisions";
 
-const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent"]);
+const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent", "note"]);
+
+type LookupRow = {
+  status: string;
+  given_name: string | null;
+  given_name_ar: string | null;
+  consented: boolean;
+  center_name: string | null;
+  center_name_ar: string | null;
+  learner_name: string | null;
+  learner_name_ar: string | null;
+};
+
+type RecentRow = {
+  evaluated_on: string;
+  hizb: number;
+  note: string | null;
+  home_status: string;
+  created_at: string | Date;
+};
 
 export default async function HomeRevisionPage({
   params,
@@ -25,28 +47,49 @@ export default async function HomeRevisionPage({
   const locale = await getLocale();
   const t = translate(locale);
   const rows = await withOwner((db) =>
-    db.query<{ status: string; given_name: string | null; given_name_ar: string | null; consented: boolean }>(
-      `select status, given_name, given_name_ar, consented from public.home_revision_lookup($1)`,
+    db.query<LookupRow>(
+      `select status, given_name, given_name_ar, consented, center_name, center_name_ar, learner_name, learner_name_ar
+       from public.home_revision_lookup($1)`,
       [token],
     ),
   );
   const row = rows[0];
   const status = row?.status ?? "invalid";
-  const given = locale === "ar" ? row?.given_name_ar || row?.given_name : row?.given_name;
+  const learner =
+    displayName({ fullName: row?.learner_name ?? "", fullNameAr: row?.learner_name_ar ?? null }, locale) ||
+    (locale === "ar" ? row?.given_name_ar || row?.given_name : row?.given_name) ||
+    "";
+  const center = displayName({ fullName: row?.center_name ?? "", fullNameAr: row?.center_name_ar ?? null }, locale);
   const consented = Boolean(row?.consented);
   const error = STATUSES.has(query.error ?? "") ? query.error : null;
+  const recent =
+    status === "ok"
+      ? await withOwner((db) =>
+          db.query<RecentRow>(
+            `select evaluated_on, hizb, note, home_status, created_at from public.list_home_revisions_for_token($1)`,
+            [token],
+          ),
+        )
+      : [];
   return (
-    <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
+    <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6" data-testid="home-public-page">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t("home.title")}</h1>
+        <div className="min-w-0">
+          {center ? <p className="text-sm text-muted-foreground">{center}</p> : null}
+          <h1 className="text-xl font-semibold">{t("home.title")}</h1>
+        </div>
         <LocaleSwitch />
       </div>
       {status !== "ok" ? (
         <p className="card-edu p-4 text-sm">{t(`home.${status}`)}</p>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{t("home.hello", { name: given ?? "" })}</p>
-          {query.sent ? <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{t("home.sent")}</p> : null}
+          <p className="text-sm text-muted-foreground">{t("home.hello", { name: learner })}</p>
+          {query.sent ? (
+            <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary" data-testid="home-sent">
+              {t("home.sent")}
+            </p>
+          ) : null}
           {error ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm">{t(`home.${error}`)}</p> : null}
           {consented ? (
             <HomeDeclareForm token={token} today={zonedToday().iso} names={hizbNamesAr()} />
@@ -58,12 +101,44 @@ export default async function HomeRevisionPage({
                 <span>{t("home.consentBody")}</span>
               </label>
               <p className="text-sm">
-                <Link href="/confidentialite" className="text-primary">{t("privacy.title")}</Link>
+                <Link href="/confidentialite" className="text-primary">
+                  {t("privacy.title")}
+                </Link>
               </p>
               <input type="hidden" name="token" value={token} />
               <SubmitButton label={t("home.consentAccept")} pendingLabel={t("home.send")} />
             </form>
           )}
+          {recent.length ? (
+            <section className="grid gap-2" data-testid="home-recent">
+              <h2 className="font-semibold">{t("home.recent")}</h2>
+              <ul className="grid gap-2 text-sm">
+                {groupHomeRevisions(
+                  recent.map((item, index) => ({
+                    id: `${item.evaluated_on}-${item.hizb}-${index}`,
+                    learnerId: "self",
+                    on: asDate(item.evaluated_on) ?? "",
+                    createdAt: item.created_at instanceof Date ? item.created_at.toISOString() : String(item.created_at ?? ""),
+                    hizb: Number(item.hizb),
+                    note: item.note,
+                    status: item.home_status,
+                  })),
+                ).map((batch) => {
+                  const label = formatHomeRevisionRange(batch.hizbs, locale);
+                  const statusKey = batch.status === "confirmed" ? "home.validated" : "home.declared";
+                  return (
+                    <li key={`${batch.on}-${batch.createdAt}`} className="card-edu px-3 py-2">
+                      <p>
+                        {formatDate(batch.on, locale)} ·{" "}
+                        {locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {t(statusKey)}
+                      </p>
+                      {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
         </>
       )}
     </main>

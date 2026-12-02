@@ -8,10 +8,12 @@ import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { displayName } from "@/lib/names";
+import { formatHomeRevisionHizbs, groupHomeRevisions } from "@/modules/quran/home-revision";
 import { sessionDateAllowed } from "@/lib/session-date";
 import { allowedColumns } from "@/lib/views";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { cancelSession, deleteSession, reviewHomeRevision } from "@/server/actions";
+import { reviewHomeRevision } from "@/server/actions/home-revisions";
+import { cancelSession, deleteSession } from "@/server/actions/sessions";
 import { listGroups, listSessionIndex, requireProfile, sessionSheet } from "@/server/queries";
 import { loadView } from "@/server/views";
 
@@ -51,7 +53,7 @@ export default async function SessionsPage({
         {roster.session?.cancelled ? (
           <p className="mb-4 text-sm text-muted-foreground">{ctx.t("life.cancelled", { reason: roster.session.cancelReason ?? "" })}</p>
         ) : null}
-        <SessionSynthesisView synthesis={sessionSynthesis(roster.learners, roster.grades, ctx.locale)} />
+        <SessionSynthesisView synthesis={sessionSynthesis(roster.learners, roster.grades, ctx.locale, { cancelled: roster.session?.cancelled })} />
       </div>
     );
   }
@@ -113,7 +115,7 @@ export default async function SessionsPage({
             marks: String(session.marks),
             status: session.cancelled
               ? ctx.t("session.statusCancelled")
-              : session.marks > 0
+              : session.held
                 ? ctx.t("session.statusHeld")
                 : ctx.t("session.statusOpen"),
           },
@@ -161,43 +163,50 @@ function SessionDay({
       {roster.pendingHome.length > 0 ? (
         <section className="mb-6 grid gap-3">
           <h2 className="font-semibold">{ctx.t("home.pendingTitle")}</h2>
-          {roster.pendingHome.map((item) => (
-            <article key={item.id} className="card-edu p-4 text-sm">
-              <p className="font-medium">{displayName(item, ctx.locale)}</p>
+          {groupHomeRevisions(
+            roster.pendingHome.map((item) => ({
+              id: item.id,
+              learnerId: item.learnerId,
+              on: item.on,
+              createdAt: item.createdAt,
+              hizb: item.hizb,
+              note: item.note ?? null,
+              status: "pending",
+            })),
+          ).map((batch) => {
+            const first = roster.pendingHome.find((item) => item.id === batch.ids[0])!;
+            const label = formatHomeRevisionHizbs(batch.hizbs, ctx.locale);
+            const known = batch.ids.every((id) => roster.pendingHome.find((item) => item.id === id)?.known);
+            return (
+            <article key={batch.ids.join("-")} className="card-edu p-4 text-sm">
+              <p className="font-medium">{displayName(first, ctx.locale)}</p>
               <p className="mt-1 text-muted-foreground">
-                {item.on} · {ctx.t("home.hizb", { n: item.hizb })} · {ctx.t(item.known ? "home.known" : "home.review")} · {ctx.t("home.mark")}
+                {first.on} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {ctx.t(known ? "home.known" : "home.review")} · {ctx.t("home.mark")}
               </p>
+              {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                <form action={reviewHomeRevision}>
-                  <input type="hidden" name="id" value={item.id} />
+                {(["confirm", "correct", "reject"] as const).map((decision) => (
+                <form key={decision} action={reviewHomeRevision}>
+                  {batch.ids.map((id) => (
+                    <input key={id} type="hidden" name="id" value={id} />
+                  ))}
                   <input type="hidden" name="group_id" value={groupId} />
                   <input type="hidden" name="date" value={date} />
-                  <input type="hidden" name="decision" value="confirm" />
-                  <button className="min-h-11 rounded-md bg-primary px-3 text-sm text-primary-foreground" type="submit">
-                    {ctx.t("home.confirm")}
+                  <input type="hidden" name="decision" value={decision} />
+                  <button
+                    className={decision === "confirm"
+                      ? "min-h-11 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+                      : "min-h-11 rounded-md border border-border px-3 text-sm"}
+                    type="submit"
+                  >
+                    {ctx.t(decision === "confirm" ? "home.confirm" : decision === "correct" ? "home.correct" : "home.reject")}
                   </button>
                 </form>
-                <form action={reviewHomeRevision}>
-                  <input type="hidden" name="id" value={item.id} />
-                  <input type="hidden" name="group_id" value={groupId} />
-                  <input type="hidden" name="date" value={date} />
-                  <input type="hidden" name="decision" value="correct" />
-                  <button className="min-h-11 rounded-md border border-border px-3 text-sm" type="submit">
-                    {ctx.t("home.correct")}
-                  </button>
-                </form>
-                <form action={reviewHomeRevision}>
-                  <input type="hidden" name="id" value={item.id} />
-                  <input type="hidden" name="group_id" value={groupId} />
-                  <input type="hidden" name="date" value={date} />
-                  <input type="hidden" name="decision" value="reject" />
-                  <button className="min-h-11 rounded-md border border-border px-3 text-sm" type="submit">
-                    {ctx.t("home.reject")}
-                  </button>
-                </form>
+                ))}
               </div>
             </article>
-          ))}
+            );
+          })}
         </section>
       ) : null}
       {roster.session ? (

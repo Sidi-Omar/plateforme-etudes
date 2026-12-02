@@ -44,7 +44,7 @@ describe("1.2.1a cercle du prof à l'ajout", () => {
 });
 
 describe("version", () => {
-  it("affiche 1.2.4a", () => {
-    expect(APP_VERSION).toBe("1.2.4a");
+  it("affiche 1.4.3", () => {
+    expect(APP_VERSION).toBe("1.4.3");
   });
 });

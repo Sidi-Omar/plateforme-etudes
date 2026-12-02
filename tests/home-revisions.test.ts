@@ -357,3 +357,62 @@ describe("home revision links", () => {
     expect(refused[0].status).toBe("disabled");
   });
 });
+
+describe("Req-168.a extras (note, public list, center name)", () => {
+  it("returns the center and the full learner name without changing given_name", async () => {
+    await db.query(`update level_settings set home_revisions_enabled = true where establishment_id = $1`, [EST]);
+    const lookup = await asAnon<{
+      status: string;
+      given_name: string;
+      learner_name: string;
+      learner_name_ar: string;
+      center_name: string;
+      center_name_ar: string;
+    }>(
+      `select status, given_name, learner_name, learner_name_ar, center_name, center_name_ar from public.home_revision_lookup($1)`,
+      [TOKEN_RENEW],
+    );
+    expect(lookup[0]).toMatchObject({
+      status: "ok",
+      given_name: "Youssef",
+      learner_name: "Youssef Benali",
+      learner_name_ar: "يوسف بنعلي",
+      center_name: "Centre An-Nour",
+      center_name_ar: "مركز النور للتحفيظ",
+    });
+  });
+
+  it("stores an optional remark and lists recent home revisions for the token only", async () => {
+    const declared = await asAnon<{ status: string }>(
+      `select public.declare_home_revision($1, '2026-10-21'::date, 8, 8, array[8]::int[], $2) as status`,
+      [TOKEN_RENEW, "avec le père"],
+    );
+    expect(declared[0].status).toBe("ok");
+    const saved = await db.query<{ comment: string; home_status: string }>(
+      `select comment, home_status from quran_evaluations
+       where learner_id = $1 and declared_at_home and evaluated_on = '2026-10-21'`,
+      [YOUSSEF],
+    );
+    expect(saved.rows[0]).toEqual({ comment: "avec le père", home_status: "pending" });
+    const batch = await db.query<{ note: string }>(
+      `select note from home_revision_batches where learner_id = $1 and declared_on = '2026-10-21'`,
+      [YOUSSEF],
+    );
+    expect(batch.rows[0].note).toBe("avec le père");
+    const listed = await asAnon<{ hizb: number; note: string; home_status: string }>(
+      `select hizb, note, home_status from public.list_home_revisions_for_token($1)`,
+      [TOKEN_RENEW],
+    );
+    expect(listed.some((row) => Number(row.hizb) === 8 && row.note === "avec le père" && row.home_status === "pending")).toBe(true);
+    const hidden = await asAnon(
+      `select hizb from public.list_home_revisions_for_token($1)`,
+      [TOKEN_BAD],
+    );
+    expect(hidden).toEqual([]);
+    const tooLong = await asAnon<{ status: string }>(
+      `select public.declare_home_revision($1, '2026-10-22'::date, 9, 9, array[9]::int[], $2) as status`,
+      [TOKEN_RENEW, "x".repeat(281)],
+    );
+    expect(tooLong[0].status).toBe("note");
+  });
+});

@@ -2,11 +2,12 @@
 
 import { useId } from "react";
 import { sliceTone, type CircleSpot, type SliceTone } from "@/modules/quran/circle";
+import { Select } from "@/components/ui/select";
 
 const INK: Record<SliceTone, string> = {
-  done: "#FFFFFF",
-  today: "#FFFFFF",
-  open: "#8B97A8",
+  done: "var(--success-foreground)",
+  today: "var(--success-foreground)",
+  open: "var(--muted-foreground)",
 };
 
 function round(value: number) {
@@ -82,9 +83,9 @@ export function HizbCircle({
         </button>
         <label className="grid justify-items-center gap-1 text-xs text-muted-foreground">
           <span>{hint}</span>
-          <select
+          <Select
             aria-label={centerLabel}
-            className="min-h-9 rounded-full border border-border bg-white px-3 text-sm font-semibold text-primary"
+            inline className="min-h-9 rounded-full px-3 text-sm font-semibold text-primary"
             value={viewHizb}
             onChange={(event) => onView(Number(event.target.value))}
           >
@@ -93,7 +94,7 @@ export function HizbCircle({
                 {index + 1}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <button
           type="button"
@@ -110,8 +111,8 @@ export function HizbCircle({
         <svg viewBox={`0 0 ${size} ${size}`} className="w-full touch-manipulation" role="group" aria-label={title}>
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#5ED0BE" />
-              <stop offset="1" stopColor="#1F8F7E" />
+              <stop offset="0" stopColor="var(--brand-accent)" />
+              <stop offset="1" stopColor="var(--success)" />
             </linearGradient>
           </defs>
           {Array.from({ length: total }, (_, index) => {
@@ -125,7 +126,7 @@ export function HizbCircle({
               : sliceTone(spot, viewHizb, local);
             const arc = segment(index, total, center, center, radius);
             const [x, y] = [round(center + radius * Math.cos(arc.mid)), round(center + radius * Math.sin(arc.mid))];
-            const strokePaint = tone === "today" ? `url(#${gradId})` : tone === "done" ? "#4CAF6A" : "#E7EDF3";
+            const strokePaint = tone === "today" ? `url(#${gradId})` : tone === "done" ? "var(--excellent)" : "var(--border)";
             return (
               <g key={local}>
                 <path
@@ -141,7 +142,7 @@ export function HizbCircle({
                   data-testid={`slice-${local}`}
                   data-tone={tone}
                   className="cursor-pointer"
-                  style={tone === "today" ? { filter: "drop-shadow(0 2px 2px rgba(31,143,126,0.35))" } : undefined}
+                  style={tone === "today" ? { filter: "drop-shadow(0 2px 2px color-mix(in srgb, var(--success) 35%, transparent))" } : undefined}
                   onClick={() => onTap(local)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -156,7 +157,7 @@ export function HizbCircle({
                   textAnchor="middle"
                   dominantBaseline="middle"
                   fill={INK[tone]}
-                  fontSize={total === 16 ? 11 : total === 4 ? 16 : 13}
+                  fontSize={total === 16 ? 12 : total === 4 ? 16 : 13}
                   fontWeight={600}
                   pointerEvents="none"
                 >
@@ -168,7 +169,7 @@ export function HizbCircle({
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           {initials ? (
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
               {initials}
             </span>
           ) : null}

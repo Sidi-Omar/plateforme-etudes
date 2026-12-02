@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { deleteLearner } from "@/server/actions";
+import { deleteLearner } from "@/server/actions/learners";
 import { useI18n } from "@/lib/i18n/provider";
 import { SubmitButton } from "./submit-button";
 import { Button } from "./ui/button";

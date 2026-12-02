@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { setLocale } from "@/server/actions";
+import { setLocale } from "@/server/actions/auth";
 import { useI18n } from "@/lib/i18n/provider";
 
 function Switch() {

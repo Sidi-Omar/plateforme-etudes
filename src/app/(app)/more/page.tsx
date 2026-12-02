@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { Select } from "@/components/ui/select";
-import { logout, saveRiwayah } from "@/server/actions";
+import { logout } from "@/server/actions/auth";
+import { saveRiwayah } from "@/server/actions/centers";
 import { requireProfile } from "@/server/queries";
 import { FEATURES } from "@/lib/features";
 
@@ -20,18 +21,21 @@ export default async function MorePage() {
           ["/settings", "nav.settings"],
           ["/establishments", "nav.establishments"],
           ["/audit", "nav.audit"],
+          ["/home-revisions", "nav.homeRevisions"],
           ["/learners", "nav.learners"],
         ]
       : ctx.profile.role === "teacher"
         ? [
             ["/sessions", "nav.sessions"],
             ["/groups", "nav.groups"],
+            ["/home-revisions", "nav.homeRevisions"],
           ]
         : [
             ["/teachers", "nav.teachers"],
             ["/payments", "nav.payments"],
             ["/guardians", "nav.guardians"],
             ["/audit", "nav.audit"],
+            ["/home-revisions", "nav.homeRevisions"],
             ["/sessions", "nav.sessions"],
             ["/pedagogy", "nav.pedagogy"],
           ];

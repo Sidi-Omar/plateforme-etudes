@@ -20,9 +20,9 @@ const CUT_LABEL: Record<RevisionPortion, "advance.quarter" | "advance.half" | "a
 };
 
 const SWATCH: Record<RevisionTone, string> = {
-  unlearned: "#E7EDF3",
-  due: "#C2410C",
-  fresh: "#1F8F7E",
+  unlearned: "var(--border)",
+  due: "var(--due)",
+  fresh: "var(--success)",
 };
 
 function keyOf(hizb: number, part: number) {
@@ -98,7 +98,7 @@ export function RevisionPanel({
               type="button"
               aria-pressed={cut === item}
               onClick={() => changeCut(item)}
-              className={`min-h-11 px-3 text-sm font-medium ${cut === item ? "bg-[#1F8F7E] text-white" : "bg-white text-primary"}`}
+              className={`min-h-11 px-3 text-sm font-medium ${cut === item ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}
             >
               {t(CUT_LABEL[item])}
             </button>
@@ -143,7 +143,7 @@ export function RevisionPanel({
                       type="button"
                       aria-pressed={on}
                       onClick={() => togglePart(hizb, part)}
-                      className={`min-h-11 min-w-11 rounded-md border px-3 text-sm ${on ? "border-[#1F8F7E] bg-[#1F8F7E] text-white" : "border-border bg-white text-primary"}`}
+                      className={`min-h-11 min-w-11 rounded-md border px-3 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-primary"}`}
                     >
                       {part}
                     </button>
@@ -159,7 +159,11 @@ export function RevisionPanel({
               return (
                 <div key={key} data-testid={`revision-portion-${hizb}-${part}`} className="grid min-w-0 gap-2">
                   <input type="hidden" name={`rev_portion_${learnerId}`} value={key} />
-                  {cut > 1 ? <p className="text-sm text-primary">{title}</p> : null}
+                  {cut > 1 ? (
+                    <p className="text-sm text-primary" dir={locale === "ar" ? "rtl" : undefined}>
+                      {locale === "ar" ? <bdi dir="rtl">{title}</bdi> : title}
+                    </p>
+                  ) : null}
                   <div className="flex flex-wrap gap-2">
                     {grades.map((grade) => (
                       <button
@@ -167,7 +171,7 @@ export function RevisionPanel({
                         type="button"
                         aria-pressed={gradeId === grade.id}
                         onClick={() => setGradeOf({ ...gradeOf, [key]: grade.id })}
-                        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${gradeId === grade.id ? "bg-[#1F8F7E] text-white" : "bg-muted text-primary"}`}
+                        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm ${gradeId === grade.id ? "bg-primary text-primary-foreground" : "bg-muted text-primary"}`}
                       >
                         {locale === "ar" ? grade.labelAr : grade.labelFr}
                       </button>

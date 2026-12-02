@@ -6,9 +6,10 @@ import { PortalHome } from "@/components/portal-home";
 import { formatDate, formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
 import { canManage, dashboardData, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
+import { CenterFilter } from "@/components/center-filter";
 import { MonthFilter } from "@/components/month-filter";
-import { AutoSubmitForm } from "@/components/auto-submit-form";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function DashboardPage({
   searchParams,
@@ -27,31 +28,22 @@ export default async function DashboardPage({
     const tagSa = ctx.locale === "ar" ? "ar-MA" : "fr-MA";
     const n = (value: number) => value.toLocaleString(tagSa);
     const sum = (pick: (center: (typeof all)[number]) => number) => centers.reduce((total, center) => total + pick(center), 0);
-    const headSa = "bg-primary text-white";
+    const headSa = "bg-primary text-primary-foreground";
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <PageHeader
           title={ctx.t("dashboard.platform")}
           action={<PrimaryLink href="/establishments">{ctx.t("establishment.new")}</PrimaryLink>}
         />
-        <AutoSubmitForm className="flex flex-wrap items-center gap-2" testId="platform-filter">
-          <label className="text-sm text-muted-foreground" htmlFor="dashboard-center">
-            {ctx.t("dashboard.centerFilter")}
-          </label>
-          <select
-            id="dashboard-center"
-            name="center"
-            defaultValue={query.center ?? ""}
-            className="flex min-h-11 w-auto rounded-md border border-input bg-card px-3 text-base"
-          >
-            <option value="">{ctx.t("dashboard.allCenters")}</option>
-            {all.map((center) => (
-              <option key={center.id} value={center.id}>
-                {displayName({ fullName: center.name, fullNameAr: center.nameAr }, ctx.locale)}
-              </option>
-            ))}
-          </select>
-        </AutoSubmitForm>
+        <CenterFilter
+          label={ctx.t("dashboard.centerFilter")}
+          value={query.center ?? ""}
+          allLabel={ctx.t("dashboard.allCenters")}
+          centers={all.map((center) => ({
+            id: center.id,
+            name: displayName({ fullName: center.name, fullNameAr: center.nameAr }, ctx.locale),
+          }))}
+        />
         <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-testid="platform-summary">
           <StatCard label={ctx.t("dashboard.centers")} value={n(centers.length)} href="/establishments" testId="platform-centers" tone="blue" icon="building" />
           <StatCard label={ctx.t("dashboard.staff")} value={n(sum((center) => center.directors + center.teachers))} testId="platform-staff" tone="teal" icon="people" />
@@ -59,42 +51,42 @@ export default async function DashboardPage({
         </section>
         <section>
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full text-sm" data-testid="platform-centers-table">
-              <thead>
-                <tr className={headSa}>
-                  <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.centerCol")}</th>
-                  <th className="px-3 py-2 text-start font-medium">{ctx.t("establishment.city")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.directorsCol")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.teachersCol")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.staff")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.learnersCount")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-sm" data-testid="platform-centers-table">
+              <TableHeader>
+                <TableRow className={headSa}>
+                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.centerCol")}</TableHead>
+                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("establishment.city")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.directorsCol")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.teachersCol")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.staff")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.learnersCount")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {centers.map((center) => (
-                  <tr key={center.id} className="border-t border-border">
-                    <td className="px-3 py-2">
+                  <TableRow key={center.id} className="border-t border-border">
+                    <TableCell className="px-3 py-2">
                       <Link href={`/establishments?center=${center.id}&tab=fiche`} className="font-medium text-primary">
                         {displayName({ fullName: center.name, fullNameAr: center.nameAr }, ctx.locale)}
                       </Link>
                       {center.active ? null : <span className="ms-2 text-xs text-muted-foreground">{ctx.t("life.archived")}</span>}
-                    </td>
-                    <td className="px-3 py-2">{center.city ?? ""}</td>
-                    <td className="px-3 py-2 text-end">{n(center.directors)}</td>
-                    <td className="px-3 py-2 text-end">{n(center.teachers)}</td>
-                    <td className="px-3 py-2 text-end">{n(center.directors + center.teachers)}</td>
-                    <td className="px-3 py-2 text-end">{n(center.learners)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="px-3 py-2">{center.city ?? ""}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{n(center.directors)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{n(center.teachers)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{n(center.directors + center.teachers)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{n(center.learners)}</TableCell>
+                  </TableRow>
                 ))}
-                <tr className="border-t-2 border-border font-semibold">
-                  <td className="px-3 py-2" colSpan={2}>{ctx.t("dashboard.total")}</td>
-                  <td className="px-3 py-2 text-end">{n(sum((center) => center.directors))}</td>
-                  <td className="px-3 py-2 text-end">{n(sum((center) => center.teachers))}</td>
-                  <td className="px-3 py-2 text-end">{n(sum((center) => center.directors + center.teachers))}</td>
-                  <td className="px-3 py-2 text-end">{n(sum((center) => center.learners))}</td>
-                </tr>
-              </tbody>
-            </table>
+                <TableRow className="border-t-2 border-border font-semibold">
+                  <TableCell className="px-3 py-2" colSpan={2}>{ctx.t("dashboard.total")}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{n(sum((center) => center.directors))}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{n(sum((center) => center.teachers))}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{n(sum((center) => center.directors + center.teachers))}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{n(sum((center) => center.learners))}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </section>
       </div>
@@ -117,7 +109,7 @@ export default async function DashboardPage({
   const kindLabel = (kind: string) => ctx.t(kind === "revision" ? "dashboard.kindRevision" : kind === "exam" ? "dashboard.kindExam" : "dashboard.kindNew");
   const base = `/?month=${month.month}`;
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
-  const head = "bg-primary text-white";
+  const head = "bg-primary text-primary-foreground";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change. */}
@@ -215,10 +207,14 @@ export default async function DashboardPage({
                       {formatDate(row.date, ctx.locale)} · {circle({ name: row.groupName, nameAr: row.groupNameAr })}
                     </Link>
                   </span>
-                  <span className="mt-1 block text-primary">
+                  <span className="mt-1 block text-primary" dir={ctx.locale === "ar" ? "rtl" : undefined}>
                     <span className="font-medium">{kindLabel(row.kind)}</span>
                     {" : "}
-                    {formatRecitation(row.portion, recitationGrade(row.gradeFr, row.gradeAr, ctx.locale), ctx.locale)}
+                    {ctx.locale === "ar" ? (
+                      <bdi dir="rtl">{formatRecitation(row.portion, recitationGrade(row.gradeFr, row.gradeAr, ctx.locale), ctx.locale)}</bdi>
+                    ) : (
+                      formatRecitation(row.portion, recitationGrade(row.gradeFr, row.gradeAr, ctx.locale), ctx.locale)
+                    )}
                   </span>
                 </li>
               ))}
@@ -247,7 +243,7 @@ export default async function DashboardPage({
                 href={href}
                 aria-current={on ? "page" : undefined}
                 data-testid={`presence-view-${key}`}
-                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${on ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
+                className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${on ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
               >
                 {label}
               </a>
@@ -258,60 +254,60 @@ export default async function DashboardPage({
               <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noPresence")}</p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-border bg-card" data-testid="absents-by-session">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className={head}>
-                      <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.absentsDate")}</th>
-                      <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</th>
-                      <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.absentsNames")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="w-full text-sm">
+                  <TableHeader>
+                    <TableRow className={head}>
+                      <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.absentsDate")}</TableHead>
+                      <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</TableHead>
+                      <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.absentsNames")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {month.absentsBySession.map((row) => (
-                      <tr key={row.sessionId} className="border-t border-border align-top" data-testid="absents-session">
-                        <td className="whitespace-nowrap px-3 py-2">{formatDate(row.date, ctx.locale)}</td>
-                        <td className="px-3 py-2">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</td>
-                        <td className="px-3 py-2">
+                      <TableRow key={row.sessionId} className="border-t border-border align-top" data-testid="absents-session">
+                        <TableCell className="whitespace-nowrap px-3 py-2">{formatDate(row.date, ctx.locale)}</TableCell>
+                        <TableCell className="px-3 py-2">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</TableCell>
+                        <TableCell className="px-3 py-2">
                           {row.absents.length === 0 ? (
                             <span className="text-muted-foreground">{ctx.t("dashboard.noAbsent")}</span>
                           ) : (
                             row.absents.map((person) => displayName(person, ctx.locale)).join(", ")
                           )}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )
           ) : month.presence.length === 0 ? (
             <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noPresence")}</p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className={head}>
-                    <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.learnerCol")}</th>
-                    <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</th>
-                    <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.presenceCol")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full text-sm">
+                <TableHeader>
+                  <TableRow className={head}>
+                    <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.learnerCol")}</TableHead>
+                    <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</TableHead>
+                    <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.presenceCol")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {month.presence.map((row) => (
-                    <tr key={row.learnerId} className="border-t border-border">
-                      <td className="px-3 py-2">
+                    <TableRow key={row.learnerId} className="border-t border-border">
+                      <TableCell className="px-3 py-2">
                         <Link href={`/learners/${row.learnerId}`} className="font-medium text-primary">
                           {displayName({ fullName: row.fullName, fullNameAr: row.fullNameAr }, ctx.locale)}
                         </Link>
-                      </td>
-                      <td className="px-3 py-2">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</td>
-                      <td className="px-3 py-2 text-end font-semibold" dir="ltr" data-testid="presence-ratio">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</TableCell>
+                      <TableCell className="px-3 py-2 text-end font-semibold" dir="ltr" data-testid="presence-ratio">
                         {row.present}/{row.total}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </section>
@@ -322,39 +318,39 @@ export default async function DashboardPage({
           <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noCircles")}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full min-w-[36rem] text-sm">
-              <thead>
-                <tr className={head}>
-                  <th className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mSessions")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mPresences")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mRecitations")}</th>
-                  <th className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mAbsences")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full min-w-[36rem] text-sm">
+              <TableHeader>
+                <TableRow className={head}>
+                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mSessions")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mPresences")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mRecitations")}</TableHead>
+                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mAbsences")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {month.circles.map((row) => (
-                  <tr key={row.id} className="border-t border-border">
-                    <td className="px-3 py-2">
+                  <TableRow key={row.id} className="border-t border-border">
+                    <TableCell className="px-3 py-2">
                       <Link href={`/groups/${row.id}`} className="font-medium text-primary">
                         {circle(row)}
                       </Link>
-                    </td>
-                    <td className="px-3 py-2 text-end">{count(row.sessions)}</td>
-                    <td className="px-3 py-2 text-end">{count(row.presences)}</td>
-                    <td className="px-3 py-2 text-end">{count(row.recitations)}</td>
-                    <td className="px-3 py-2 text-end">{count(row.absences)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="px-3 py-2 text-end">{count(row.sessions)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{count(row.presences)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{count(row.recitations)}</TableCell>
+                    <TableCell className="px-3 py-2 text-end">{count(row.absences)}</TableCell>
+                  </TableRow>
                 ))}
-                <tr className="border-t-2 border-border font-semibold">
-                  <td className="px-3 py-2">{ctx.t("dashboard.total")}</td>
-                  <td className="px-3 py-2 text-end">{count(month.totals.sessions)}</td>
-                  <td className="px-3 py-2 text-end">{count(month.totals.presences)}</td>
-                  <td className="px-3 py-2 text-end">{count(month.totals.recitations)}</td>
-                  <td className="px-3 py-2 text-end">{count(month.totals.absences)}</td>
-                </tr>
-              </tbody>
-            </table>
+                <TableRow className="border-t-2 border-border font-semibold">
+                  <TableCell className="px-3 py-2">{ctx.t("dashboard.total")}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{count(month.totals.sessions)}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{count(month.totals.presences)}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{count(month.totals.recitations)}</TableCell>
+                  <TableCell className="px-3 py-2 text-end">{count(month.totals.absences)}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         )}
       </section>

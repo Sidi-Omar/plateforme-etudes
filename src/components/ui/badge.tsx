@@ -7,7 +7,7 @@ const badgeVariants = cva("inline-flex items-center rounded-full border px-2 py-
       default: "border-transparent bg-accent text-accent-foreground",
       brass: "border-transparent bg-accent text-accent-foreground",
       muted: "border-transparent bg-muted text-muted-foreground",
-      danger: "border-transparent bg-[#F8E8E8] text-[#8F2D2D]",
+      danger: "border-transparent bg-danger-soft text-destructive",
     },
   },
   defaultVariants: { variant: "default" },
