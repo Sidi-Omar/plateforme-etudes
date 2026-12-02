@@ -784,6 +784,8 @@
     "inviteHint": "Un e-mail d’invitation est envoyé. La personne choisit son mot de passe."
   },
   "home": {
+    "gradeChart30": "Notes reçues en séance (30 derniers jours)",
+    "noGrades30": "Aucune note reçue en séance ces 30 derniers jours.",
     "toCheckStaff": "{n} hizb(s) « à revoir » déjà révisé(s) à la maison : à faire réciter en priorité.",
     "legendCentre": "Vérifié au centre :",
     "legendEmpty": "Pas encore",

@@ -46,7 +46,12 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
   // centre but refreshed at home: the hizbs the teacher should hear first.
   const homeHizbs = Object.keys(progress.homeDays).length;
   const toCheck = progress.board.filter((cell) => cell.tone === "due" && (progress.homeDays[cell.number] ?? 0) > 0).length;
-  const points = revisions.map((item) => ({ date: item.on, value: item.gradeValue as number, tick: shortDayLabel(item.on, locale) }));
+  // Chart: every grade received in class over the 30 days (lessons and revisions), oldest first.
+  const graded = progress.recitations
+    .filter((item) => item.gradeValue != null && item.on >= since)
+    .slice()
+    .reverse();
+  const points = graded.map((item) => ({ date: item.on, value: item.gradeValue as number, tick: shortDayLabel(item.on, locale) }));
 
   return (
     <section className="grid gap-4" data-testid="home-progress">
@@ -87,11 +92,11 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
       </div>
 
       <figure className="card-edu min-w-0 overflow-hidden p-3 sm:p-4" data-testid="home-progress-chart">
-        <figcaption className="mb-2 text-sm font-medium">{t("home.revisionChart30")}</figcaption>
+        <figcaption className="mb-2 text-sm font-medium">{t("home.gradeChart30")}</figcaption>
         {points.length ? (
-          <AppreciationChart points={points} scale={progress.grades} locale={locale} label={t("home.revisionChart30")} />
+          <AppreciationChart points={points} scale={progress.grades} locale={locale} label={t("home.gradeChart30")} />
         ) : (
-          <p className="text-sm text-muted-foreground">{t("common.none")}</p>
+          <p className="text-sm text-muted-foreground">{t("home.noGrades30")}</p>
         )}
       </figure>
 

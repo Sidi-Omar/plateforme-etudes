@@ -11,7 +11,10 @@
 - Dossier élève (professeur, directeur) : mêmes pastilles de révision maison et même légende sur la carte de l’onglet Avancement, message « n hizbs à revoir déjà révisés à la maison : à faire réciter en priorité », et rappel dans le résumé de l’onglet Profil. Lecture avec les droits de l’utilisateur (RLS).
 - Trois palettes de plus : Vert (émeraude profond), Sable (beige et brun doré) et Violet (prune). Contraste d’au moins 5,6:1 sur les textes ; les couleurs d’état (acquis, à revoir, absent…) restent identiques.
 - Données de démonstration : `npm run seed:avancement` (serveur arrêté) ajoute à Ahmed Benali 30 jours aléatoires reproductibles : 12 hizbs acquis, séances et présences, révisions notées en classe, révisions maison. Idempotent.
-- Migration additive `20261202010000_home_progress` : `public.home_progress_for_token(text)` (lecture seule) et `public.declare_home_revision_units(text, date, int, int[], text)` (portions de 2, 4 ou 8 huitièmes, mêmes garde-fous que `declare_home_revision`), toutes deux SECURITY DEFINER avec `search_path` vide. Non appliquée sur la base live.
+- Graphe de l’onglet Avancement : toutes les notes reçues en séance sur 30 jours (récitations et révisions) ; message explicite s’il n’y en a aucune.
+- Migrations additives, fonctions seulement, SECURITY DEFINER avec `search_path` vide, non appliquées sur la base live :
+  - `20261202010000_home_progress` : première version de `public.home_progress_for_token(text)` ;
+  - `20261202020000_home_progress_v2` : remplace `home_progress_for_token` (présences, barème, jours de révision maison par hizb) et ajoute `public.declare_home_revision_units(text, date, int, int[], text)` (portions de 2, 4 ou 8 huitièmes, mêmes garde-fous que `declare_home_revision`). Migration séparée pour qu’une base qui a déjà la première version soit mise à jour au redémarrage.
 
 ## 1.4.3 — 2 décembre 2026
 
