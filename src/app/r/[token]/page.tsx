@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeDeclareForm } from "@/components/home-declare-form";
+import { HomeProgressView } from "@/components/home-progress-view";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { SubmitButton } from "@/components/submit-button";
 import { formatDate, zonedToday } from "@/lib/core/dates";
@@ -12,6 +13,7 @@ import { displayName } from "@/lib/names";
 import { formatHomeRevisionRange, groupHomeRevisions } from "@/modules/quran/home-revision";
 import { hizbNamesAr } from "@/modules/quran/hizb-names";
 import { acceptHomeLink } from "@/server/actions/home-revisions";
+import { homeProgress } from "@/server/queries/home-progress";
 
 const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent", "note"]);
 
@@ -39,7 +41,7 @@ export default async function HomeRevisionPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ sent?: string; error?: string }>;
+  searchParams: Promise<{ sent?: string; error?: string; tab?: string }>;
 }) {
   const { token } = await params;
   if (!/^[0-9a-f]{64}$/.test(token)) notFound();
@@ -62,8 +64,11 @@ export default async function HomeRevisionPage({
   const center = displayName({ fullName: row?.center_name ?? "", fullNameAr: row?.center_name_ar ?? null }, locale);
   const consented = Boolean(row?.consented);
   const error = STATUSES.has(query.error ?? "") ? query.error : null;
+  // 1.5.0: one personal link, two tabs: declare home revisions, or see the learner's progress.
+  const tab = query.tab === "avancement" ? "avancement" : "revisions";
+  const progress = status === "ok" && consented && tab === "avancement" ? await homeProgress(token) : null;
   const recent =
-    status === "ok"
+    status === "ok" && tab === "revisions"
       ? await withOwner((db) =>
           db.query<RecentRow>(
             `select evaluated_on, hizb, note, home_status, created_at from public.list_home_revisions_for_token($1)`,
@@ -85,13 +90,40 @@ export default async function HomeRevisionPage({
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{t("home.hello", { name: learner })}</p>
-          {query.sent ? (
+          {consented ? (
+            <nav className="inline-flex w-fit rounded-full bg-muted p-1" aria-label={t("home.tabs")} data-testid="home-tabs">
+              {(
+                [
+                  ["revisions", `/r/${token}`, t("home.tabRevisions")],
+                  ["avancement", `/r/${token}?tab=avancement`, t("home.tabProgress")],
+                ] as const
+              ).map(([key, href, label]) => (
+                <Link
+                  key={key}
+                  href={href}
+                  aria-current={tab === key ? "page" : undefined}
+                  data-testid={`home-tab-${key}`}
+                  className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${tab === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+          {progress ? (
+            progress.status === "none" ? (
+              <p className="card-edu p-4 text-sm">{t(`home.${STATUSES.has(progress.reason) ? progress.reason : "invalid"}`)}</p>
+            ) : (
+              <HomeProgressView progress={progress} locale={locale} t={t} />
+            )
+          ) : null}
+          {tab === "revisions" && query.sent ? (
             <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary" data-testid="home-sent">
               {t("home.sent")}
             </p>
           ) : null}
-          {error ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm">{t(`home.${error}`)}</p> : null}
-          {consented ? (
+          {tab === "revisions" && error ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm">{t(`home.${error}`)}</p> : null}
+          {consented && tab === "avancement" ? null : consented ? (
             <HomeDeclareForm token={token} today={zonedToday().iso} names={hizbNamesAr()} />
           ) : (
             <form action={acceptHomeLink} className="grid gap-4 card-edu p-4">
@@ -109,7 +141,7 @@ export default async function HomeRevisionPage({
               <SubmitButton label={t("home.consentAccept")} pendingLabel={t("home.send")} />
             </form>
           )}
-          {recent.length ? (
+          {tab === "revisions" && recent.length ? (
             <section className="grid gap-2" data-testid="home-recent">
               <h2 className="font-semibold">{t("home.recent")}</h2>
               <ul className="grid gap-2 text-sm">

@@ -784,6 +784,10 @@
     "inviteHint": "Un e-mail d’invitation est envoyé. La personne choisit son mot de passe."
   },
   "home": {
+    "tabs": "Rubriques du lien",
+    "tabRevisions": "Révisions",
+    "tabProgress": "Avancement",
+    "lastRecitations": "Dernières récitations en séance",
     "title": "Révision à la maison",
     "hello": "Bonjour {name}",
     "date": "Date",

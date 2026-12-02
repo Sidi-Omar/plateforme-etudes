@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.5.0 (branche `avancement`) — 2 décembre 2026
+
+- Vue d’avancement sans compte : le lien personnel déjà envoyé aux familles (`/r/…`) a deux onglets, « Révisions / المراجعات » (déclaration des révisions maison, inchangée) et « Avancement / التقدم ». Le même lien sert pour un enfant (le parent) et pour un adulte (lui-même).
+- Onglet Avancement : total « n/60 acquis », hizbs à revoir et commencés, carte des 60 hizbs (mêmes couleurs que l’onglet Avancement du dossier) et 10 dernières récitations notées en séance (date, position warsh, appréciation ; à refaire en surbrillance).
+- Accessible seulement après le consentement du lien ; lien invalide, révoqué ou désactivé : message habituel, aucune donnée.
+- Migration additive `20261202010000_home_progress` : une fonction `public.home_progress_for_token(text)` (SECURITY DEFINER, lecture seule, `search_path` vide). Non appliquée sur la base live.
+
 ## 1.4.3 — 2 décembre 2026
 
 - Pop-up d’inscription unifiée (prototype validé) : sur `/learners`, le bouton « + Nouvel apprenant » ouvre une fenêtre modale (Enfant / Adulte) en deux blocs. Informations obligatoires : nom en arabe, genre, « A déjà des hizbs retenus » coché par défaut (nombre de hizbs 0–60 + bascule de sens من الناس / من الفاتحة ; décoché = 0 hizb), paiement pré-rempli sur le palier Standard du centre (repli 100 DH). Informations complémentaires repliées : nom en latin, date de naissance, téléphone, cercle (professeur), rythme, date d’inscription, statut, tuteur (enfant, ou adulte déjà lié), facturation, consentement, notes — enregistrés comme avant. `/learners/new` et la modification utilisent le même formulaire (bloc complémentaire ouvert en modification).
