@@ -11,6 +11,9 @@ const LABEL_KEYS: Record<Palette, string> = {
   blue: "chrome.paletteBlue",
   graphite: "chrome.paletteGraphite",
   rose: "chrome.paletteRose",
+  green: "chrome.paletteGreen",
+  sand: "chrome.paletteSand",
+  violet: "chrome.paletteViolet",
 };
 
 /** Four squares drawn from the palette tokens; `palette` scopes them to another palette for a preview. */

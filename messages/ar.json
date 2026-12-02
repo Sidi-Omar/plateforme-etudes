@@ -784,6 +784,7 @@
     "inviteHint": "تُرسل دعوة بالبريد. يختار الشخص كلمة السر."
   },
   "home": {
+    "toCheckStaff": "{n} حزب «للمراجعة» روجع في البيت: يُسمَّع بالأولوية.",
     "legendCentre": "ما تحقق منه المركز:",
     "legendEmpty": "لم يبدأ بعد",
     "legendBadge": "الرقم = أيام المراجعة في البيت (آخر 30 يوما)",
@@ -1037,6 +1038,9 @@
     "paletteBlue": "أزرق",
     "paletteGraphite": "أسود ورمادي",
     "paletteRose": "وردي",
+    "paletteGreen": "أخضر",
+    "paletteSand": "رملي",
+    "paletteViolet": "بنفسجي",
     "menu": "القائمة",
     "collapse": "طي القائمة",
     "expand": "فتح القائمة",

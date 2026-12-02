@@ -124,6 +124,31 @@ export async function homeLinkMatches(learnerId: string, hash: string) {
   });
 }
 
+/**
+ * 1.5.0: for each hizb, the number of distinct days it was revised at home in the 30 days up to `today`
+ * (same rule as the personal link). Read with the staff member's rights (RLS).
+ */
+export async function learnerHomeDays(learnerId: string, today: string): Promise<Record<number, number>> {
+  return read(async (db) => {
+    const rows = await db.query<{ hizb: number; days: number }>(
+      `select h.hizb, count(distinct e.evaluated_on)::int as days
+       from quran_evaluations e
+       cross join lateral generate_series((e.unit_start - 1) / 8 + 1, (e.unit_end - 1) / 8 + 1) as h(hizb)
+       where e.learner_id = $1
+         and e.declared_at_home
+         and e.cancelled_at is null
+         and e.portion_mode = 'athman'
+         and e.unit_denominator = 8
+         and e.evaluated_on between $2::date - 29 and $2::date
+       group by h.hizb`,
+      [learnerId, today],
+    );
+    const days: Record<number, number> = {};
+    for (const row of rows) days[Number(row.hizb)] = Number(row.days);
+    return days;
+  });
+}
+
 export async function learnerHomeLink(learnerId: string) {
   return read(async (db) => {
     const rows = await db.query<{ enabled: boolean; active: boolean | null }>(

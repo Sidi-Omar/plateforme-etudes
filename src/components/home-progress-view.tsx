@@ -29,7 +29,7 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
   const line = presenceLines(progress.presence)[0] ?? { present: 0, total: 0 };
   const presencePct = line.total ? Math.round((line.present / line.total) * 100) : null;
 
-  const since = daysBefore(progress.today, 30);
+  const since = daysBefore(progress.today, 29);
   const revisions = progress.recitations
     .filter((item) => item.kind === "revision" && item.gradeValue != null && item.on >= since)
     .slice()

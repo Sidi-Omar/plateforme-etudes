@@ -784,6 +784,7 @@
     "inviteHint": "Un e-mail d’invitation est envoyé. La personne choisit son mot de passe."
   },
   "home": {
+    "toCheckStaff": "{n} hizb(s) « à revoir » déjà révisé(s) à la maison : à faire réciter en priorité.",
     "legendCentre": "Vérifié au centre :",
     "legendEmpty": "Pas encore",
     "legendBadge": "Chiffre = jours de révision à la maison (30 derniers jours)",
@@ -1037,6 +1038,9 @@
     "paletteBlue": "Bleu",
     "paletteGraphite": "Noir et gris",
     "paletteRose": "Rose",
+    "paletteGreen": "Vert",
+    "paletteSand": "Sable",
+    "paletteViolet": "Violet",
     "menu": "Menu",
     "collapse": "Replier le menu",
     "expand": "Déplier le menu",

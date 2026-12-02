@@ -96,12 +96,12 @@ async function main() {
       // Revise only part of them, so some stay « à revoir » (due) on the map.
       const revisedPool = known.slice(0, Math.max(4, Math.ceil(known.length * 0.6)));
 
-      // 2. Sessions of the circle on its usual weekdays (default Mon, Wed, Sat) for the last 30 days.
+      // 2. Sessions of the circle on its usual weekdays (default Mon, Wed, Sat) for the last 30 days (rolling window, not the calendar month).
       const slotDays = (
         await tx.query<{ weekday: number }>(`select distinct weekday from public.group_slots where group_id = $1`, [membership.group_id])
       ).rows.map((row) => Number(row.weekday));
       const days = slotDays.length ? slotDays : [1, 3, 6];
-      for (let offset = 30; offset >= 1; offset -= 1) {
+      for (let offset = 29; offset >= 1; offset -= 1) {
         const date = addDays(today, -offset);
         if (!days.includes(weekday(date))) continue;
         const created = await tx.query<{ id: string }>(

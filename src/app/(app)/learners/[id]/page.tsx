@@ -34,6 +34,7 @@ import {
   learnerCovering,
   learnerDeletable,
   learnerExams,
+  learnerHomeDays,
   learnerHomeLink,
   learnerPortalAccess,
   learnerRecitations,
@@ -44,6 +45,7 @@ import {
   requireProfile,
 } from "@/server/queries";
 import { learnerPresenceFacts } from "@/server/stats-queries";
+import { HomeBadge, HomeMapLegend } from "@/components/home-badge";
 
 export default async function LearnerPage({
   params,
@@ -98,6 +100,10 @@ export default async function LearnerPage({
     : [];
   const guarded = needsGuardian(learner.kind, learner.birthDate ?? "", ctx.today.iso);
   const acquired = board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").length;
+  // 1.5.0: what the learner does at home, for the teacher and the director: days revised at home per hizb (30 days),
+  // and the « à revoir » hizbs already refreshed at home, to hear first in class.
+  const homeDays = tab === "profil" || tab === "progress" ? await learnerHomeDays(id, ctx.today.iso) : {};
+  const toCheck = board.filter((cell) => cell.tone === "due" && (homeDays[cell.number] ?? 0) > 0).length;
   const startedCells = board.filter((cell) => cell.tone === "started").length;
   const grades = tab === "stats" && learner.establishmentId ? await listGrades(learner.establishmentId) : [];
   const statsFrom = periodRange(ctx.today.iso, "month").from < lastSevenDates(ctx.today.iso)[0] ? periodRange(ctx.today.iso, "month").from : lastSevenDates(ctx.today.iso)[0];
@@ -259,6 +265,7 @@ export default async function LearnerPage({
             <h2 className="font-semibold">{ctx.t("view.tab.progress")}</h2>
             <p className="mt-1 text-sm">
               {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
+              {toCheck ? ` · ${toCheck} ${ctx.t("home.toCheck")}` : ""}
             </p>
           </section>
           <section className="mt-6">
@@ -297,21 +304,30 @@ export default async function LearnerPage({
           <p className="text-sm">
             {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
           </p>
+          {toCheck ? (
+            <p className="mt-1 text-sm font-medium text-due" data-testid="learner-to-check">
+              {ctx.t("home.toCheckStaff", { n: String(toCheck) })}
+            </p>
+          ) : null}
           {board.every((cell) => cell.tone === "empty") ? <p className="mt-2 text-sm text-muted-foreground">{ctx.t("learner.noProgress")}</p> : null}
-          <div className="mt-3 grid grid-cols-6 gap-1 sm:grid-cols-10">
+          <div className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-10" data-testid="learner-board">
             {board.map((hizb) => (
               <div
                 key={hizb.number}
                 data-tone={hizb.tone}
-                className="flex h-8 items-center justify-center rounded text-xs font-semibold"
+                className="relative flex h-9 items-center justify-center rounded text-xs font-semibold"
                 style={{
                   background: hizb.tone === "due" ? "var(--due)" : hizb.tone === "acquired" ? "var(--success)" : hizb.tone === "started" ? "var(--started)" : "var(--border)",
                   color: hizb.tone === "due" || hizb.tone === "acquired" ? "var(--success-foreground)" : "var(--primary)",
                 }}
               >
                 {hizb.number}
+                <HomeBadge days={homeDays[hizb.number]} />
               </div>
             ))}
+          </div>
+          <div className="mt-3">
+            <HomeMapLegend t={ctx.t} />
           </div>
           <div className="mt-6 grid gap-3" data-testid="learner-records">
             <h2 className="font-semibold">{ctx.t("life.records")}</h2>

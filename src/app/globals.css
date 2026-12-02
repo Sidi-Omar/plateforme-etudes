@@ -118,6 +118,77 @@
   --sidebar-active: #8e3460;
 }
 
+/* 1.5.0: three more palettes. Deep forest green (kept apart from the teal « acquis » state colour), warm sand
+   with a gilded brown, and plum. White text on primary and muted text on background stay at 4.5:1 or more. */
+[data-palette="green"] {
+  --background: #f3f7f4;
+  --foreground: #16251c;
+  --card: #ffffff;
+  --card-foreground: #16251c;
+  --primary: #1d5a3a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #16251c;
+  --muted: #e9f1ec;
+  --muted-foreground: #4b6355;
+  --accent: #e1efe6;
+  --accent-foreground: #1d5a3a;
+  --brand-accent: #c9a227;
+  --destructive: #8f2d2d;
+  --border: #dbe7df;
+  --input: #c6d8cc;
+  --ring: #1d5a3a;
+  --sidebar: #143f29;
+  --sidebar-foreground: #e6f2ea;
+  --sidebar-active: #235a3d;
+}
+
+[data-palette="sand"] {
+  --background: #faf6ef;
+  --foreground: #2b2117;
+  --card: #ffffff;
+  --card-foreground: #2b2117;
+  --primary: #7a5320;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #2b2117;
+  --muted: #f3ecdf;
+  --muted-foreground: #6a5845;
+  --accent: #f4e8d2;
+  --accent-foreground: #6b4716;
+  --brand-accent: #c08a3e;
+  --destructive: #8f2d2d;
+  --border: #ebe1cf;
+  --input: #dccdb4;
+  --ring: #7a5320;
+  --sidebar: #4a3218;
+  --sidebar-foreground: #f6ecdc;
+  --sidebar-active: #65461f;
+}
+
+[data-palette="violet"] {
+  --background: #f7f5fa;
+  --foreground: #221a2e;
+  --card: #ffffff;
+  --card-foreground: #221a2e;
+  --primary: #553a8a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #221a2e;
+  --muted: #efebf6;
+  --muted-foreground: #5f5470;
+  --accent: #ebe4f6;
+  --accent-foreground: #4a2f7d;
+  --brand-accent: #9a7bd0;
+  --destructive: #8f2d2d;
+  --border: #e5dff0;
+  --input: #d3c9e4;
+  --ring: #553a8a;
+  --sidebar: #362259;
+  --sidebar-foreground: #eee8f8;
+  --sidebar-active: #4b3478;
+}
+
 /* 1.4.1: purely semantic state colours (present / acquired, excellent, fair, due, absent / late / error).
    They carry a functional meaning, so they stay the same in every palette; each ink reaches 4.5:1 on its soft tint. */
 :root {
