@@ -1,8 +1,10 @@
 import "server-only";
 
+import type { PresenceFact } from "@/lib/core/presence";
+import type { GradeStep } from "@/lib/core/stats";
 import { zonedToday } from "@/lib/core/dates";
 import { withOwner } from "@/lib/db/client";
-import { asDate, asNumber } from "@/lib/db/map";
+import { asDate, asNumber, asText } from "@/lib/db/map";
 import { hizbBoard } from "@/modules/quran/board";
 import { parsePace, type Portion } from "@/modules/quran/evaluation";
 import { applyRevisionAlert, lastActivityByHizb, parseAcquiredDirection, parseAcquiredHizbs, priorCovering } from "@/modules/quran/prior";
@@ -21,11 +23,18 @@ export type HomeRecitation = {
 };
 
 export type HomeProgress =
-  | { status: "ok"; board: ReturnType<typeof applyRevisionAlert>; recitations: HomeRecitation[] }
+  | {
+      status: "ok";
+      today: string;
+      board: ReturnType<typeof applyRevisionAlert>;
+      recitations: HomeRecitation[];
+      presence: PresenceFact[];
+      grades: GradeStep[];
+    }
   | { status: "none"; reason: string };
 
 /**
- * 1.5.0: progress shown on the « Avancement » tab of the personal link (/r/…), without an account.
+ * 1.5.0: progress shown on the personal link (/r/…), without an account.
  * Everything personal comes from public.home_progress_for_token (token + consent checked in SQL);
  * the owner connection only adds the centre's mushaf reference tables, which hold no personal data.
  */
@@ -37,6 +46,7 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
     const status = String(data.status ?? "invalid");
     if (status !== "ok") return { status: "none", reason: status };
 
+    const today = asDate(data.today) ?? zonedToday().iso;
     const recitations = ((data.recitations as Record<string, unknown>[] | undefined) ?? [])
       .filter((row) => row.cancelled_at == null)
       .map((row) => ({
@@ -49,6 +59,22 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
         gradeValue: asNumber(row.grade_value),
         portion: portionOf(row),
       }));
+    const presence: PresenceFact[] = ((data.presence as Record<string, unknown>[] | undefined) ?? []).map((row) => {
+      const mark = asText(row.status);
+      return {
+        learnerId: "self",
+        date: asDate(row.session_date) ?? "",
+        sessionId: String(row.session_id),
+        held: row.cancelled !== true && row.held === true,
+        absent: mark === "absent",
+        excused: mark === "excused",
+      };
+    });
+    const grades: GradeStep[] = ((data.grades as Record<string, unknown>[] | undefined) ?? []).map((row) => ({
+      value: Number(row.value),
+      labelFr: String(row.label_fr ?? ""),
+      labelAr: String(row.label_ar ?? ""),
+    }));
 
     const establishmentId = String(data.establishment_id ?? "");
     const mushaf = establishmentId ? await mushafOf(db, establishmentId) : undefined;
@@ -58,9 +84,14 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
         .filter((row) => row.kind === "new" && row.validates && (row.portion.mode === "athman" || row.portion.mode === "verse"))
         .map((row) => ({ kind: "new", validates: true, portion: row.portion })),
     ];
-    const raw_board = hizbBoard(covering, parsePace(data.pace_denominator), mushaf);
+    const cells = hizbBoard(covering, parsePace(data.pace_denominator), mushaf);
     const delay = Number(data.revision_delay_days);
-    const board = applyRevisionAlert(raw_board, lastActivityByHizb(recitations), zonedToday().iso, Number.isInteger(delay) && delay >= 1 ? delay : 30);
-    return { status: "ok", board, recitations };
+    const board = applyRevisionAlert(cells, lastActivityByHizb(recitations), today, Number.isInteger(delay) && delay >= 1 ? delay : 30);
+    return { status: "ok", today, board, recitations, presence, grades };
   });
+}
+
+/** Hizbs a family may declare as revised: acquired at the centre or before enrolment (due ones included). */
+export function revisableHizbs(board: { number: number; tone: string }[]): number[] {
+  return board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").map((cell) => cell.number);
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeDeclareForm } from "@/components/home-declare-form";
 import { HomeProgressView } from "@/components/home-progress-view";
+import { HomeMapForm } from "@/components/home-map-form";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { SubmitButton } from "@/components/submit-button";
 import { formatDate, zonedToday } from "@/lib/core/dates";
@@ -66,7 +67,8 @@ export default async function HomeRevisionPage({
   const error = STATUSES.has(query.error ?? "") ? query.error : null;
   // 1.5.0: one personal link, two tabs: declare home revisions, or see the learner's progress.
   const tab = query.tab === "avancement" ? "avancement" : "revisions";
-  const progress = status === "ok" && consented && tab === "avancement" ? await homeProgress(token) : null;
+  // Both tabs use the 60-hizb map: Avancement shows it, Révisions only lets acquired hizbs be picked.
+  const progress = status === "ok" && consented ? await homeProgress(token) : null;
   const recent =
     status === "ok" && tab === "revisions"
       ? await withOwner((db) =>
@@ -110,7 +112,7 @@ export default async function HomeRevisionPage({
               ))}
             </nav>
           ) : null}
-          {progress ? (
+          {progress && tab === "avancement" ? (
             progress.status === "none" ? (
               <p className="card-edu p-4 text-sm">{t(`home.${STATUSES.has(progress.reason) ? progress.reason : "invalid"}`)}</p>
             ) : (
@@ -124,7 +126,11 @@ export default async function HomeRevisionPage({
           ) : null}
           {tab === "revisions" && error ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm">{t(`home.${error}`)}</p> : null}
           {consented && tab === "avancement" ? null : consented ? (
-            <HomeDeclareForm token={token} today={zonedToday().iso} names={hizbNamesAr()} />
+            progress?.status === "ok" ? (
+              <HomeMapForm token={token} today={progress.today} board={progress.board} names={hizbNamesAr()} />
+            ) : (
+              <HomeDeclareForm token={token} today={zonedToday().iso} names={hizbNamesAr()} />
+            )
           ) : (
             <form action={acceptHomeLink} className="grid gap-4 card-edu p-4">
               <h2 className="text-lg font-semibold">{t("home.consentTitle")}</h2>

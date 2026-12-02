@@ -7,6 +7,7 @@ import { withOwner, withUser } from "@/lib/db/client";
 import { groupHomeRevisions, isDuplicateHomeDeclaration } from "@/modules/quran/home-revision";
 import { canWriteDirectory, requireProfile } from "../queries";
 import { fail, isNextRedirect, text } from "./_shared";
+import { homeProgress, revisableHizbs } from "../queries/home-progress";
 
 export async function acceptHomeLink(formData: FormData) {
   const token = text(formData, "token");
@@ -228,6 +229,68 @@ export async function declareHomeRevision(formData: FormData) {
       db.query<{ status: string }>(
         `select public.declare_home_revision($1, $2::date, $3, $4, $5::int[], $6) as status`,
         [token, onDate, hizbFrom, hizbTo, known, note],
+      ),
+    );
+    const status = rows[0]?.status ?? "invalid";
+    if (status !== "ok") redirect(`${back}?error=${status}`);
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`${back}?error=invalid`);
+  }
+  redirect(`${back}?sent=1`);
+}
+
+/**
+ * 1.5.0: home revision picked on the 60-hizb map, by quarter, half or whole hizb.
+ * Only hizbs the learner has acquired (at the centre or before enrolment) are accepted.
+ */
+export async function declareHomeUnits(formData: FormData) {
+  const token = text(formData, "token");
+  if (!/^[0-9a-f]{64}$/.test(token)) redirect("/login");
+  const back = `/r/${token}`;
+  const onDate = text(formData, "on_date");
+  const size = Number(text(formData, "unit_size"));
+  const starts = [...new Set(formData.getAll("u").map((value) => Number(value)))]
+    .filter((value) => Number.isInteger(value))
+    .sort((a, b) => a - b);
+  const note = text(formData, "note").slice(0, 280);
+  if (![2, 4, 8].includes(size) || starts.length === 0) redirect(`${back}?error=range`);
+  try {
+    const progress = await homeProgress(token);
+    if (progress.status !== "ok") redirect(`${back}?error=${progress.reason}`);
+    const allowed = new Set(revisableHizbs(progress.board));
+    const hizbs = [...new Set(starts.map((start) => Math.ceil(start / 8)))];
+    if (hizbs.some((hizb) => !allowed.has(hizb))) redirect(`${back}?error=range`);
+
+    // A double tap on « Envoyer » within 30 s with the same date and hizbs is ignored (as in 1.4.0).
+    const recentRows = await withOwner((db) =>
+      db.query<{ evaluated_on: string; hizb: number; created_at: string | Date }>(
+        `select evaluated_on, hizb, created_at from public.list_home_revisions_for_token($1)`,
+        [token],
+      ),
+    );
+    const now = Date.now();
+    const recent = groupHomeRevisions(
+      recentRows.map((row, index) => ({
+        id: String(index),
+        learnerId: "self",
+        on: String(row.evaluated_on).slice(0, 10),
+        createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at ?? ""),
+        hizb: Number(row.hizb),
+        note: null,
+        status: "pending",
+      })),
+    );
+    const same = (a: number[], b: number[]) => a.length === b.length && a.every((value, index) => value === b[index]);
+    const wanted = [...hizbs].sort((a, b) => a - b);
+    if (recent.some((batch) => batch.on === onDate && now - Date.parse(batch.createdAt) < 30_000 && same([...batch.hizbs].sort((a, b) => a - b), wanted))) {
+      redirect(`${back}?sent=1`);
+    }
+
+    const rows = await withOwner((db) =>
+      db.query<{ status: string }>(
+        `select public.declare_home_revision_units($1, $2::date, $3, $4::int[], $5) as status`,
+        [token, onDate, size, starts, note],
       ),
     );
     const status = rows[0]?.status ?? "invalid";

@@ -3,9 +3,10 @@
 ## 1.5.0 (branche `avancement`) — 2 décembre 2026
 
 - Vue d’avancement sans compte : le lien personnel déjà envoyé aux familles (`/r/…`) a deux onglets, « Révisions / المراجعات » (déclaration des révisions maison, inchangée) et « Avancement / التقدم ». Le même lien sert pour un enfant (le parent) et pour un adulte (lui-même).
-- Onglet Avancement : total « n/60 acquis », hizbs à revoir et commencés, carte des 60 hizbs (mêmes couleurs que l’onglet Avancement du dossier) et 10 dernières récitations notées en séance (date, position warsh, appréciation ; à refaire en surbrillance).
+- Onglet Révisions refait sur la carte des 60 hizbs : choix de la date, de la taille (1/4, 1/2 ou 1 hizb), puis on touche les portions révisées. Seuls les hizbs acquis (au centre ou déclarés à l’inscription) sont actifs ; l’action serveur le revérifie. Double envoi identique en 30 s ignoré.
+- Onglet Avancement : cartes « n/60 acquis », présence des 30 derniers jours (même règle que les statistiques), moyenne des notes de révision sur 30 jours, graphe des notes de révision, carte des 60 hizbs (mêmes couleurs que le dossier) et 10 dernières récitations notées en séance.
 - Accessible seulement après le consentement du lien ; lien invalide, révoqué ou désactivé : message habituel, aucune donnée.
-- Migration additive `20261202010000_home_progress` : une fonction `public.home_progress_for_token(text)` (SECURITY DEFINER, lecture seule, `search_path` vide). Non appliquée sur la base live.
+- Migration additive `20261202010000_home_progress` : `public.home_progress_for_token(text)` (lecture seule) et `public.declare_home_revision_units(text, date, int, int[], text)` (portions de 2, 4 ou 8 huitièmes, mêmes garde-fous que `declare_home_revision`), toutes deux SECURITY DEFINER avec `search_path` vide. Non appliquée sur la base live.
 
 ## 1.4.3 — 2 décembre 2026
 

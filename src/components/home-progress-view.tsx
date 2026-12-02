@@ -1,25 +1,81 @@
-import { formatDate } from "@/lib/core/dates";
+import { formatDate, formatPercent } from "@/lib/core/dates";
+import { presenceLines } from "@/lib/core/presence";
+import { averageAppreciation, formatAverageNumber, shortDayLabel } from "@/lib/core/stats";
 import type { Locale } from "@/lib/i18n/types";
 import type { Translator } from "@/lib/i18n/translate";
 import { formatHizbPosition } from "@/modules/quran/format";
 import type { HomeProgress } from "@/server/queries/home-progress";
+import { AppreciationChart } from "./stats-charts";
+import { StatCard } from "./stat-card";
 
 type Ready = Extract<HomeProgress, { status: "ok" }>;
 
-/** 1.5.0: « Avancement » tab of the personal link: hizb map (same colours as the staff tab) and last graded recitations. */
+function daysBefore(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * 1.5.0: « Avancement » tab of the personal link: acquired hizbs, presence and revision grades of the
+ * last 30 days, grade chart, hizb map (same colours as the staff tab) and last graded recitations.
+ */
 export function HomeProgressView({ progress, locale, t }: { progress: Ready; locale: Locale; t: Translator }) {
   const acquired = progress.board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").length;
   const due = progress.board.filter((cell) => cell.tone === "due").length;
   const started = progress.board.filter((cell) => cell.tone === "started").length;
+
+  const line = presenceLines(progress.presence)[0] ?? { present: 0, total: 0 };
+  const presencePct = line.total ? Math.round((line.present / line.total) * 100) : null;
+
+  const since = daysBefore(progress.today, 30);
+  const revisions = progress.recitations
+    .filter((item) => item.kind === "revision" && item.gradeValue != null && item.on >= since)
+    .slice()
+    .reverse();
+  const summary = averageAppreciation(revisions.map((item) => item.gradeValue as number), progress.grades);
+  const pick = (step: { labelFr: string; labelAr: string } | null) => (step ? (locale === "ar" ? step.labelAr : step.labelFr) : null);
+  const averageLabel =
+    summary.average == null
+      ? t("stats.appreciationEmpty")
+      : summary.lower && summary.upper && summary.lower.value !== summary.upper.value
+        ? `${pick(summary.lower)} → ${pick(summary.upper)}`
+        : (pick(summary.lower) ?? t("stats.appreciationEmpty"));
+  const points = revisions.map((item) => ({ date: item.on, value: item.gradeValue as number, tick: shortDayLabel(item.on, locale) }));
+
   return (
     <section className="grid gap-4" data-testid="home-progress">
+      <div className="grid grid-cols-2 gap-2.5" data-testid="home-progress-metrics">
+        <StatCard label={t("advance.acquired")} value={`${acquired} / 60`} detail={`${due} ${t("advance.due")} · ${started} ${t("advance.started")}`} tone="green" icon="book" testId="home-progress-acquired" />
+        <StatCard
+          label={t("home.presence30")}
+          value={presencePct == null ? t("stats.appreciationEmpty") : formatPercent(presencePct / 100, locale)}
+          detail={t("stats.presenceDetail", { present: String(line.present), total: String(line.total) })}
+          tone="teal"
+          icon="people"
+          testId="home-progress-presence"
+        />
+        <StatCard
+          label={t("home.revisionAverage30")}
+          value={averageLabel}
+          detail={summary.average == null ? undefined : `${formatAverageNumber(summary.average, locale)} · ${t("home.revisionsCount", { n: String(revisions.length) })}`}
+          tone="orange"
+          icon="bars"
+          testId="home-progress-average"
+        />
+      </div>
+
+      <figure className="card-edu min-w-0 overflow-hidden p-3 sm:p-4" data-testid="home-progress-chart">
+        <figcaption className="mb-2 text-sm font-medium">{t("home.revisionChart30")}</figcaption>
+        {points.length ? (
+          <AppreciationChart points={points} scale={progress.grades} locale={locale} label={t("home.revisionChart30")} />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("common.none")}</p>
+        )}
+      </figure>
+
       <div className="card-edu grid gap-3 p-4">
-        <p className="text-2xl font-bold text-primary" data-testid="home-progress-acquired">
-          {acquired}/60 <span className="text-sm font-medium text-muted-foreground">{t("advance.acquired")}</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {due} {t("advance.due")} · {started} {t("advance.started")}
-        </p>
+        <h2 className="font-semibold">{t("home.map")}</h2>
         {progress.board.every((cell) => cell.tone === "empty") ? <p className="text-sm text-muted-foreground">{t("learner.noProgress")}</p> : null}
         <div className="grid grid-cols-6 gap-1 sm:grid-cols-10" data-testid="home-progress-board">
           {progress.board.map((hizb) => (
@@ -37,6 +93,7 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
           ))}
         </div>
       </div>
+
       <div className="grid gap-2">
         <h2 className="font-semibold">{t("home.lastRecitations")}</h2>
         {progress.recitations.length === 0 ? <p className="text-sm text-muted-foreground">{t("learner.noProgress")}</p> : null}
