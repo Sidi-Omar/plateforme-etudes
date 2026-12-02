@@ -4,6 +4,7 @@ import { useState } from "react";
 import { declareHomeUnits } from "@/server/actions/home-revisions";
 import { useI18n } from "@/lib/i18n/provider";
 import { SubmitButton } from "./submit-button";
+import { HomeBadge, HomeMapLegend } from "./home-badge";
 
 type Size = 2 | 4 | 8;
 
@@ -23,11 +24,13 @@ export function HomeMapForm({
   today,
   board,
   names,
+  homeDays,
 }: {
   token: string;
   today: string;
   board: { number: number; tone: string }[];
   names: string[];
+  homeDays: Record<number, number>;
 }) {
   const { t } = useI18n();
   const [size, setSize] = useState<Size>(8);
@@ -92,7 +95,8 @@ export function HomeMapForm({
             const open = allowed.has(cell.number);
             const name = names[cell.number - 1];
             return (
-              <div key={cell.number} className={`grid gap-0.5 ${open ? "" : "opacity-40"}`} title={name ? `${cell.number} · ${name}` : String(cell.number)}>
+              <div key={cell.number} className={`relative grid gap-0.5 ${open ? "" : "opacity-40"}`} title={name ? `${cell.number} · ${name}` : String(cell.number)}>
+                <HomeBadge days={homeDays[cell.number]} />
                 <div className="flex h-9 overflow-hidden rounded border border-border" dir="ltr">
                   {Array.from({ length: parts }, (_, index) => {
                     const start = (cell.number - 1) * 8 + index * size + 1;
@@ -105,7 +109,8 @@ export function HomeMapForm({
                         aria-pressed={on}
                         aria-label={parts === 1 ? t("home.hizb", { n: String(cell.number) }) : t("home.hizbPart", { n: String(cell.number), part: `${index + 1}/${parts}` })}
                         data-testid={`home-unit-${start}`}
-                        className={`flex flex-1 items-center justify-center text-xs font-semibold ${index > 0 ? "border-s border-border" : ""} ${on ? "bg-primary text-primary-foreground" : open ? "bg-success-soft text-foreground" : "bg-muted text-muted-foreground"}`}
+                        className={`flex flex-1 items-center justify-center text-xs font-semibold ${index > 0 ? "border-s border-card" : ""} ${on ? "bg-primary text-primary-foreground ring-2 ring-inset ring-primary-foreground" : open ? "" : "bg-muted text-muted-foreground"}`}
+                        style={on || !open ? undefined : { background: cell.tone === "due" ? "var(--due)" : "var(--success)", color: "var(--success-foreground)" }}
                         onClick={() => toggle(start)}
                       >
                         {parts === 1 ? cell.number : ""}
@@ -118,6 +123,7 @@ export function HomeMapForm({
             );
           })}
         </div>
+        <HomeMapLegend t={t} />
         <div className="flex items-center justify-between gap-2 text-sm">
           <span data-testid="home-picked-count">{t("home.pickedCount", { n: String(picked.size) })}</span>
           {picked.size ? (

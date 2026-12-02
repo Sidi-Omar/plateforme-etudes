@@ -7,6 +7,7 @@ import { formatHizbPosition } from "@/modules/quran/format";
 import type { HomeProgress } from "@/server/queries/home-progress";
 import { AppreciationChart } from "./stats-charts";
 import { StatCard } from "./stat-card";
+import { HomeBadge, HomeMapLegend } from "./home-badge";
 
 type Ready = Extract<HomeProgress, { status: "ok" }>;
 
@@ -41,6 +42,10 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
       : summary.lower && summary.upper && summary.lower.value !== summary.upper.value
         ? `${pick(summary.lower)} → ${pick(summary.upper)}`
         : (pick(summary.lower) ?? t("stats.appreciationEmpty"));
+  // Home revisions (30 days): never change a colour, only add a count. « À faire vérifier » = due at the
+  // centre but refreshed at home: the hizbs the teacher should hear first.
+  const homeHizbs = Object.keys(progress.homeDays).length;
+  const toCheck = progress.board.filter((cell) => cell.tone === "due" && (progress.homeDays[cell.number] ?? 0) > 0).length;
   const points = revisions.map((item) => ({ date: item.on, value: item.gradeValue as number, tick: shortDayLabel(item.on, locale) }));
 
   return (
@@ -63,6 +68,22 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
           icon="bars"
           testId="home-progress-average"
         />
+        <StatCard
+          label={t("home.homeRevisions30")}
+          value={t("home.daysCount", { n: String(progress.homeActiveDays) })}
+          detail={t("home.hizbsRevised", { n: String(homeHizbs) })}
+          tone="blue"
+          icon="calendar"
+          testId="home-progress-home"
+        />
+        <StatCard
+          label={t("home.toCheck")}
+          value={String(toCheck)}
+          detail={t("home.toCheckDetail")}
+          tone="red"
+          icon="book"
+          testId="home-progress-tocheck"
+        />
       </div>
 
       <figure className="card-edu min-w-0 overflow-hidden p-3 sm:p-4" data-testid="home-progress-chart">
@@ -77,21 +98,23 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
       <div className="card-edu grid gap-3 p-4">
         <h2 className="font-semibold">{t("home.map")}</h2>
         {progress.board.every((cell) => cell.tone === "empty") ? <p className="text-sm text-muted-foreground">{t("learner.noProgress")}</p> : null}
-        <div className="grid grid-cols-6 gap-1 sm:grid-cols-10" data-testid="home-progress-board">
+        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10" data-testid="home-progress-board">
           {progress.board.map((hizb) => (
             <div
               key={hizb.number}
               data-tone={hizb.tone}
-              className="flex h-8 items-center justify-center rounded text-xs font-semibold"
+              className="relative flex h-9 items-center justify-center rounded text-xs font-semibold"
               style={{
                 background: hizb.tone === "due" ? "var(--due)" : hizb.tone === "acquired" ? "var(--success)" : hizb.tone === "started" ? "var(--started)" : "var(--border)",
                 color: hizb.tone === "due" || hizb.tone === "acquired" ? "var(--success-foreground)" : "var(--primary)",
               }}
             >
               {hizb.number}
+              <HomeBadge days={progress.homeDays[hizb.number]} />
             </div>
           ))}
         </div>
+        <HomeMapLegend t={t} />
       </div>
 
       <div className="grid gap-2">

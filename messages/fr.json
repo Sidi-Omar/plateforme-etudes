@@ -784,6 +784,14 @@
     "inviteHint": "Un e-mail d’invitation est envoyé. La personne choisit son mot de passe."
   },
   "home": {
+    "legendCentre": "Vérifié au centre :",
+    "legendEmpty": "Pas encore",
+    "legendBadge": "Chiffre = jours de révision à la maison (30 derniers jours)",
+    "homeRevisions30": "Révisions à la maison (30 jours)",
+    "daysCount": "{n} jour(s)",
+    "hizbsRevised": "{n} hizb(s) révisé(s)",
+    "toCheck": "À faire vérifier au centre",
+    "toCheckDetail": "Hizbs « à revoir » déjà révisés à la maison",
     "size": "Taille de la portion",
     "sizeQuarter": "1/4 hizb",
     "sizeHalf": "1/2 hizb",

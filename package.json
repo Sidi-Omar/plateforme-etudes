@@ -11,6 +11,7 @@
     "test": "vitest run",
     "seed:simulation": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-simulation.ts",
     "seed:stats": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-stats.ts",
+    "seed:avancement": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-avancement.ts",
     "storage:buckets": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/align-center-buckets.ts",
     "e2e": "playwright test"
   },

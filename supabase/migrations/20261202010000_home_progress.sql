@@ -17,6 +17,7 @@ declare
   recitations jsonb;
   facts jsonb;
   scale jsonb;
+  home_days jsonb;
   tz text;
   today date;
 begin
@@ -79,6 +80,24 @@ begin
       and s.session_date between today - 30 and today
   ) f;
 
+  -- Home revisions of the last 30 days: for each hizb, the number of distinct days it was revised at home
+  -- (a quarter and a half of the same hizb on one day count once). Shown as a badge, never as a colour:
+  -- the colour stays what the centre has checked.
+  select coalesce(jsonb_object_agg(d.hizb::text, d.days), '{}'::jsonb)
+    into home_days
+  from (
+    select h.hizb, count(distinct e.evaluated_on)::int as days
+    from public.quran_evaluations e
+    cross join lateral generate_series((e.unit_start - 1) / 8 + 1, (e.unit_end - 1) / 8 + 1) as h(hizb)
+    where e.learner_id = link.learner_id
+      and e.declared_at_home
+      and e.cancelled_at is null
+      and e.portion_mode = 'athman'
+      and e.unit_denominator = 8
+      and e.evaluated_on between today - 30 and today
+    group by h.hizb
+  ) d;
+
   -- The centre's grade scale, for the average label and the chart axis.
   select coalesce(jsonb_agg(jsonb_build_object('value', g.value, 'label_fr', g.label_fr, 'label_ar', g.label_ar) order by g.value), '[]'::jsonb)
     into scale
@@ -95,7 +114,14 @@ begin
     'revision_delay_days', delay,
     'recitations', recitations,
     'presence', facts,
-    'grades', scale
+    'grades', scale,
+    'home_days', home_days,
+    'home_active_days', (
+      select count(distinct e.evaluated_on)::int
+      from public.quran_evaluations e
+      where e.learner_id = link.learner_id and e.declared_at_home and e.cancelled_at is null
+        and e.evaluated_on between today - 30 and today
+    )
   );
 end;
 $$;

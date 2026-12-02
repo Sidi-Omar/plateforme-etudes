@@ -127,7 +127,7 @@ export default async function HomeRevisionPage({
           {tab === "revisions" && error ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm">{t(`home.${error}`)}</p> : null}
           {consented && tab === "avancement" ? null : consented ? (
             progress?.status === "ok" ? (
-              <HomeMapForm token={token} today={progress.today} board={progress.board} names={hizbNamesAr()} />
+              <HomeMapForm token={token} today={progress.today} board={progress.board} names={hizbNamesAr()} homeDays={progress.homeDays} />
             ) : (
               <HomeDeclareForm token={token} today={zonedToday().iso} names={hizbNamesAr()} />
             )

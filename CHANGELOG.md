@@ -6,6 +6,8 @@
 - Onglet Révisions refait sur la carte des 60 hizbs : choix de la date, de la taille (1/4, 1/2 ou 1 hizb), puis on touche les portions révisées. Seuls les hizbs acquis (au centre ou déclarés à l’inscription) sont actifs ; l’action serveur le revérifie. Double envoi identique en 30 s ignoré.
 - Onglet Avancement : cartes « n/60 acquis », présence des 30 derniers jours (même règle que les statistiques), moyenne des notes de révision sur 30 jours, graphe des notes de révision, carte des 60 hizbs (mêmes couleurs que le dossier) et 10 dernières récitations notées en séance.
 - Accessible seulement après le consentement du lien ; lien invalide, révoqué ou désactivé : message habituel, aucune donnée.
+- Révisions à la maison sur la carte : une pastille chiffrée (1, 2, 3+) sur chaque hizb = nombre de jours où il a été révisé à la maison sur 30 jours. La couleur reste ce que le centre a vérifié ; légende sous la carte. Deux indicateurs de plus dans Avancement : « Révisions à la maison (30 jours) » (jours, hizbs) et « À faire vérifier au centre » (hizbs à revoir déjà révisés à la maison).
+- Données de démonstration : `npm run seed:avancement` (serveur arrêté) ajoute à Ahmed Benali 30 jours aléatoires reproductibles : 12 hizbs acquis, séances et présences, révisions notées en classe, révisions maison. Idempotent.
 - Migration additive `20261202010000_home_progress` : `public.home_progress_for_token(text)` (lecture seule) et `public.declare_home_revision_units(text, date, int, int[], text)` (portions de 2, 4 ou 8 huitièmes, mêmes garde-fous que `declare_home_revision`), toutes deux SECURITY DEFINER avec `search_path` vide. Non appliquée sur la base live.
 
 ## 1.4.3 — 2 décembre 2026

@@ -30,6 +30,10 @@ export type HomeProgress =
       recitations: HomeRecitation[];
       presence: PresenceFact[];
       grades: GradeStep[];
+      /** Hizb number → distinct days revised at home in the last 30 days. */
+      homeDays: Record<number, number>;
+      /** Distinct days with at least one home revision in the last 30 days. */
+      homeActiveDays: number;
     }
   | { status: "none"; reason: string };
 
@@ -87,7 +91,13 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
     const cells = hizbBoard(covering, parsePace(data.pace_denominator), mushaf);
     const delay = Number(data.revision_delay_days);
     const board = applyRevisionAlert(cells, lastActivityByHizb(recitations), today, Number.isInteger(delay) && delay >= 1 ? delay : 30);
-    return { status: "ok", today, board, recitations, presence, grades };
+    const homeDays: Record<number, number> = {};
+    for (const [hizb, days] of Object.entries((data.home_days as Record<string, unknown> | undefined) ?? {})) {
+      const n = Number(hizb);
+      if (Number.isInteger(n) && n >= 1 && n <= 60) homeDays[n] = Number(days) || 0;
+    }
+    const homeActiveDays = Number(data.home_active_days) || 0;
+    return { status: "ok", today, board, recitations, presence, grades, homeDays, homeActiveDays };
   });
 }
 
