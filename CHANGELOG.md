@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.5.1 — 3 décembre 2026
+
+- Correctif : en mode démo, la page Cercles (`/groups`) bloquait tout le serveur. `loadCircleStats` ouvrait des lectures (`listTeachers`, `listGrades`, `revisionDelayDays`, `loadMushaf`) à l’intérieur de sa propre transaction ; PGlite n’en exécutant qu’une à la fois, les deux s’attendaient. En mode démo, un `withUser` imbriqué pour le même utilisateur réutilise désormais la transaction ouverte (`AsyncLocalStorage`). Production (Postgres) inchangée.
+- `npm run demo` : compile l’application (mode production, dossier `.next-demo`) puis la sert en mode démo sur le port 3457 ; pages en 1 à 4 s au lieu de 10 à 30 s en `npm run dev`. Retire toute variable de base live et refuse de démarrer si un fichier `.env*` en contient. `npm run demo -- --no-build` redémarre sans recompiler.
+- `scripts/relancer-demo.ps1` : arrête les anciens serveurs (ports 3457 à 3459) puis lance `npm run demo` (option `-SansBuild`).
+- `npm run dev:turbo` : serveur de développement avec Turbopack, en option (pas encore éprouvé sur ce projet) ; `npm run dev` est inchangé.
+- Aucune migration de base.
+
 ## 1.5.0 — 2 décembre 2026
 
 - Vue d’avancement sans compte : le lien personnel déjà envoyé aux familles (`/r/…`) a deux onglets, « Révisions / المراجعات » (déclaration des révisions maison, inchangée) et « Avancement / التقدم ». Le même lien sert pour un enfant (le parent) et pour un adulte (lui-même).

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readdirSync, readFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -118,15 +119,26 @@ async function applyUser(db: Db, userId: string) {
   await db.query(`set local role authenticated`);
 }
 
+/**
+ * 1.5.1: the demo database (PGlite) runs one transaction at a time. A read nested inside another one
+ * (e.g. loadCircleStats calling listTeachers / listGrades inside its own read) waited forever for the
+ * outer transaction, which waited for it: the whole demo server froze (page « Cercles » in production mode).
+ * In demo mode a nested withUser for the same user now reuses the open transaction.
+ * Production (Postgres) is unchanged: there a nested call keeps its own connection and transaction.
+ */
+const demoTx = new AsyncLocalStorage<{ userId: string; db: Db }>();
+
 export async function withUser<T>(userId: string, fn: (db: Db) => Promise<T>): Promise<T> {
   if (isDemoMode()) {
+    const open = demoTx.getStore();
+    if (open && open.userId === userId) return fn(open.db);
     const db = await demo();
     return db.transaction(async (tx) => {
       const queryable: Db = {
         query: async (sql, params) => rowsOf(await tx.query(sql, params)) as never,
       };
       await applyUser(queryable, userId);
-      return fn(queryable);
+      return demoTx.run({ userId, db: queryable }, () => fn(queryable));
     });
   }
   const sql = await productionSql();

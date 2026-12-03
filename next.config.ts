@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 1.5.1: `npm run demo` builds into .next-demo so a running `npm run dev` (.next) is never overwritten.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   devIndicators: false,
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   experimental: {
