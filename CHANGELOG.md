@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.5.0 (branche `avancement`) — 2 décembre 2026
+## 1.5.0 — 2 décembre 2026
 
 - Vue d’avancement sans compte : le lien personnel déjà envoyé aux familles (`/r/…`) a deux onglets, « Révisions / المراجعات » (déclaration des révisions maison, inchangée) et « Avancement / التقدم ». Le même lien sert pour un enfant (le parent) et pour un adulte (lui-même).
 - Onglet Révisions refait sur la carte des 60 hizbs : choix de la date, de la taille (1/4, 1/2 ou 1 hizb), puis on touche les portions révisées. Seuls les hizbs acquis (au centre ou déclarés à l’inscription) sont actifs ; l’action serveur le revérifie. Double envoi identique en 30 s ignoré.
