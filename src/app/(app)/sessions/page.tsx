@@ -8,11 +8,9 @@ import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { displayName } from "@/lib/names";
-import { formatHomeRevisionHizbs, groupHomeRevisions } from "@/modules/quran/home-revision";
 import { sessionDateAllowed } from "@/lib/session-date";
 import { allowedColumns } from "@/lib/views";
 import { ConfirmSubmit } from "@/components/confirm-submit";
-import { reviewHomeRevision } from "@/server/actions/home-revisions";
 import { cancelSession, deleteSession } from "@/server/actions/sessions";
 import { listGroups, listSessionIndex, requireProfile, sessionSheet } from "@/server/queries";
 import { loadView } from "@/server/views";
@@ -159,56 +157,6 @@ function SessionDay({
     <>
       <p className="mb-4 text-sm text-muted-foreground">{ctx.t("session.boardHint")}</p>
       {query.saved ? <p className="mb-4 mt-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{ctx.t("sheet.saved")}</p> : null}
-      {query.home ? <p className="mb-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{ctx.t("home.reviewed")}</p> : null}
-      {roster.pendingHome.length > 0 ? (
-        <section className="mb-6 grid gap-3">
-          <h2 className="font-semibold">{ctx.t("home.pendingTitle")}</h2>
-          {groupHomeRevisions(
-            roster.pendingHome.map((item) => ({
-              id: item.id,
-              learnerId: item.learnerId,
-              on: item.on,
-              createdAt: item.createdAt,
-              hizb: item.hizb,
-              note: item.note ?? null,
-              status: "pending",
-            })),
-          ).map((batch) => {
-            const first = roster.pendingHome.find((item) => item.id === batch.ids[0])!;
-            const label = formatHomeRevisionHizbs(batch.hizbs, ctx.locale);
-            const known = batch.ids.every((id) => roster.pendingHome.find((item) => item.id === id)?.known);
-            return (
-            <article key={batch.ids.join("-")} className="card-edu p-4 text-sm">
-              <p className="font-medium">{displayName(first, ctx.locale)}</p>
-              <p className="mt-1 text-muted-foreground">
-                {first.on} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {ctx.t(known ? "home.known" : "home.review")} · {ctx.t("home.mark")}
-              </p>
-              {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {(["confirm", "correct", "reject"] as const).map((decision) => (
-                <form key={decision} action={reviewHomeRevision}>
-                  {batch.ids.map((id) => (
-                    <input key={id} type="hidden" name="id" value={id} />
-                  ))}
-                  <input type="hidden" name="group_id" value={groupId} />
-                  <input type="hidden" name="date" value={date} />
-                  <input type="hidden" name="decision" value={decision} />
-                  <button
-                    className={decision === "confirm"
-                      ? "min-h-11 rounded-md bg-primary px-3 text-sm text-primary-foreground"
-                      : "min-h-11 rounded-md border border-border px-3 text-sm"}
-                    type="submit"
-                  >
-                    {ctx.t(decision === "confirm" ? "home.confirm" : decision === "correct" ? "home.correct" : "home.reject")}
-                  </button>
-                </form>
-                ))}
-              </div>
-            </article>
-            );
-          })}
-        </section>
-      ) : null}
       {roster.session ? (
         <div className="mb-4 flex flex-wrap items-center gap-3">
           {roster.session.cancelled ? (

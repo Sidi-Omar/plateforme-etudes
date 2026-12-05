@@ -5,7 +5,7 @@ import { PageHeader, PrimaryLink } from "@/components/ui-bits";
 import { PortalHome } from "@/components/portal-home";
 import { formatDate, formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
-import { canManage, dashboardData, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
+import { canManage, dashboardData, homeRevisionTotals, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
 import { CenterFilter } from "@/components/center-filter";
 import { MonthFilter } from "@/components/month-filter";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
@@ -94,9 +94,17 @@ export default async function DashboardPage({
   }
 
   const manage = canManage(ctx.profile.role);
-  const [month, money] = await Promise.all([
+  // 1.5.2: home revisions are teaching information for the teacher (not shown to the centre administration).
+  const teacher = ctx.profile.role === "teacher";
+  const homeFrom = (() => {
+    const date = new Date(`${ctx.today.iso}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - 29);
+    return date.toISOString().slice(0, 10);
+  })();
+  const [month, money, home] = await Promise.all([
     monthDashboard(query.month ?? ctx.today.iso.slice(0, 7)),
     manage ? dashboardData() : Promise.resolve(null),
+    teacher ? homeRevisionTotals(homeFrom, ctx.today.iso) : Promise.resolve(null),
   ]);
   const tag = ctx.locale === "ar" ? "ar-MA" : "fr-MA";
   const count = (n: number) => n.toLocaleString(tag);
@@ -144,6 +152,18 @@ export default async function DashboardPage({
           tone="green"
           icon="book"
         />
+        {home ? (
+          <StatCard
+            label={ctx.t("home.stat30")}
+            value={count(home.days)}
+            detail={ctx.t("home.stat30Detail", { n: count(home.learners) })}
+            href="/home-revisions"
+            plain
+            testId="home-revisions-30"
+            tone="teal"
+            icon="book"
+          />
+        ) : null}
         {money ? <StatCard label={ctx.t("dashboard.unpaid")} value={formatMad(money.unpaid, ctx.locale)} href="/payments" tone="red" icon="wallet" /> : null}
       </section>
       {showSessions ? (

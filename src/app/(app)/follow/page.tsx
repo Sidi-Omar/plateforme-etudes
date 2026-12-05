@@ -3,32 +3,17 @@ import { PageHeader } from "@/components/ui-bits";
 import { Select } from "@/components/ui/select";
 import { formatDate } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
-import { formatHomeRevisionHizbs, groupHomeRevisions } from "@/modules/quran/home-revision";
 import { plannedPerWeek } from "@/lib/schedule";
-import { centerPilot, circlePlans, listHomeRevisions, requireProfile } from "@/server/queries";
+import { centerPilot, circlePlans, requireProfile } from "@/server/queries";
 
 export default async function FollowPage({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
   const ctx = await requireProfile();
   const query = await searchParams;
-  const [pilot, homeNotes] = await Promise.all([
-    centerPilot(ctx.today.iso, ctx.today.iso, ctx.today.iso),
-    listHomeRevisions(),
-  ]);
+  const pilot = await centerPilot(ctx.today.iso, ctx.today.iso, ctx.today.iso);
   const groupId = query.group && pilot.staleGroups.some((group) => group.id === query.group) ? query.group : "";
   const learners = pilot.staleLearners.filter((learner) => !groupId || learner.groupId === groupId);
   const groups = groupId ? pilot.staleGroups.filter((group) => group.id === groupId) : pilot.staleGroups;
   const plans = await circlePlans(groups.map((group) => group.id));
-  const homeBatches = groupHomeRevisions(
-    homeNotes.map((note) => ({
-      id: note.id,
-      learnerId: note.learnerId,
-      on: note.on,
-      createdAt: note.createdAt,
-      hizb: note.hizb,
-      note: note.note,
-      status: note.status,
-    })),
-  );
   return (
     <div>
       <PageHeader title={ctx.t("follow.title")} />
@@ -46,30 +31,6 @@ export default async function FollowPage({ searchParams }: { searchParams: Promi
           {ctx.t("follow.filter")}
         </button>
       </form>
-      <section className="mb-8">
-        <h2 className="mb-3 font-semibold">{ctx.t("home.notesTitle")}</h2>
-        <p className="mb-3 text-sm text-muted-foreground">{ctx.t("home.separate")}</p>
-        {homeBatches.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("home.noNotes")}</p> : null}
-        <div className="grid gap-2" data-testid="follow-home-notes">
-          {homeBatches.map((batch) => {
-            const row = homeNotes.find((note) => note.id === batch.ids[0])!;
-            const label = formatHomeRevisionHizbs(batch.hizbs, ctx.locale);
-            const statusLabel = batch.status === "confirmed" ? ctx.t("home.validated") : ctx.t("home.declared");
-            return (
-            <article key={batch.ids.join("-")} className="card-edu px-4 py-3 text-sm" data-testid="follow-home-card">
-              <p className="font-medium">
-                <span className="me-2 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{ctx.t("home.badge")}</span>
-                <Link href={`/learners/${batch.learnerId}`} className="text-primary">{displayName(row, ctx.locale)}</Link>
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                {formatDate(batch.on, ctx.locale)} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {statusLabel}
-              </p>
-              {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
-            </article>
-            );
-          })}
-        </div>
-      </section>
       <section>
         <h2 className="mb-3 font-semibold">{ctx.t("follow.groups")}</h2>
         <div className="grid gap-2">

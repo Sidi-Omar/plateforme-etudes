@@ -62,7 +62,41 @@ export async function listHomeRevisions(learnerId?: string) {
   });
 }
 
-export async function listCenterHomeRevisions(filter: { groupId?: string; q?: string } = {}) {
+/**
+ * 1.5.2: home revisions over a period, as a plain information figure (no action asked from staff):
+ * number of revision days (one learner, one day) and of distinct learners, read with the user's rights.
+ */
+export async function homeRevisionTotals(from: string, to: string) {
+  return read(async (db) => {
+    const rows = await db.query<{ days: number; learners: number }>(
+      `select count(distinct (e.learner_id, e.evaluated_on))::int as days, count(distinct e.learner_id)::int as learners
+       from quran_evaluations e
+       where e.declared_at_home and e.cancelled_at is null
+         and e.evaluated_on between $1::date and $2::date`,
+      [from, to],
+    );
+    return { days: Number(rows[0]?.days ?? 0), learners: Number(rows[0]?.learners ?? 0) };
+  });
+}
+
+/** Learners who declared a home revision in the period (for the learner filter). */
+export async function homeRevisionLearners(from: string, to: string) {
+  return read(async (db) => {
+    const rows = await db.query(
+      `select distinct l.id, l.full_name, l.full_name_ar
+       from quran_evaluations e join learners l on l.id = e.learner_id
+       where e.declared_at_home and e.cancelled_at is null
+         and e.evaluated_on between $1::date and $2::date
+       order by l.full_name_ar, l.full_name`,
+      [from, to],
+    );
+    return rows.map((row) => ({ id: String(row.id), fullName: String(row.full_name ?? ""), fullNameAr: asText(row.full_name_ar) }));
+  });
+}
+
+export async function listCenterHomeRevisions(
+  filter: { groupId?: string; q?: string; learnerId?: string; from?: string; to?: string } = {},
+) {
   return read(async (db) => {
     const rows = await db.query(
       `select e.id, e.learner_id, e.evaluated_on, e.created_at, e.home_status, e.declared_at_home, e.comment,
@@ -89,9 +123,12 @@ export async function listCenterHomeRevisions(filter: { groupId?: string; q?: st
            or l.full_name ilike '%' || $2 || '%'
            or coalesce(l.full_name_ar, '') ilike '%' || $2 || '%'
          )
+         and ($3::uuid is null or e.learner_id = $3)
+         and ($4::date is null or e.evaluated_on >= $4::date)
+         and ($5::date is null or e.evaluated_on <= $5::date)
        order by e.evaluated_on desc, e.created_at desc
-       limit 80`,
-      [filter.groupId || null, filter.q || null],
+       limit 500`,
+      [filter.groupId || null, filter.q || null, filter.learnerId || null, filter.from || null, filter.to || null],
     );
     return rows.flatMap((row) => {
       const line = homeLines([row])[0];

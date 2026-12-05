@@ -107,7 +107,6 @@ export default async function LearnerPage({
   // 1.5.0: what the learner does at home, for the teacher and the director: days revised at home per hizb (30 days),
   // and the « à revoir » hizbs already refreshed at home, to hear first in class.
   const homeDays = tab === "profil" || tab === "progress" ? await learnerHomeDays(id, ctx.today.iso) : {};
-  const toCheck = board.filter((cell) => cell.tone === "due" && (homeDays[cell.number] ?? 0) > 0).length;
   const startedCells = board.filter((cell) => cell.tone === "started").length;
   const grades = tab === "stats" && learner.establishmentId ? await listGrades(learner.establishmentId) : [];
   const statsFrom = periodRange(ctx.today.iso, "month").from < lastSevenDates(ctx.today.iso)[0] ? periodRange(ctx.today.iso, "month").from : lastSevenDates(ctx.today.iso)[0];
@@ -304,9 +303,7 @@ export default async function LearnerPage({
           <section className="mt-6" data-testid="learner-progress-summary">
             <h2 className="font-semibold">{ctx.t("view.tab.progress")}</h2>
             <p className="mt-1 text-sm">
-              {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
-              {toCheck ? ` · ${toCheck} ${ctx.t("home.toCheck")}` : ""}
-            </p>
+              {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}            </p>
           </section>
           <section className="mt-6">
             <h2 className="font-semibold">{ctx.t("view.tab.absences")}</h2>
@@ -326,10 +323,9 @@ export default async function LearnerPage({
             <ul className="mt-2 grid gap-2 text-sm">
               {homeBatches.slice(0, 8).map((batch) => {
                 const label = formatHomeRevisionRange(batch.hizbs, ctx.locale);
-                const statusLabel = batch.status === "confirmed" ? ctx.t("home.validated") : ctx.t("home.declared");
                 return (
                 <li key={batch.ids.join("-")}>
-                  {formatDate(batch.on, ctx.locale)} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {statusLabel}
+                  {formatDate(batch.on, ctx.locale)} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label}
                   {batch.note ? <span className="mt-0.5 block text-muted-foreground">{batch.note}</span> : null}
                 </li>
                 );
@@ -344,11 +340,6 @@ export default async function LearnerPage({
           <p className="text-sm">
             {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
           </p>
-          {toCheck ? (
-            <p className="mt-1 text-sm font-medium text-due" data-testid="learner-to-check">
-              {ctx.t("home.toCheckStaff", { n: String(toCheck) })}
-            </p>
-          ) : null}
           {board.every((cell) => cell.tone === "empty") ? <p className="mt-2 text-sm text-muted-foreground">{ctx.t("learner.noProgress")}</p> : null}
           <div className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-10" data-testid="learner-board">
             {board.map((hizb) => (
@@ -411,11 +402,10 @@ export default async function LearnerPage({
                 <ul className="grid gap-2 text-sm">
                   {homeBatches.map((batch) => {
                     const label = formatHomeRevisionRange(batch.hizbs, ctx.locale);
-                    const statusLabel = batch.status === "confirmed" ? ctx.t("home.validated") : ctx.t("home.declared");
                     return (
                       <li key={batch.ids.join("-")} className="rounded-lg border border-border px-3 py-2">
                         <span className="block text-xs text-muted-foreground">{formatDate(batch.on, ctx.locale)}</span>
-                        <span>{ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {statusLabel}</span>
+                        <span>{ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label}</span>
                         {batch.note ? <span className="mt-0.5 block text-muted-foreground">{batch.note}</span> : null}
                       </li>
                     );
