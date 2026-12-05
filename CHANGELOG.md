@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.5.2 — 5 décembre 2026
+
+- Fiche apprenant : boutons « Précédent » / « Suivant » et position (ex. 3/42) en haut de chaque fiche, quel que soit le chemin d’arrivée. Ordre de la liste Apprenants (filtres et tri enregistrés ; une colonne calculée retombe sur l’ordre des noms). L’onglet ouvert est conservé. Si l’apprenant est hors du filtre, la liste complète est utilisée.
+- Annuler ou restaurer une récitation revient sur l’onglet Avancement (au lieu de la Fiche).
+- Boutons précédent / suivant partagés avec la feuille de séance (`components/student-step.tsx`).
+- Aucune migration de base.
+
 ## 1.5.1 — 3 décembre 2026
 
 - Correctif : en mode démo, la page Cercles (`/groups`) bloquait tout le serveur. `loadCircleStats` ouvrait des lectures (`listTeachers`, `listGrades`, `revisionDelayDays`, `loadMushaf`) à l’intérieur de sa propre transaction ; PGlite n’en exécutant qu’une à la fois, les deux s’attendaient. En mode démo, un `withUser` imbriqué pour le même utilisateur réutilise désormais la transaction ouverte (`AsyncLocalStorage`). Production (Postgres) inchangée.

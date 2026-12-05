@@ -452,7 +452,8 @@ export async function cancelEvaluation(formData: FormData) {
   const ctx = await requireProfile();
   const id = text(formData, "id");
   const learnerId = text(formData, "learner_id");
-  const back = learnerId ? `/learners/${learnerId}` : "/exams";
+  // 1.5.2: back on the progress tab, where the recitation list is (it used to open the profile tab).
+  const back = learnerId ? `/learners/${learnerId}?tab=progress` : "/exams";
   // EF-157: a teacher may cancel or restore a recitation; RLS (evaluations_update) keeps it to their own entries.
   if (!canWriteDirectory(ctx.profile.role) || !id) fail(back, new Error("forbidden"));
   const restore = text(formData, "restore") === "1";

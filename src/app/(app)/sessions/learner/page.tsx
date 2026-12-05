@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { HizbEntry } from "@/components/hizb-entry";
 import { HizbMap } from "@/components/hizb-map";
+import { StudentStep } from "@/components/student-step";
 import { ErrorNote } from "@/components/ui-bits";
 import { formatDate } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
@@ -199,49 +200,4 @@ function redoClass(validates: boolean) {
   return validates
     ? "mt-1 text-sm text-foreground"
     : "mt-1 rounded-lg bg-due-soft px-3 py-2 text-sm text-due";
-}
-
-const STEP_ON =
-  "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-md border border-border bg-card px-2 text-sm font-medium text-foreground no-underline sm:px-3";
-const STEP_OFF =
-  "inline-flex min-h-11 min-w-0 flex-1 cursor-not-allowed items-center justify-center gap-1 rounded-md border border-border bg-muted px-2 text-sm font-medium text-muted-foreground opacity-50 sm:px-3";
-
-function StudentStep({
-  href,
-  label,
-  ariaLabel,
-  side,
-  testId,
-}: {
-  href: string | null;
-  label: string;
-  ariaLabel: string;
-  side: "prev" | "next";
-  testId: string;
-}) {
-  const icon =
-    side === "prev" ? (
-      <ChevronLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
-    ) : (
-      <ChevronRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
-    );
-  const content = (
-    <>
-      {side === "prev" ? icon : null}
-      <span className="truncate">{label}</span>
-      {side === "next" ? icon : null}
-    </>
-  );
-  if (!href) {
-    return (
-      <button type="button" className={STEP_OFF} disabled aria-disabled="true" aria-label={ariaLabel} data-testid={testId}>
-        {content}
-      </button>
-    );
-  }
-  return (
-    <Link href={href} className={STEP_ON} aria-label={ariaLabel} data-testid={testId}>
-      {content}
-    </Link>
-  );
 }

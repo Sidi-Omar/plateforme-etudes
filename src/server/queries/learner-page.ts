@@ -33,6 +33,42 @@ export async function listLearnersPage(
   });
 }
 
+export type LearnerNeighbor = { id: string; name: string; nameAr: string };
+
+/**
+ * 1.5.2: previous / next learner on the learner file, in the same order as the /learners list
+ * (saved filters and sort; a computed sort column falls back to the name order).
+ * If the learner is outside the filtered list, every learner the user can see is used instead.
+ */
+export async function learnerNeighbors(
+  id: string,
+  query: LearnerPageQuery,
+): Promise<{ previous: LearnerNeighbor | null; next: LearnerNeighbor | null; position: number; total: number }> {
+  return read(async (db) => {
+    const order = learnerOrder(query) ?? `order by l.full_name_ar, l.id`;
+    const pick = (where: string, params: unknown[]) =>
+      db.query<{ id: string; full_name: string | null; full_name_ar: string | null }>(
+        `select l.id, l.full_name, l.full_name_ar from learners l ${where} ${order}`,
+        params,
+      );
+    const { where, params } = learnerWhere(query);
+    let rows = await pick(where, params);
+    let index = rows.findIndex((row) => String(row.id) === id);
+    if (index < 0) {
+      rows = await pick("", []);
+      index = rows.findIndex((row) => String(row.id) === id);
+    }
+    const of = (row: (typeof rows)[number] | undefined): LearnerNeighbor | null =>
+      row ? { id: String(row.id), name: row.full_name ?? "", nameAr: row.full_name_ar ?? "" } : null;
+    return {
+      previous: index > 0 ? of(rows[index - 1]) : null,
+      next: index >= 0 ? of(rows[index + 1]) : null,
+      position: index + 1,
+      total: rows.length,
+    };
+  });
+}
+
 /** 1.4.2: figures above the list, aggregated in SQL (GROUP BY) instead of loading every learner. */
 export async function learnerOverview() {
   return read(async (db) => {

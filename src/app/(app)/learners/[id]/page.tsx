@@ -46,6 +46,10 @@ import {
 } from "@/server/queries";
 import { learnerPresenceFacts } from "@/server/stats-queries";
 import { HomeBadge, HomeMapLegend } from "@/components/home-badge";
+import { StudentStep } from "@/components/student-step";
+import { parseLearnerPageParams } from "@/lib/learner-page";
+import { loadView } from "@/server/views";
+import { learnerNeighbors } from "@/server/queries";
 
 export default async function LearnerPage({
   params,
@@ -119,10 +123,46 @@ export default async function LearnerPage({
       status: note.status,
     })),
   );
+  // 1.5.2: previous / next learner on every learner file, in the order of the learners list (saved filters and sort).
+  const listView = await loadView(ctx.profile, "learners");
+  const neighbors = await learnerNeighbors(
+    id,
+    parseLearnerPageParams({}, listView, ctx.locale === "ar" ? "ar" : "fr", [...listView.columns, "progress"]),
+  );
+  const stepHref = (otherId: string) => `/learners/${otherId}?tab=${tab}`;
 
 
   return (
     <div>
+      <nav className="mb-3 flex items-center gap-2" data-testid="learner-nav" aria-label={ctx.t("nav.learners")}>
+        <StudentStep
+          href={neighbors.previous ? stepHref(neighbors.previous.id) : null}
+          label={ctx.t("advance.previous")}
+          ariaLabel={
+            neighbors.previous
+              ? ctx.t("advance.previousLearner", { name: displayName({ fullName: neighbors.previous.name, fullNameAr: neighbors.previous.nameAr }, ctx.locale) })
+              : ctx.t("advance.previous")
+          }
+          side="prev"
+          testId="learner-prev"
+        />
+        {neighbors.position > 0 ? (
+          <span className="shrink-0 px-1 text-xs text-muted-foreground tabular-nums" data-testid="learner-position">
+            {neighbors.position}/{neighbors.total}
+          </span>
+        ) : null}
+        <StudentStep
+          href={neighbors.next ? stepHref(neighbors.next.id) : null}
+          label={ctx.t("advance.next")}
+          ariaLabel={
+            neighbors.next
+              ? ctx.t("advance.nextLearner", { name: displayName({ fullName: neighbors.next.name, fullNameAr: neighbors.next.nameAr }, ctx.locale) })
+              : ctx.t("advance.next")
+          }
+          side="next"
+          testId="learner-next"
+        />
+      </nav>
       <PageHeader
         title={displayName(learner, ctx.locale)}
         hint={`${groupLabel} · ${levelLabel} · ${ctx.t("level.hizbs", { n: learner.level.hizbs })}`}
