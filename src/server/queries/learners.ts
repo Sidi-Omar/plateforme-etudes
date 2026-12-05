@@ -1,7 +1,7 @@
 import { type AttendanceStatus } from "@/lib/core/attendance";
 import { asDate, asNumber, asText } from "@/lib/db/map";
 import { portionHizbs, type Pace, type Portion } from "@/modules/quran/evaluation";
-import { hizbBoard } from "@/modules/quran/board";
+import { acquiredHizbCount } from "@/modules/quran/board";
 import { priorCovering, parseAcquiredDirection, parseAcquiredHizbs } from "@/modules/quran/prior";
 import type { Mushaf } from "@/modules/quran/progress";
 import type { Guardian, Learner, MemoRow } from "@/lib/types";
@@ -95,8 +95,8 @@ export async function learnerProgress(learners: { id: string; establishmentId: s
     for (const learner of learners) {
       const prior = declared.get(learner.id);
       const history = [...priorCovering(prior?.count ?? null, prior?.direction ?? "desc"), ...(byLearner.get(learner.id) ?? [])];
-      const cells = history.length ? hizbBoard(history, learner.paceDenominator, mushafs.get(learner.establishmentId)) : [];
-      result.set(learner.id, cells.filter((cell) => cell.tone === "acquired").length);
+      // 1.5.4: same count as the level (acquiredHizbCount), so « Avancement » and « Niveau » always agree.
+      result.set(learner.id, history.length ? acquiredHizbCount(history, mushafs.get(learner.establishmentId)) : 0);
     }
     return result;
   });

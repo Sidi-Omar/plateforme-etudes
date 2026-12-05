@@ -33,6 +33,27 @@ export function coveredSixteenths(history: Covering[], mushaf?: Mushaf): Set<num
 }
 
 /**
+ * 1.5.4: the one count of memorized hizbs, used everywhere (learners list « Avancement », level, learner file,
+ * session sheet, level exams): hizbs entirely covered (16/16) by the covering given — the caller passes the
+ * hizbs declared at enrolment (priorCovering) and the validated new recitations, in eighths or verses.
+ */
+export function acquiredHizbCount(history: Covering[], mushaf?: Mushaf): number {
+  const covered = coveredSixteenths(history, mushaf);
+  let count = 0;
+  for (let hizb = 0; hizb < HIZBS; hizb += 1) {
+    let full = true;
+    for (let unit = hizb * SIXTEENTHS + 1; unit <= (hizb + 1) * SIXTEENTHS; unit += 1) {
+      if (!covered.has(unit)) {
+        full = false;
+        break;
+      }
+    }
+    if (full) count += 1;
+  }
+  return count;
+}
+
+/**
  * Sixty hizbs, each acquired (16/16), in progress, or not started.
  * The fraction uses the learner's current cut when it divides the covered sixteenths.
  * A remainder thinner than that cut stays visible as sixteenths (for example 1/16).

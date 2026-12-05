@@ -5,8 +5,8 @@ import { SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL }
 import { memorizedHizbs, nextNewPortion, parsePace, parseUnitDenom, portionHizbs, type AthmanPortion, type Pace, type Portion } from "@/modules/quran/evaluation";
 import { assessLevel } from "@/modules/quran/levels";
 import { priorCovering, parseAcquiredDirection, parseAcquiredHizbs } from "@/modules/quran/prior";
-import { read } from "./context";
-import { levelFacts, tierCatalog } from "./shared";
+import { mushafOf, read } from "./context";
+import { levelFacts, memorizedHizbCount, tierCatalog } from "./shared";
 
 export async function listSessionIndex() {
   return read(async (db) => {
@@ -169,6 +169,9 @@ export async function sessionSheet(groupId: string, date: string) {
       [groupId, date],
     );
     const catalog = await tierCatalog(db);
+    const sheetMushaf = center[0]?.establishment_id
+      ? await mushafOf(db, center[0].establishment_id).catch(() => undefined)
+      : undefined;
     const byLearner = new Map<string, Record<string, unknown>[]>();
     for (const row of history) {
       const list = byLearner.get(String(row.learner_id)) ?? [];
@@ -233,6 +236,7 @@ export async function sessionSheet(groupId: string, date: string) {
           exams: parsed.exams,
           tiers: catalog.byEstablishment.get(establishmentId) ?? [],
           passMin: catalog.passMin.get(establishmentId) ?? 4,
+          hizbs: memorizedHizbCount(allRows, row.acquired_hizbs, row.acquired_direction, sheetMushaf),
         });
         const history = rows.map((item) => ({
           on: asDate(item.evaluated_on) ?? "",

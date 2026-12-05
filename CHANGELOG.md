@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.5.4 — 6 décembre 2026
+
+- Correctif : un seul calcul du nombre de hizbs mémorisés, partout. Le niveau (colonne Niveau, bloc « Par niveau », « N hizbs validés » sur la fiche, feuille de séance, fiche du cercle, examens de palier, portail) ignorait les hizbs déclarés acquis à l’inscription et les récitations saisies par versets ; il compte désormais comme la colonne Avancement et la carte des 60 hizbs (`acquiredHizbCount`). Exemple démo : Ahmed Benali passait de « moins de 5 / 0 hizb » à son vrai palier pour 12 hizbs.
+- Aucune migration de base.
+
 ## 1.5.3 — 5 décembre 2026
 
 - Révisions maison : simple information, plus aucune action demandée au professeur. Retirés : l’entrée de menu « Révisions maison », les boutons Valider (page dédiée) et Confirmer / Corriger / Rejeter (feuille de séance), le message « à vérifier » et le statut déclaré / validé sur la fiche élève, le bloc maison de « À réviser ». Restent : la pastille 1/2/3+ sur la carte des hizbs.

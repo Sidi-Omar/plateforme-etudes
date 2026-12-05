@@ -84,8 +84,13 @@ export function assessLevel(input: {
   tiers: LevelTier[];
   passMin: number;
   before?: string;
+  /**
+   * 1.5.4: the memorized-hizb count, when the caller has it (acquiredHizbCount: hizbs declared at enrolment
+   * + validated new recitations in eighths or verses). Same figure as the learners list « Avancement ».
+   */
+  hizbs?: number;
 }): LearnerLevel {
-  const hizbs = validatedHizbCount(input.history, input.before);
+  const hizbs = input.hizbs ?? validatedHizbCount(input.history, input.before);
   const reached = tierForCount(input.tiers, hizbs);
   const validated = validatedTier(input.tiers, input.exams, input.passMin);
   return {

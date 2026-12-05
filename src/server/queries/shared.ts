@@ -2,9 +2,12 @@ import type { Db } from "@/lib/db/client";
 import { asDate, asNumber, asText } from "@/lib/db/map";
 import { parsePace, type EvalFact, type Portion } from "@/modules/quran/evaluation";
 import { assessLevel, type LevelTier } from "@/modules/quran/levels";
+import { acquiredHizbCount } from "@/modules/quran/board";
+import { parseAcquiredDirection, parseAcquiredHizbs, priorCovering } from "@/modules/quran/prior";
+import type { Mushaf } from "@/modules/quran/progress";
 import type { Learner } from "@/lib/types";
 import { canReadCenter } from "@/lib/center-cache";
-import { requireProfile } from "./context";
+import { mushafOf, requireProfile } from "./context";
 import { portionOf } from "./sessions";
 import { cachedTierCatalog } from "./stable";
 
@@ -146,15 +149,28 @@ export async function attachLevels<T extends Pick<Learner, "id" | "establishment
 ): Promise<(T & { level: Learner["level"] })[]> {
   if (learners.length === 0) return [];
   const catalog = await tierCatalogFor(db, [...new Set(learners.map((learner) => learner.establishmentId))]);
+  const ids = learners.map((learner) => learner.id);
   const facts = await db.query(
     `select e.learner_id, e.evaluated_on, e.kind, e.portion_mode, e.unit_denominator, e.unit_start, e.unit_end, e.unit_parts,
+            e.surah_start, e.ayah_start, e.surah_end, e.ayah_end, e.declared_at_home,
             g.value as grade_value, g.validates, e.level_tier_id, e.cancelled_at
      from quran_evaluations e
      join evaluation_grades g on g.id = e.grade_id
      where e.learner_id = any($1::uuid[])
        and e.kind in ('new', 'exam')`,
-    [learners.map((learner) => learner.id)],
+    [ids],
   );
+  const declared = new Map(
+    (await db.query(`select id, acquired_hizbs, acquired_direction from learners where id = any($1::uuid[])`, [ids])).map((row) => [
+      String(row.id),
+      row,
+    ]),
+  );
+  const mushafs = new Map<string, Mushaf | undefined>();
+  for (const learner of learners) {
+    if (!learner.establishmentId || mushafs.has(learner.establishmentId)) continue;
+    mushafs.set(learner.establishmentId, await mushafOf(db, learner.establishmentId).catch(() => undefined));
+  }
   const grouped = new Map<string, Record<string, unknown>[]>();
   for (const row of facts) {
     const id = String(row.learner_id);
@@ -163,7 +179,9 @@ export async function attachLevels<T extends Pick<Learner, "id" | "establishment
     grouped.set(id, list);
   }
   return learners.map((learner) => {
-    const parsed = levelFacts(grouped.get(learner.id) ?? []);
+    const rows = grouped.get(learner.id) ?? [];
+    const parsed = levelFacts(rows);
+    const prior = declared.get(learner.id);
     return {
       ...learner,
       level: assessLevel({
@@ -171,9 +189,37 @@ export async function attachLevels<T extends Pick<Learner, "id" | "establishment
         exams: parsed.exams,
         tiers: catalog.byEstablishment.get(learner.establishmentId) ?? [],
         passMin: catalog.passMin.get(learner.establishmentId) ?? 4,
+        hizbs: memorizedHizbCount(rows, prior?.acquired_hizbs, prior?.acquired_direction, mushafs.get(learner.establishmentId)),
       }),
     };
   });
+}
+
+/**
+ * 1.5.4: memorized hizbs from raw evaluation rows + the hizbs declared at enrolment, with the same rule as the
+ * learners list « Avancement » and the 60-hizb map (validated new recitations in eighths or verses, not cancelled,
+ * not declared at home).
+ */
+export function memorizedHizbCount(
+  rows: Record<string, unknown>[],
+  acquiredHizbs: unknown,
+  acquiredDirection: unknown,
+  mushaf?: Mushaf,
+): number {
+  const covering = [
+    ...priorCovering(parseAcquiredHizbs(acquiredHizbs), parseAcquiredDirection(acquiredDirection)),
+    ...rows
+      .filter(
+        (row) =>
+          String(row.kind) === "new" &&
+          Boolean(row.validates) &&
+          !row.cancelled_at &&
+          row.declared_at_home !== true &&
+          (row.portion_mode === "athman" || row.portion_mode === "verse"),
+      )
+      .map((row) => ({ kind: "new", validates: true, portion: portionOf(row) })),
+  ];
+  return acquiredHizbCount(covering, mushaf);
 }
 
 export function factOf(row: Record<string, unknown>): EvalFact {
