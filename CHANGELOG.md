@@ -1,11 +1,15 @@
 # Journal des versions
 
+## 1.5.3 — 5 décembre 2026
+
+- Révisions maison : simple information, plus aucune action demandée au professeur. Retirés : l’entrée de menu « Révisions maison », les boutons Valider (page dédiée) et Confirmer / Corriger / Rejeter (feuille de séance), le message « à vérifier » et le statut déclaré / validé sur la fiche élève, le bloc maison de « À réviser ». Restent : la pastille 1/2/3+ sur la carte des hizbs.
+- Tableau de bord du professeur : carte « Révisions maison (30 j) » (nombre de révisions et d’élèves). Un clic ouvre la liste des 30 derniers jours, filtrable par cercle, élève et dates. Non affichée pour la direction.
+- Aucune migration de base.
+
 ## 1.5.2 — 5 décembre 2026
 
 - Fiche apprenant : boutons « Précédent » / « Suivant » et position (ex. 3/42) en haut de chaque fiche, quel que soit le chemin d’arrivée. Ordre de la liste Apprenants (filtres et tri enregistrés ; une colonne calculée retombe sur l’ordre des noms). L’onglet ouvert est conservé. Si l’apprenant est hors du filtre, la liste complète est utilisée.
 - Annuler ou restaurer une récitation revient sur l’onglet Avancement (au lieu de la Fiche).
-- Révisions maison : simple information, plus aucune action demandée au professeur. Retirés : l’entrée de menu « Révisions maison », les boutons Valider (page dédiée) et Confirmer / Corriger / Rejeter (feuille de séance), le message « à vérifier » et le statut déclaré / validé sur la fiche élève, le bloc maison de « À réviser ». Restent : la pastille 1/2/3+ sur la carte des hizbs.
-- Tableau de bord du professeur : carte « Révisions maison (30 j) » (nombre de révisions et d’élèves). Un clic ouvre la liste des 30 derniers jours, filtrable par cercle, élève et dates. Non affichée pour la direction.
 - Boutons précédent / suivant partagés avec la feuille de séance (`components/student-step.tsx`).
 - Aucune migration de base.
 
