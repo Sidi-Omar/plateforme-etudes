@@ -6,8 +6,11 @@ import { monthBounds } from "@/lib/month";
 import { MONTH_CIRCLES_SQL } from "@/lib/core/dashboard-sql";
 import { averagePresence, SESSION_ABSENT_COUNT_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
 import { portionHizbs, sixteenthSet } from "@/modules/quran/evaluation";
-import { addedSixteenths, currentAbsenceStreak, hizbMemories, staleHizbs, strugglingFlags, type FollowFact } from "@/modules/quran/follow";
-import { requireProfile } from "./context";
+import { hizbBoard } from "@/modules/quran/board";
+import { addedSixteenths, currentAbsenceStreak, strugglingFlags, type FollowFact } from "@/modules/quran/follow";
+import { applyRevisionAlert, lastActivityByHizb, parseAcquiredDirection, parseAcquiredHizbs, priorCovering } from "@/modules/quran/prior";
+import type { Mushaf } from "@/modules/quran/progress";
+import { mushafOf, requireProfile } from "./context";
 import { presenceFacts } from "./groups";
 import { unpaidLines } from "./payments";
 import { portionOf } from "./sessions";
@@ -49,11 +52,21 @@ export async function centerPilot(today: string, from: string, to: string) {
     );
     const own = ctx.profile.establishmentId ? settingsOf.get(ctx.profile.establishmentId) : settingRows[0] ? settingsOf.get(String(settingRows[0].establishment_id)) : undefined;
     const rules = own ?? { staleDays: 30, redoPercent: 30, absencePercent: 30, streak: 3 };
+    // 1.5.5: one revision delay, the one of Configuration (center_config), as on the learner's 60-hizb map.
+    const delayOf = new Map(
+      (await db.query(`select establishment_id, revision_delay_days from center_config`)).map((row) => {
+        const delay = Number(row.revision_delay_days);
+        return [String(row.establishment_id), Number.isInteger(delay) && delay >= 1 ? delay : 30] as const;
+      }),
+    );
+    const ownCenter = ctx.profile.establishmentId ?? (settingRows[0] ? String(settingRows[0].establishment_id) : "");
+    const delayDays = delayOf.get(ownCenter) ?? 30;
     const learnerRows = await db.query(`${LEARNER_SQL} where l.status = 'active' order by l.full_name_ar`);
     const learners = await attachLevels(db, await attachGroups(db, learnerRows.map(learnerOf)));
     const evaluations = learners.length
       ? await db.query(
-          `select e.learner_id, e.evaluated_on, e.kind, e.portion_mode, e.unit_denominator, e.unit_start, e.unit_end, e.unit_parts, g.validates
+          `select e.learner_id, e.evaluated_on, e.kind, e.portion_mode, e.unit_denominator, e.unit_start, e.unit_end, e.unit_parts,
+                  e.surah_start, e.ayah_start, e.surah_end, e.ayah_end, g.validates
            from quran_evaluations e
            join evaluation_grades g on g.id = e.grade_id
            where e.learner_id = any($1::uuid[]) and e.kind in ('new', 'revision') and e.declared_at_home = false and e.cancelled_at is null`,
@@ -76,6 +89,24 @@ export async function centerPilot(today: string, from: string, to: string) {
     );
     const groups = await db.query(`select id, name, name_ar from groups order by name_ar`);
     const memberships = await db.query(`select learner_id, group_id, joined_on, left_on from group_members`);
+    const acquiredRows = learners.length
+      ? await db.query(`select id, acquired_hizbs, acquired_direction from learners where id = any($1::uuid[])`, [
+          learners.map((learner) => learner.id),
+        ])
+      : [];
+    const acquiredOf = new Map(acquiredRows.map((row) => [String(row.id), row]));
+    const mushafs = new Map<string, Mushaf | undefined>();
+    for (const learner of learners) {
+      if (!learner.establishmentId || mushafs.has(learner.establishmentId)) continue;
+      mushafs.set(learner.establishmentId, await mushafOf(db, learner.establishmentId).catch(() => undefined));
+    }
+    const historyByLearner = new Map<string, { on: string; kind: string; validates: boolean; portion: ReturnType<typeof portionOf> }[]>();
+    for (const row of evaluations) {
+      const id = String(row.learner_id);
+      const list = historyByLearner.get(id) ?? [];
+      list.push({ on: asDate(row.evaluated_on) ?? "", kind: String(row.kind), validates: Boolean(row.validates), portion: portionOf(row) });
+      historyByLearner.set(id, list);
+    }
     const factsByLearner = new Map<string, FollowFact[]>();
     for (const row of evaluations) {
       const fact = followFact(row);
@@ -117,7 +148,7 @@ export async function centerPilot(today: string, from: string, to: string) {
       groupId: string | null;
       groupName: string;
       groupNameAr: string;
-      hizbs: { hizb: number; since: string }[];
+      hizbs: { hizb: number; since: string | null }[];
     }[] = [];
     const staleByGroup = new Map<string, { hizbs: number; learners: number }>();
     for (const learner of learners) {
@@ -169,7 +200,25 @@ export async function centerPilot(today: string, from: string, to: string) {
           groupNameAr,
         });
       }
-      const stale = staleHizbs(hizbMemories(facts), today, center.staleDays);
+      // 1.5.5: same rule as the learner's 60-hizb map: an acquired hizb (16/16, enrolment hizbs and validated new
+      // recitations in eighths or verses) whose last recitation or revision at the centre is older than the delay.
+      const history = historyByLearner.get(learner.id) ?? [];
+      const prior = acquiredOf.get(learner.id);
+      const covering = [
+        ...priorCovering(parseAcquiredHizbs(prior?.acquired_hizbs), parseAcquiredDirection(prior?.acquired_direction)),
+        ...history
+          .filter((item) => item.kind === "new" && item.validates && (item.portion.mode === "athman" || item.portion.mode === "verse"))
+          .map((item) => ({ kind: "new", validates: true, portion: item.portion })),
+      ];
+      const lastActivity = lastActivityByHizb(history);
+      const stale = applyRevisionAlert(
+        hizbBoard(covering, learner.paceDenominator, mushafs.get(learner.establishmentId)),
+        lastActivity,
+        today,
+        delayOf.get(learner.establishmentId) ?? 30,
+      )
+        .filter((cell) => cell.tone === "due")
+        .map((cell) => ({ hizb: cell.number, since: lastActivity.get(cell.number) ?? null }));
       if (stale.length) {
         const group = learner.groups[0];
         staleLearners.push({
@@ -223,7 +272,7 @@ export async function centerPilot(today: string, from: string, to: string) {
     return {
       from: spanFrom,
       to: spanTo,
-      staleDays: rules.staleDays,
+      staleDays: delayDays,
       redoPercent: rules.redoPercent,
       absencePercent: rules.absencePercent,
       streakMin: rules.streak,

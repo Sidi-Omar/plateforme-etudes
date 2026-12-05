@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.5.5 — 6 décembre 2026
+
+- « Hizbs à réviser » suit maintenant la même règle que la carte des 60 hizbs : hizbs acquis 16/16 (acquis d’inscription compris, récitations en athmans ou en versets), en retard quand la dernière récitation ou révision au centre est plus ancienne que le délai. Avant, la page ignorait les acquis d’inscription et les versets, et comptait un hizb à moitié récité comme mémorisé.
+- Un seul délai de révision : celui de Configuration (déjà utilisé par la carte). Le champ « Jours sans révision » du barème est retiré (colonne `revision_stale_days` laissée en base, plus lue).
+- Un hizb acquis à l’inscription jamais récité au centre s’affiche « jamais récité au centre ». Le nom de l’élève ouvre l’onglet Avancement.
+- Aucune migration de base.
+
 ## 1.5.4 — 6 décembre 2026
 
 - Correctif : un seul calcul du nombre de hizbs mémorisés, partout. Le niveau (colonne Niveau, bloc « Par niveau », « N hizbs validés » sur la fiche, feuille de séance, fiche du cercle, examens de palier, portail) ignorait les hizbs déclarés acquis à l’inscription et les récitations saisies par versets ; il compte désormais comme la colonne Avancement et la carte des 60 hizbs (`acquiredHizbCount`). Exemple démo : Ahmed Benali passait de « moins de 5 / 0 hizb » à son vrai palier pour 12 hizbs.

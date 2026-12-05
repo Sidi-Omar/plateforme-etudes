@@ -76,11 +76,7 @@ export default async function PedagogyPage({
               <input type="checkbox" name="home_revisions" defaultChecked={levels.homeRevisions} />
               <span>{ctx.t("home.setting")}</span>
             </label>
-            <div className="grid gap-3 sm:grid-cols-4">
-              <label className="grid gap-1 text-sm">
-                <span>{ctx.t("follow.days")}</span>
-                <Input name="revision_stale_days" type="number" min={1} dir="ltr" defaultValue={levels.staleDays} required />
-              </label>
+            <div className="grid gap-3 sm:grid-cols-3">
               <label className="grid gap-1 text-sm">
                 <span>{ctx.t("follow.streak")}</span>
                 <Input name="absence_streak" type="number" min={1} dir="ltr" defaultValue={levels.absenceStreak} required />

@@ -605,7 +605,7 @@
   },
   "follow": {
     "title": "Hizbs à réviser",
-    "hint": "Hizbs mémorisés sans révision depuis {days} jours. Le délai, le seuil de difficulté et l’alerte d’absences se règlent dans le barème.",
+    "hint": "Hizbs acquis (comme sur la carte des 60 hizbs) sans récitation ni révision au centre depuis plus de {days} jours. Ce délai se règle dans Configuration.",
     "days": "Jours sans révision",
     "streak": "Absences consécutives avant alerte",
     "redo": "Seuil « à refaire » (%)",
@@ -616,6 +616,7 @@
     "hizbs": "{n} hizbs",
     "people": "{n} apprenants",
     "since": "depuis le {date}",
+    "never": "jamais récité au centre (acquis à l’inscription)",
     "filter": "Halaqa",
     "allGroups": "Toutes les halaqat"
   },
@@ -1083,7 +1084,7 @@
   "config": {
     "title": "Configuration",
     "revisionDelay": "Délai de révision (jours)",
-    "revisionDelayHint": "Un hizb appris passe en orange foncé si sa dernière révision est plus ancienne que ce délai. 30 jours, soit un mois, par défaut.",
+    "revisionDelayHint": "Un hizb appris passe en orange foncé si sa dernière révision est plus ancienne que ce délai ; il apparaît aussi dans « Hizbs à réviser ». 30 jours, soit un mois, par défaut.",
     "rest": "Jours de repos",
     "restWeekly": "Repos chaque semaine",
     "restDates": "Dates de repos (jours fériés…)",

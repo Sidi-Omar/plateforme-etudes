@@ -80,17 +80,15 @@ export async function saveLevels(formData: FormData) {
         if (!updated.length) throw new Error("invalid");
       }
       const passMin = Number(text(formData, "pass_min_value"));
-      const staleDays = Number(text(formData, "revision_stale_days"));
+      // 1.5.5: the revision delay is set once, in Configuration (center_config); revision_stale_days stays unused.
       const redoPercent = Number(text(formData, "redo_ratio_percent"));
       const absencePercent = Number(text(formData, "absence_ratio_percent"));
       const absenceStreak = Number(text(formData, "absence_streak"));
       if (
         !Number.isInteger(passMin) ||
-        !Number.isInteger(staleDays) ||
         !Number.isInteger(redoPercent) ||
         !Number.isInteger(absencePercent) ||
         !Number.isInteger(absenceStreak) ||
-        staleDays < 1 ||
         absenceStreak < 1 ||
         redoPercent < 1 ||
         redoPercent > 100 ||
@@ -102,17 +100,16 @@ export async function saveLevels(formData: FormData) {
       const homeRevisions = formData.get("home_revisions") === "on";
       await db.query(
         `insert into level_settings (
-           establishment_id, pass_min_value, revision_stale_days, redo_ratio_percent, absence_ratio_percent, absence_streak,
+           establishment_id, pass_min_value, redo_ratio_percent, absence_ratio_percent, absence_streak,
            home_revisions_enabled
-         ) values ($1, $2, $3, $4, $5, $6, $7)
+         ) values ($1, $2, $3, $4, $5, $6)
          on conflict (establishment_id) do update set
            pass_min_value = excluded.pass_min_value,
-           revision_stale_days = excluded.revision_stale_days,
            redo_ratio_percent = excluded.redo_ratio_percent,
            absence_ratio_percent = excluded.absence_ratio_percent,
            absence_streak = excluded.absence_streak,
            home_revisions_enabled = excluded.home_revisions_enabled`,
-        [establishmentId, passMin, staleDays, redoPercent, absencePercent, absenceStreak, homeRevisions],
+        [establishmentId, passMin, redoPercent, absencePercent, absenceStreak, homeRevisions],
       );
       const labelFr = text(formData, "new_tier_fr");
       const labelAr = text(formData, "new_tier_ar");
