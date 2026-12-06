@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.5.9 — 7 décembre 2026
+
+- En-tête, 2ᵉ ligne : sur toutes les pages, le titre ou le fil d’Ariane est au début et les boutons Retour / Page parente à l’extrémité (comme sur l’accueil depuis 1.5.8), même sans fil d’Ariane.
+- Aucune migration de base.
+
 ## 1.5.8 — 7 décembre 2026
 
 - Accueil compact (fait par Claude sur claude.ai, d’après `MISSION-accueil-compact.md`) : toute la page d’accueil tient sur un écran de téléphone.

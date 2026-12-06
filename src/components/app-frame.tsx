@@ -202,11 +202,15 @@ export function AppFrame({
                   {homeTitle}
                 </h1>
               ) : null}
-              <Suspense fallback={null}>
-                <NavBack backLabel={backLabel} parentLabel={parentLabel} />
-              </Suspense>
               {/* Req-167.a: on the home page the lone « Tableau de bord » crumb would repeat the page title. */}
               {homeTitle ? null : <AppBreadcrumbs homeLabel={homeLabel} section={section} crumbLabel={crumbLabel} pathname={pathname} />}
+              {/* 1.5.9: on every page the title or breadcrumb sits at the start and Retour / Page parente at the end,
+                  even when there is no breadcrumb. */}
+              <div className="ms-auto shrink-0">
+                <Suspense fallback={null}>
+                  <NavBack backLabel={backLabel} parentLabel={parentLabel} />
+                </Suspense>
+              </div>
             </div>
           )}
         </header>
