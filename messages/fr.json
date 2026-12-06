@@ -1257,7 +1257,8 @@
   "result": {
     "line": "{members} élèves · {present} présents, {absent} absents · {new} nouveaux, {rev} révisions, {none} sans récitation",
     "complete": "Complète",
-    "missing": "{n} à compléter"
+    "missing": "{n} à compléter",
+    "incompleteCount": "{n} à compléter"
   },
   "wizard": {
     "title": "Élèves à compléter ({n})",

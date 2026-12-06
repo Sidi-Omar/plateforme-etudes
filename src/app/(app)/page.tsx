@@ -16,6 +16,7 @@ import {
   requireProfile,
 } from "@/server/queries";
 import { PendingSessionsLink } from "@/components/proposed-sessions";
+import { missingCount, resultTone } from "@/lib/core/session-result";
 import { CenterFilter } from "@/components/center-filter";
 import { MonthFilter } from "@/components/month-filter";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
@@ -130,6 +131,8 @@ export default async function DashboardPage({
   const base = `/?month=${month.month}`;
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
   const head = "bg-primary text-primary-foreground";
+  // 1.6.3: held sessions of the month whose answers are not all in (the complete ones are deduced).
+  const incomplete = month.sessionList.filter((row) => row.held && resultTone(row.result) !== "complete").length;
   const circleCols = ["dashboard.mSessions", "dashboard.mPresences", "dashboard.mRecitations", "dashboard.mAbsences"];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-6">
@@ -141,6 +144,7 @@ export default async function DashboardPage({
           label={ctx.t("dashboard.mSessions")}
           value={count(month.totals.sessions)}
           href={showSessions ? base : `${base}&list=sessions#sessions-list`}
+          alert={incomplete ? ctx.t("result.incompleteCount", { n: count(incomplete) }) : undefined}
           plain
           testId="month-sessions"
           tone="blue"
@@ -194,15 +198,36 @@ export default async function DashboardPage({
             <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noPresence")}</p>
           ) : (
             <ul className="grid gap-2">
-              {month.sessionList.map((row) => (
-                <li key={row.id} data-testid="month-session">
+              {month.sessionList.map((row) => {
+                const tone = resultTone(row.result);
+                const missing = missingCount(row.result);
+                return (
+                <li key={row.id} data-testid="month-session" data-tone={tone}>
                   <Link
-                    href={`/sessions?group=${row.groupId}&date=${row.date}&view=synthese`}
-                    className="block rounded-xl border border-border bg-card px-3 py-2.5 text-sm no-underline hover:border-brand-accent"
+                    href={
+                      tone === "complete"
+                        ? `/sessions?group=${row.groupId}&date=${row.date}&view=synthese`
+                        : `/sessions?group=${row.groupId}&date=${row.date}`
+                    }
+                    className={`block rounded-xl border border-border border-s-4 bg-card px-3 py-2.5 text-sm no-underline hover:border-brand-accent ${
+                      tone === "complete" ? "border-s-success" : tone === "partial" ? "border-s-warning" : "border-s-destructive"
+                    }`}
                   >
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-semibold text-primary">{formatDate(row.date, ctx.locale)}</span>
                       <span className="font-medium text-primary">{circle({ name: row.groupName, nameAr: row.groupNameAr })}</span>
+                    </span>
+                    <span
+                      className={`mt-1 inline-block rounded-full px-2 text-[11px] leading-5 font-medium ${
+                        tone === "complete"
+                          ? "bg-success/15 text-success"
+                          : tone === "partial"
+                            ? "bg-warning/15 text-warning"
+                            : "bg-destructive/10 text-destructive"
+                      }`}
+                      data-testid="month-session-completeness"
+                    >
+                      {tone === "complete" ? ctx.t("result.complete") : ctx.t("result.missing", { n: count(missing) })}
                     </span>
                     {row.teacherName ? (
                       <span className="block text-[13px] text-muted-foreground">
@@ -214,7 +239,8 @@ export default async function DashboardPage({
                     </span>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </section>

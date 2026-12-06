@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.6.3 — 7 décembre 2026
+
+- Accueil (page de suivi), carte « Séances » : sous le nombre de séances du mois, un indicateur « N à compléter » (séances faites dont toutes les réponses ne sont pas saisies). Les complètes ne sont pas affichées, elles se déduisent. Rien n’apparaît quand tout est complet.
+- En cliquant sur la carte, la liste des séances du mois choisi : chaque séance a un liseré de couleur et une pastille « Complète » (vert) ou « N à compléter » (orange, rouge si rien n’est saisi). Une séance incomplète ouvre sa fiche (élèves à compléter en premier), une séance complète sa synthèse.
+- Aucune migration de base.
+
 ## 1.6.2 — 7 décembre 2026
 
 - Résultat de chaque séance dans l’onglet Séances (liste « Faites ») : élèves, présents, absents, nouvelles mémorisations, révisions, « sans récitation », avec une couleur : vert « Complète », orange « N à compléter », rouge si rien n’est saisi. Filtre d’état « À compléter ».

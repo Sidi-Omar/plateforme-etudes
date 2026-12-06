@@ -1257,7 +1257,8 @@
   "result": {
     "line": "{members} متعلم · {present} حاضر، {absent} غائب · {new} حفظ جديد، {rev} مراجعة، {none} بدون تسميع",
     "complete": "مكتملة",
-    "missing": "{n} للإكمال"
+    "missing": "{n} للإكمال",
+    "incompleteCount": "{n} غير مكتملة"
   },
   "wizard": {
     "title": "متعلمون للإكمال ({n})",

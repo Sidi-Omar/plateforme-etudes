@@ -6,6 +6,7 @@ import { monthBounds } from "@/lib/month";
 import { MONTH_CIRCLES_SQL } from "@/lib/core/dashboard-sql";
 import { averagePresence, SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
 import { proposedSessions } from "@/lib/core/proposed-sessions";
+import { SESSION_RESULT_LATERAL } from "@/lib/core/session-result";
 import { parseWeekdays } from "@/lib/schedule";
 import { portionHizbs, sixteenthSet } from "@/modules/quran/evaluation";
 import { hizbBoard } from "@/modules/quran/board";
@@ -513,10 +514,14 @@ export async function monthDashboard(month: string) {
               p.full_name as teacher_name, p.full_name_ar as teacher_name_ar,
               (${SESSION_PRESENT_COUNT_SQL})::int as present,
               (${SESSION_ABSENT_COUNT_SQL})::int as absent,
-              (select count(*) from quran_evaluations e where e.session_id = s.id and e.cancelled_at is null)::int as recitations
+              (select count(*) from quran_evaluations e where e.session_id = s.id and e.cancelled_at is null)::int as recitations,
+              ${SESSION_HELD_SQL} as held,
+              r.members, r.present as r_present, r.absent as r_absent, r.new_learners, r.revision_learners,
+              r.no_recitation, r.complete
        from class_sessions s
        join groups g on g.id = s.group_id and g.active
        left join profiles p on p.id = coalesce(s.teacher_id, g.teacher_id)
+       ${SESSION_RESULT_LATERAL}
        where s.cancelled_at is null and s.session_date between $1::date and $2::date
        order by s.session_date desc, g.name`,
       [range.from, range.to],
@@ -569,6 +574,17 @@ export async function monthDashboard(month: string) {
         present: asNumber(row.present),
         absent: asNumber(row.absent),
         recitations: asNumber(row.recitations),
+        // 1.6.3: completeness of the session (see lib/core/session-result).
+        held: Boolean(row.held),
+        result: {
+          members: asNumber(row.members),
+          present: asNumber(row.r_present),
+          absent: asNumber(row.r_absent),
+          newLearners: asNumber(row.new_learners),
+          revisionLearners: asNumber(row.revision_learners),
+          noRecitation: asNumber(row.no_recitation),
+          complete: asNumber(row.complete),
+        },
       })),
       recitationList: recitationRows.map((row) => ({
         id: String(row.id),

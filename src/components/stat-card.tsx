@@ -29,11 +29,14 @@ export function StatCard({
   tone = "blue",
   icon = "calendar",
   detail,
+  alert,
 }: {
   label: string;
   value: string;
   /** 1.2.4a: a second figure under the label (the merged presence card shows the count of presences here). */
   detail?: string;
+  /** 1.6.3: a warning under the figure (e.g. sessions to complete); only shown when there is one. */
+  alert?: string;
   href?: string;
   testId?: string;
   /** 1.2.2a: a plain link (full page load), so a tap always opens the page even while the client router is busy. */
@@ -60,6 +63,15 @@ export function StatCard({
         {detail ? (
           <span className="mt-0.5 block text-[12px] leading-tight font-medium max-sm:mt-0 max-sm:ms-1 max-sm:inline max-sm:text-[11px]" style={{ color: colors.ink }} data-testid={testId ? `${testId}-detail` : undefined}>
             {detail}
+          </span>
+        ) : null}
+        {alert ? (
+          <span
+            className="mt-0.5 flex items-center gap-1 text-[12px] leading-tight font-semibold text-warning max-sm:mt-0 max-sm:text-[11px]"
+            data-testid={testId ? `${testId}-alert` : undefined}
+          >
+            <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
+            {alert}
           </span>
         ) : null}
       </span>
