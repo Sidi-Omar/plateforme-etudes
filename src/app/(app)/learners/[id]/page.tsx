@@ -36,6 +36,7 @@ import {
   learnerExams,
   learnerHomeDays,
   learnerHomeLink,
+  learnerHomeToken,
   learnerPortalAccess,
   learnerRecitations,
   listGrades,
@@ -91,8 +92,10 @@ export default async function LearnerPage({
   const homeNotes = tab === "profil" || tab === "progress" ? await listHomeRevisions(id) : [];
   const homeLink = tab === "profil" && write ? await learnerHomeLink(id) : null;
   const payments = tab === "payments" && manage ? await paymentsForSubject({ learnerId: id }) : [];
-  const token = tab === "profil" && write && /^[0-9a-f]{64}$/.test(query.token ?? "") ? query.token! : "";
-  const shown = Boolean(token) && (await homeLinkMatches(id, createHash("sha256").update(token).digest("hex")));
+  // 1.5.6: the active link stays visible (sealed copy); an older link still shows once from ?token= after creation.
+  const sealedToken = homeLink?.active ? await learnerHomeToken(id) : null;
+  const token = sealedToken ?? (tab === "profil" && write && /^[0-9a-f]{64}$/.test(query.token ?? "") ? query.token! : "");
+  const shown = Boolean(sealedToken) || (Boolean(token) && (await homeLinkMatches(id, createHash("sha256").update(token).digest("hex"))));
   const headerList = tab === "profil" && write ? await headers() : null;
   const host = headerList?.get("x-forwarded-host") ?? headerList?.get("host");
   const proto = headerList?.get("x-forwarded-proto") ?? "http";

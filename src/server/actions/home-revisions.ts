@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { withOwner, withUser } from "@/lib/db/client";
+import { sealHomeToken } from "@/lib/home-link-seal";
 import { groupHomeRevisions, isDuplicateHomeDeclaration } from "@/modules/quran/home-revision";
 import { canWriteDirectory, requireProfile } from "../queries";
 import { fail, isNextRedirect, text } from "./_shared";
@@ -43,12 +44,12 @@ async function mintHomeLink(userId: string, learnerId: string) {
   if (row.enabled === false) throw new Error("home_off");
   await withOwner((db) =>
     db.query(
-      `insert into home_revision_links (learner_id, establishment_id, token_hash, active)
-       values ($1, $2, $3, true)
+      `insert into home_revision_links (learner_id, establishment_id, token_hash, token_sealed, active)
+       values ($1, $2, $3, $4, true)
        on conflict (learner_id) do update
-         set token_hash = excluded.token_hash, active = true, rotated_at = now()
+         set token_hash = excluded.token_hash, token_sealed = excluded.token_sealed, active = true, rotated_at = now()
        returning learner_id`,
-      [learnerId, row.establishment_id, hash],
+      [learnerId, row.establishment_id, hash, sealHomeToken(token)],
     ),
   );
   return token;
@@ -60,9 +61,10 @@ export async function saveHomeLink(formData: FormData) {
   const back = `/learners/${learnerId}?tab=profil`;
   if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(`/learners/${learnerId}`, new Error("forbidden"));
   try {
-    const token = await mintHomeLink(ctx.session.userId, learnerId);
+    // 1.5.6: the link is shown again from its sealed copy; it no longer travels in the address bar.
+    await mintHomeLink(ctx.session.userId, learnerId);
     revalidatePath(`/learners/${learnerId}`);
-    redirect(`${back}&token=${token}`);
+    redirect(back);
   } catch (error) {
     if (isNextRedirect(error)) throw error;
     fail(back, error);

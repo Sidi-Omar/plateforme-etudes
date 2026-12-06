@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.5.6 — 7 décembre 2026
+
+- Lien de révision à la maison : il reste affiché sur la fiche (onglet Fiche, directeur et professeur de l’élève), avec copie, WhatsApp et QR, tant qu’il est actif. Avant, il n’apparaissait qu’une fois, juste après sa création.
+- Le code du lien est gardé chiffré (AES-256-GCM, clé côté serveur : `HOME_LINK_SECRET`, sinon la clé de service) à côté de son empreinte. Seule l’empreinte sert à accepter le lien. Le code ne passe plus dans l’adresse de la page.
+- Les liens créés avant cette version ne peuvent pas être réaffichés : « Renouveler » une fois pour les voir (l’ancien lien cesse alors de fonctionner).
+- Migration additive : `20261206010000_home_link_visible.sql` (colonne `token_sealed`, facultative).
+
 ## 1.5.5 — 6 décembre 2026
 
 - « Hizbs à réviser » suit maintenant la même règle que la carte des 60 hizbs : hizbs acquis 16/16 (acquis d’inscription compris, récitations en athmans ou en versets), en retard quand la dernière récitation ou révision au centre est plus ancienne que le délai. Avant, la page ignorait les acquis d’inscription et les versets, et comptait un hizb à moitié récité comme mémorisé.

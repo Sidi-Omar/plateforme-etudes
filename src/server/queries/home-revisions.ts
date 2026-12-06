@@ -1,4 +1,6 @@
+import { withOwner } from "@/lib/db/client";
 import { asDate, asText } from "@/lib/db/map";
+import { unsealHomeToken } from "@/lib/home-link-seal";
 import { read } from "./context";
 import { athmanHizbs } from "./portal";
 import { portionOf } from "./sessions";
@@ -184,6 +186,23 @@ export async function learnerHomeDays(learnerId: string, today: string): Promise
     for (const row of rows) days[Number(row.hizb)] = Number(row.days);
     return days;
   });
+}
+
+/**
+ * 1.5.6: the active personal link token of a learner, from its sealed copy, so the file can show it again.
+ * Access is checked first with the staff member's rights (RLS on learners); the sealed value is then read
+ * with the owner role, as the link itself is written. Null for a revoked link or one created before 1.5.6.
+ */
+export async function learnerHomeToken(learnerId: string): Promise<string | null> {
+  const visible = await read(async (db) => (await db.query(`select id from learners where id = $1`, [learnerId])).length > 0);
+  if (!visible) return null;
+  const rows = await withOwner((db) =>
+    db.query<{ token_sealed: string | null }>(
+      `select token_sealed from home_revision_links where learner_id = $1 and active`,
+      [learnerId],
+    ),
+  );
+  return unsealHomeToken(rows[0]?.token_sealed);
 }
 
 export async function learnerHomeLink(learnerId: string) {
