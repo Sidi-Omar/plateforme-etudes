@@ -1,24 +1,13 @@
 # Journal des versions
 
-## 1.6.1 — 7 décembre 2026
+## À venir (prochaine mise en ligne)
 
 - Page Séances, filtres en haut : mois, cercle, état (non enregistrée, vide, réalisée, annulée), appliqués dès le choix.
-- Professeur : liste « Pas faites » ouverte par défaut (dates prévues par l’horaire sans séance ou avec une séance vide ; toute la ligne ouvre la fiche), puis liste pliable « Faites » (séances réalisées ou annulées du mois).
+- Professeur : liste « Pas faites » ouverte par défaut (dates prévues par l’horaire d’un cercle actif sans séance ou avec une séance vide, du 1er du mois à aujourd’hui ; toute la ligne ouvre la fiche, rien n’est créé avant l’enregistrement), puis liste pliable « Faites » (séances réalisées ou annulées du mois).
 - Direction : récapitulatif du mois avec deux onglets, « Par cercle » et « Par professeur ». Chaque ligne montre prévues, faites, pas faites et le pourcentage (faites ÷ prévues), avec un total. Toute la ligne ouvre les deux listes de ce cercle ou de ce professeur.
-- Une séance annulée ne compte pas comme prévue. Jours de repos et dates fermées exclus.
-- Accueil : le bloc de la 1.6.0 est remplacé par une seule ligne « N séances à enregistrer → » vers la page Séances, affichée seulement s’il en reste.
-- Aucune migration de base.
-
-## 1.6.0 — 7 décembre 2026
-
-- Accueil (directeur et professeur) : nouveau bloc « Séances à enregistrer » (`MISSION-seances-proposees.md`). Pour le mois choisi, jusqu’à aujourd’hui, chaque date prévue par l’horaire d’un cercle actif qui n’a pas de séance (« Non enregistrée ») ou une séance vide (« Vide ») est listée, groupée par cercle. Jours de repos et dates fermées exclus, rien avant la création du cercle, aucune date future.
-- Toute la ligne ouvre la fiche de séance de ce cercle à cette date (rien n’est créé avant l’enregistrement). Date seule, sans l’heure.
-- Les cercles sans horaire sont signalés dans une note sous le bloc.
-- Aucune migration de base.
-
-## 1.5.9 — 7 décembre 2026
-
-- En-tête, 2ᵉ ligne : sur toutes les pages, le titre ou le fil d’Ariane est au début et les boutons Retour / Page parente à l’extrémité (comme sur l’accueil depuis 1.5.8), même sans fil d’Ariane.
+- Une séance annulée ne compte pas comme prévue. Jours de repos et dates fermées exclus, rien avant la création du cercle, aucune date future. Les cercles sans horaire sont signalés.
+- Accueil : une ligne « N séances à enregistrer → » vers la page Séances, affichée seulement s’il en reste.
+- En-tête, 2ᵉ ligne : sur toutes les pages, le titre ou le fil d’Ariane est au début et les boutons Retour / Page parente à l’extrémité, même sans fil d’Ariane.
 - Aucune migration de base.
 
 ## 1.5.8 — 7 décembre 2026
