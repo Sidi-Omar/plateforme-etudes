@@ -9,7 +9,7 @@ import { donePercent } from "@/lib/core/proposed-sessions";
 type Named = { id: string; name: string; nameAr: string | null };
 type PendingCircle = Named & { lines: { date: string; state: "missing" | "empty" }[] };
 
-/** 1.7.0: a foldable list of the Séances page (« Pas faites » open by default, « Faites » below). */
+/** 1.6.1: a foldable list of the Séances page (« Pas faites » open by default, « Faites » below). */
 export function FoldList({
   title,
   count,
@@ -36,7 +36,7 @@ export function FoldList({
 }
 
 /**
- * 1.6.0 / 1.7.0: the dates still to record, grouped by circle. One row per planned date without a session or with an
+ * 1.6.0 / 1.6.1: the dates still to record, grouped by circle. One row per planned date without a session or with an
  * empty one; the whole row opens the session sheet of that circle and date (nothing is created before it is saved).
  * Date only, never the time of the schedule.
  */
@@ -112,7 +112,7 @@ export function PendingSessions({
 
 export type RecapRow = { key: string; href: string; label: string; planned: number; done: number };
 
-/** 1.7.0: director recap of the month, by circle or by teacher; the whole row opens the two lists of that scope. */
+/** 1.6.1: director recap of the month, by circle or by teacher; the whole row opens the two lists of that scope. */
 export function SessionRecap({ rows, t }: { rows: RecapRow[]; t: Translator }) {
   const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned, done: sum.done + row.done }), { planned: 0, done: 0 });
   const rate = (row: { planned: number; done: number }) => {
@@ -164,7 +164,7 @@ export function SessionRecap({ rows, t }: { rows: RecapRow[]; t: Translator }) {
   );
 }
 
-/** 1.7.0: the home keeps one short line towards the Séances page, only when something is left to record. */
+/** 1.6.1: the home keeps one short line towards the Séances page, only when something is left to record. */
 export function PendingSessionsLink({ total, month, t }: { total: number; month: string; t: Translator }) {
   if (!total) return null;
   return (

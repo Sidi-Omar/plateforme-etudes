@@ -6,7 +6,7 @@ import { isRestDay } from "@/lib/schedule";
  * days and rest dates, and never before the circle was created. A date is proposed when it has no session
  * (« missing ») or a session that is neither cancelled nor held (« empty »: no attendance mark, no active
  * recitation — the presence rule). A circle without schedule gets nothing and is reported apart.
- * 1.7.0: also counts, per circle, the planned dates (cancelled ones excluded: a cancellation is not an omission) and
+ * 1.6.1: also counts, per circle, the planned dates (cancelled ones excluded: a cancellation is not an omission) and
  * those held, for the « faites / prévues » percentage of the Séances page.
  * Pure: the caller loads the rows; nothing is created here.
  */

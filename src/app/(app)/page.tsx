@@ -116,7 +116,7 @@ export default async function DashboardPage({
     manage ? dashboardData() : Promise.resolve(null),
     teacher ? homeRevisionTotals(homeFrom, ctx.today.iso) : Promise.resolve(null),
   ]);
-  // 1.6.0 / 1.7.0: sessions to regularise for the month shown (director and teacher only; null for other roles).
+  // 1.6.0 / 1.6.1: sessions to regularise for the month shown (director and teacher only; null for other roles).
   const proposed = await sessionPlanFor(month.month, ctx.today.iso);
   const tag = ctx.locale === "ar" ? "ar-MA" : "fr-MA";
   const count = (n: number) => n.toLocaleString(tag);
@@ -179,7 +179,7 @@ export default async function DashboardPage({
         ) : null}
         {money ? <StatCard label={ctx.t("dashboard.unpaid")} value={formatMad(money.unpaid, ctx.locale)} href="/payments" tone="red" icon="wallet" /> : null}
       </section>
-      {/* 1.7.0: one short line; the full lists live on the Séances page. */}
+      {/* 1.6.1: one short line; the full lists live on the Séances page. */}
       {proposed ? <PendingSessionsLink total={proposed.total} month={month.month} t={ctx.t} /> : null}
       {showSessions ? (
         <section id="sessions-list" data-testid="sessions-list" className="scroll-mt-44">

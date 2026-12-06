@@ -4,7 +4,7 @@ import type { ChangeEvent } from "react";
 import { Input } from "./ui/input";
 import { Select } from "./ui/select";
 
-/** 1.7.0: filters of the Séances page (month, circle, state); applied as soon as a value changes. */
+/** 1.6.1: filters of the Séances page (month, circle, state); applied as soon as a value changes. */
 export function SessionPlanFilters({
   month,
   maxMonth,

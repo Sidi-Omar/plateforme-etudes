@@ -80,7 +80,7 @@ export default async function SessionsPage({
       </div>
     );
   }
-  // 1.7.0: the month plan. Teacher: « Pas faites » then « Faites » for their circles. Director: a recap by circle or
+  // 1.6.1: the month plan. Teacher: « Pas faites » then « Faites » for their circles. Director: a recap by circle or
   // by teacher first; a row opens the same two lists for that circle or teacher.
   const month =
     query.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month <= ctx.today.iso.slice(0, 7)
@@ -322,7 +322,7 @@ export default async function SessionsPage({
   );
 }
 
-/** 1.7.0: « Faites » is a foldable list when the month plan is shown; other roles keep the plain table. */
+/** 1.6.1: « Faites » is a foldable list when the month plan is shown; other roles keep the plain table. */
 function Wrap({
   plan,
   title,

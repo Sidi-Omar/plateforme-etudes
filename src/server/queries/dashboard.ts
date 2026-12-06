@@ -416,7 +416,7 @@ export async function dashboardData() {
 }
 
 /**
- * 1.6.0 / 1.7.0: session plan of a month, for the director (every active circle of the centre) and the teacher
+ * 1.6.0 / 1.6.1: session plan of a month, for the director (every active circle of the centre) and the teacher
  * (their circles): RLS on groups already gives each one exactly these circles. Per circle: its teacher, the planned
  * and held counts (percentage) and the dates still to record. See lib/core/proposed-sessions.
  */
