@@ -1,5 +1,6 @@
 import { ScrollIntoView } from "@/components/scroll-into-view";
 import Link from "next/link";
+import { BookOpen, CalendarDays, UserCheck, UserX } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { PageHeader, PrimaryLink } from "@/components/ui-bits";
 import { PortalHome } from "@/components/portal-home";
@@ -118,6 +119,12 @@ export default async function DashboardPage({
   const base = `/?month=${month.month}`;
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
   const head = "bg-primary text-primary-foreground";
+  const circleCols = [
+    { key: "dashboard.mSessions", Icon: CalendarDays },
+    { key: "dashboard.mPresences", Icon: UserCheck },
+    { key: "dashboard.mRecitations", Icon: BookOpen },
+    { key: "dashboard.mAbsences", Icon: UserX },
+  ];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change. */}
@@ -337,40 +344,52 @@ export default async function DashboardPage({
         {month.circles.length === 0 ? (
           <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noCircles")}</p>
         ) : (
+          // 1.5.7: on a phone the table fits the width (no forced min-width): short rows, icon headers on the
+          // coloured header row, the circle name cut with « … », and a one-line legend under the table.
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <Table className="w-full min-w-[36rem] text-sm">
+            <Table className="w-full table-fixed text-xs sm:table-auto sm:text-sm" data-testid="month-circles-table">
               <TableHeader>
                 <TableRow className={head}>
-                  <TableHead className="px-3 py-2 text-start font-medium">{ctx.t("dashboard.circleCol")}</TableHead>
-                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mSessions")}</TableHead>
-                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mPresences")}</TableHead>
-                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mRecitations")}</TableHead>
-                  <TableHead className="px-3 py-2 text-end font-medium">{ctx.t("dashboard.mAbsences")}</TableHead>
+                  <TableHead className="px-2 py-1.5 text-start font-medium sm:px-3 sm:py-2">{ctx.t("dashboard.circleCol")}</TableHead>
+                  {circleCols.map((col) => (
+                    <TableHead key={col.key} className="w-11 px-1 py-1.5 text-center font-medium sm:w-auto sm:px-3 sm:py-2 sm:text-end">
+                      <col.Icon className="mx-auto size-4 sm:hidden" aria-label={ctx.t(col.key)} />
+                      <span className="hidden sm:inline">{ctx.t(col.key)}</span>
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {month.circles.map((row) => (
                   <TableRow key={row.id} className="border-t border-border">
-                    <TableCell className="px-3 py-2">
-                      <Link href={`/groups/${row.id}`} className="font-medium text-primary">
+                    <TableCell className="truncate px-2 py-1 sm:px-3 sm:py-2">
+                      <Link href={`/groups/${row.id}`} className="font-medium text-primary" title={circle(row)}>
                         {circle(row)}
                       </Link>
                     </TableCell>
-                    <TableCell className="px-3 py-2 text-end">{count(row.sessions)}</TableCell>
-                    <TableCell className="px-3 py-2 text-end">{count(row.presences)}</TableCell>
-                    <TableCell className="px-3 py-2 text-end">{count(row.recitations)}</TableCell>
-                    <TableCell className="px-3 py-2 text-end">{count(row.absences)}</TableCell>
+                    <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(row.sessions)}</TableCell>
+                    <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(row.presences)}</TableCell>
+                    <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(row.recitations)}</TableCell>
+                    <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(row.absences)}</TableCell>
                   </TableRow>
                 ))}
                 <TableRow className="border-t-2 border-border font-semibold">
-                  <TableCell className="px-3 py-2">{ctx.t("dashboard.total")}</TableCell>
-                  <TableCell className="px-3 py-2 text-end">{count(month.totals.sessions)}</TableCell>
-                  <TableCell className="px-3 py-2 text-end">{count(month.totals.presences)}</TableCell>
-                  <TableCell className="px-3 py-2 text-end">{count(month.totals.recitations)}</TableCell>
-                  <TableCell className="px-3 py-2 text-end">{count(month.totals.absences)}</TableCell>
+                  <TableCell className="px-2 py-1 sm:px-3 sm:py-2">{ctx.t("dashboard.total")}</TableCell>
+                  <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(month.totals.sessions)}</TableCell>
+                  <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(month.totals.presences)}</TableCell>
+                  <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(month.totals.recitations)}</TableCell>
+                  <TableCell className="px-1 py-1 text-center tabular-nums sm:px-3 sm:py-2 sm:text-end">{count(month.totals.absences)}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
+            <p className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border px-2 py-1.5 text-xs text-muted-foreground sm:hidden">
+              {circleCols.map((col) => (
+                <span key={col.key} className="inline-flex items-center gap-1">
+                  <col.Icon className="size-3.5" aria-hidden="true" />
+                  {ctx.t(col.key)}
+                </span>
+              ))}
+            </p>
           </div>
         )}
       </section>

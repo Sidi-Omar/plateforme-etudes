@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.5.7 — 7 décembre 2026
+
+- Tableau de bord, tableau « Cercles » sur téléphone : il tient dans la largeur de l’écran (plus de largeur minimale forcée ni de défilement de côté). Lignes moins hautes, titres de colonnes en icônes sur l’en-tête à la couleur de la palette, nom du cercle coupé avec « … », légende des icônes sous le tableau. Ordinateur inchangé.
+- Menu sur téléphone : une seule colonne, juste aussi large que les libellés (au lieu de presque tout l’écran). Le bouton « × Menu » en haut est retiré : un appui en dehors du menu, un lien ou la touche Échap le ferme.
+- Aucune migration de base.
+
 ## 1.5.6 — 7 décembre 2026
 
 - Lien de révision à la maison : il reste affiché sur la fiche (onglet Fiche, directeur et professeur de l’élève), avec copie, WhatsApp et QR, tant qu’il est actif. Avant, il n’apparaissait qu’une fois, juste après sa création.

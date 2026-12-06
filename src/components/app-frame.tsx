@@ -19,7 +19,6 @@ import {
   Settings,
   SlidersHorizontal,
   Users,
-  X,
 } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 import { AboutDialog } from "./about-dialog";
@@ -113,6 +112,15 @@ export function AppFrame({
     setDrawer(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!drawer) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawer(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [drawer]);
+
   function toggleCollapsed() {
     setCollapsed((value) => {
       window.localStorage.setItem("sidebar-collapsed", value ? "0" : "1");
@@ -201,17 +209,15 @@ export function AppFrame({
       {drawer ? (
         <div className="no-print fixed inset-0 z-40 md:hidden">
           <button type="button" className="absolute inset-0 bg-foreground/40" aria-label={menuLabel} onClick={() => setDrawer(false)} />
-          <aside className="sidebar absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col gap-3 bg-sidebar p-4 text-sidebar-foreground shadow-lg">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-3 font-semibold">
-                {platformMark ? <PlatformMark className="h-10 w-10 shrink-0" /> : <CenterMark name={center} src={markSrc} />}
-                <span className="truncate">{platformMark ? platform : center}</span>
-              </span>
-              <Button type="button" variant="secondary" onClick={() => setDrawer(false)} aria-label={menuLabel}>
-                <X className="size-4" aria-hidden />
-                {menuLabel}
-              </Button>
-            </div>
+          {/* 1.5.7: one column as wide as its labels; no close button (a tap outside, a link or Échap closes it). */}
+          <aside
+            className="sidebar absolute inset-y-0 start-0 flex w-max min-w-48 max-w-[75vw] flex-col gap-3 bg-sidebar p-3 text-sidebar-foreground shadow-lg"
+            data-testid="mobile-drawer"
+          >
+            <span className="flex min-w-0 items-center gap-2 font-semibold">
+              {platformMark ? <PlatformMark className="h-9 w-9 shrink-0" /> : <CenterMark name={center} src={markSrc} />}
+              <span className="truncate">{platformMark ? platform : center}</span>
+            </span>
             <nav className="grid gap-1 overflow-y-auto">{nav(false)}</nav>
             <p className="mt-auto flex items-center gap-2 px-2 pt-2 text-xs">
               <AboutDialog version={versionNumber} versionLabel={version} versionDate={versionDate} center={center} markSrc={markSrc}>
