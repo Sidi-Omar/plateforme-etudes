@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { proposedSessions, type ProposedCircle } from "./proposed-sessions";
+import { donePercent, proposedSessions, type ProposedCircle } from "./proposed-sessions";
 
 // Fixed dates only. March 2026: the 1st is a Sunday. Circle meets on Monday (1) and Wednesday (3).
 const circle = (over: Partial<ProposedCircle> = {}): ProposedCircle => ({
@@ -44,6 +44,10 @@ describe("proposedSessions", () => {
       ],
     });
     expect(result.byCircle.get("c1")).toEqual([{ date: "2026-03-04", state: "empty" }]);
+    // The cancelled 9 March is not planned: 2 planned, 1 held → 50 %.
+    expect(result.stats.get("c1")).toEqual({ planned: 2, done: 1 });
+    expect(donePercent(result.stats.get("c1")!)).toBe(50);
+    expect(donePercent({ planned: 0, done: 0 })).toBeNull();
   });
 
   it("stops at today in the current month and gives nothing for a future month", () => {

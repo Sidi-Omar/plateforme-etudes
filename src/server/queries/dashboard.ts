@@ -416,21 +416,24 @@ export async function dashboardData() {
 }
 
 /**
- * 1.6.0: sessions to regularise on the home page, for the director (every active circle of the centre) and the
- * teacher (their circles): RLS on groups already gives each one exactly these circles. See lib/core/proposed-sessions.
+ * 1.6.0 / 1.7.0: session plan of a month, for the director (every active circle of the centre) and the teacher
+ * (their circles): RLS on groups already gives each one exactly these circles. Per circle: its teacher, the planned
+ * and held counts (percentage) and the dates still to record. See lib/core/proposed-sessions.
  */
-export async function proposedSessionsFor(month: string, today: string) {
+export async function sessionPlanFor(month: string, today: string) {
   const ctx = await requireProfile();
   if (ctx.profile.role !== "center_admin" && ctx.profile.role !== "teacher") return null;
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
   const first = `${month}-01`;
   return withUser(ctx.session.userId, async (db) => {
     const groups = await db.query(
-      `select g.id, g.name, g.name_ar, g.establishment_id, g.created_at::date as created_on,
+      `select g.id, g.name, g.name_ar, g.establishment_id, g.created_at::date as created_on, g.teacher_id,
+              p.full_name as teacher_name, p.full_name_ar as teacher_name_ar,
               coalesce(c.rest_weekdays, '{0}'::smallint[]) as rest,
               coalesce((select array_agg(distinct s.weekday) from group_slots s where s.group_id = g.id), '{}'::int[]) as weekdays
        from groups g
        left join center_config c on c.establishment_id = g.establishment_id
+       left join profiles p on p.id = g.teacher_id
        where g.active
        order by coalesce(g.name_ar, g.name)`,
     );
@@ -469,13 +472,24 @@ export async function proposedSessionsFor(month: string, today: string) {
     const named = (row: Record<string, unknown>) => ({ id: String(row.id), name: String(row.name ?? ""), nameAr: asText(row.name_ar) });
     return {
       total: result.total,
-      circles: groups
-        .filter((row) => result.byCircle.has(String(row.id)))
-        .map((row) => ({ ...named(row), lines: result.byCircle.get(String(row.id)) ?? [] })),
+      circles: groups.map((row) => {
+        const stats = result.stats.get(String(row.id)) ?? { planned: 0, done: 0 };
+        return {
+          ...named(row),
+          teacherId: asText(row.teacher_id),
+          teacherName: asText(row.teacher_name),
+          teacherNameAr: asText(row.teacher_name_ar),
+          planned: stats.planned,
+          done: stats.done,
+          lines: result.byCircle.get(String(row.id)) ?? [],
+        };
+      }),
       withoutSchedule: groups.filter((row) => result.withoutSchedule.includes(String(row.id))).map(named),
     };
   });
 }
+
+export type SessionPlan = NonNullable<Awaited<ReturnType<typeof sessionPlanFor>>>;
 
 function shiftDate(iso: string, days: number): string {
   const [year, month, day] = iso.split("-").map(Number);

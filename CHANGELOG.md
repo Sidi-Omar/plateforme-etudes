@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.7.0 — 7 décembre 2026
+
+- Page Séances, filtres en haut : mois, cercle, état (non enregistrée, vide, réalisée, annulée), appliqués dès le choix.
+- Professeur : liste « Pas faites » ouverte par défaut (dates prévues par l’horaire sans séance ou avec une séance vide ; toute la ligne ouvre la fiche), puis liste pliable « Faites » (séances réalisées ou annulées du mois).
+- Direction : récapitulatif du mois avec deux onglets, « Par cercle » et « Par professeur ». Chaque ligne montre prévues, faites, pas faites et le pourcentage (faites ÷ prévues), avec un total. Toute la ligne ouvre les deux listes de ce cercle ou de ce professeur.
+- Une séance annulée ne compte pas comme prévue. Jours de repos et dates fermées exclus.
+- Accueil : le bloc de la 1.6.0 est remplacé par une seule ligne « N séances à enregistrer → » vers la page Séances, affichée seulement s’il en reste.
+- Aucune migration de base.
+
 ## 1.6.0 — 7 décembre 2026
 
 - Accueil (directeur et professeur) : nouveau bloc « Séances à enregistrer » (`MISSION-seances-proposees.md`). Pour le mois choisi, jusqu’à aujourd’hui, chaque date prévue par l’horaire d’un cercle actif qui n’a pas de séance (« Non enregistrée ») ou une séance vide (« Vide ») est listée, groupée par cercle. Jours de repos et dates fermées exclus, rien avant la création du cercle, aucune date future.

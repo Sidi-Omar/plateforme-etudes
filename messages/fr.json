@@ -1050,6 +1050,21 @@
     "allDone": "Toutes les séances du mois sont enregistrées",
     "noSchedule": "Sans horaire, rien n’est proposé : {names}"
   },
+  "plan": {
+    "pendingTitle": "Pas faites",
+    "doneTitle": "Faites",
+    "byCircle": "Par cercle",
+    "byTeacher": "Par professeur",
+    "scope": "Cercle / professeur",
+    "planned": "Prévues",
+    "done": "Faites",
+    "pending": "Pas faites",
+    "total": "Total",
+    "noTeacher": "Sans professeur",
+    "allCircles": "Tous les cercles",
+    "allStates": "Tous les états",
+    "homeLink": "{n} séances à enregistrer"
+  },
   "chrome": {
     "language": "Langue",
     "palette": "Palette de couleurs",

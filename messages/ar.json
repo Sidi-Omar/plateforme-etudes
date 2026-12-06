@@ -1050,6 +1050,21 @@
     "allDone": "كل الحصص مسجَّلة هذا الشهر",
     "noSchedule": "بدون جدول، لا اقتراح: {names}"
   },
+  "plan": {
+    "pendingTitle": "لم تُنجَز",
+    "doneTitle": "أُنجزت",
+    "byCircle": "حسب الحلقة",
+    "byTeacher": "حسب الأستاذ",
+    "scope": "الحلقة / الأستاذ",
+    "planned": "مبرمجة",
+    "done": "أُنجزت",
+    "pending": "لم تُنجَز",
+    "total": "المجموع",
+    "noTeacher": "بدون أستاذ",
+    "allCircles": "كل الحلقات",
+    "allStates": "كل الحالات",
+    "homeLink": "{n} حصة تنتظر التسجيل"
+  },
   "chrome": {
     "language": "اللغة",
     "palette": "لوحة الألوان",
