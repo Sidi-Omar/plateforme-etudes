@@ -1141,7 +1141,11 @@
     "deleteFee": "Supprimer le type « {name} » ? Les apprenants gardent leur mensualité actuelle.",
     "deleteDate": "Supprimer cette date ?",
     "customFee": "Montant libre",
-    "feeTier": "Type de paiement"
+    "feeTier": "Type de paiement",
+    "restFrom": "Du",
+    "restTo": "Au",
+    "restDays": "Jours",
+    "restHint": "Un jour : « Du » seul. Une période : « Du » et « Au », ou « Du » et le nombre de jours. Ces jours-là, aucune séance n’est proposée ni à compléter, pour tout le centre."
   },
   "presence": {
     "title": "Présence des enseignants",
@@ -1260,7 +1264,9 @@
     "line": "{members} élèves · {present} présents, {absent} absents · {new} nouveaux, {rev} révisions, {none} sans récitation",
     "complete": "Complète",
     "missing": "{n} à compléter",
-    "incompleteCount": "{n} à compléter"
+    "incompleteCount": "{n} à compléter",
+    "restDay": "Jour de repos",
+    "restDayNote": "Jour de repos du centre : rien n’est à compléter pour cette séance."
   },
   "wizard": {
     "title": "Élèves à compléter ({n})",

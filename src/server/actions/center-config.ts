@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { feeOrZero, pairNames } from "@/lib/directory";
 import { withUser } from "@/lib/db/client";
 import { parseFrequency, parseWeekdays } from "@/lib/schedule";
+import { datesBetween } from "@/lib/core/rest-days";
 import { centerManager, fail, isNextRedirect, text } from "./_shared";
 
 export async function saveRevisionDelay(formData: FormData) {
@@ -48,18 +49,30 @@ export async function saveRestDays(formData: FormData) {
   redirect(back);
 }
 
+/**
+ * A rest date, or 1.6.5 a whole period (« au » filled): one row per day, for the whole centre. The planned sessions
+ * of these days are neither proposed nor to complete.
+ */
 export async function addRestDate(formData: FormData) {
   const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
   const onDate = text(formData, "on_date");
+  const count = Number(text(formData, "days") || "1");
   try {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(onDate)) throw new Error("invalid");
-    await withUser(ctx.session.userId, (db) =>
-      db.query(
-        `insert into center_rest_dates (establishment_id, on_date, label) values ($1, $2, $3)
-         on conflict (establishment_id, on_date) do update set label = excluded.label`,
-        [establishmentId, onDate, text(formData, "label") || null],
-      ),
-    );
+    if (!Number.isInteger(count) || count < 1 || count > 366) throw new Error("invalid");
+    // « au » wins; otherwise the number of days from « du » (1 = that day only).
+    const toDate = text(formData, "to_date") || datesBetween(onDate, "9999-12-31", count).at(-1) || onDate;
+    const days = datesBetween(onDate, toDate);
+    if (!days.length) throw new Error("invalid");
+    const label = text(formData, "label") || null;
+    await withUser(ctx.session.userId, async (db) => {
+      for (const day of days) {
+        await db.query(
+          `insert into center_rest_dates (establishment_id, on_date, label) values ($1, $2, $3)
+           on conflict (establishment_id, on_date) do update set label = excluded.label`,
+          [establishmentId, day, label],
+        );
+      }
+    });
   } catch (error) {
     if (isNextRedirect(error)) throw error;
     fail(back, error);
@@ -68,11 +81,14 @@ export async function addRestDate(formData: FormData) {
   redirect(back);
 }
 
+/** One rest date, or 1.6.5 every date of a period (`ids`, comma separated). */
 export async function deleteRestDate(formData: FormData) {
   const { ctx, back, establishmentId } = await centerManager(formData, "/center?tab=config");
+  const ids = (text(formData, "ids") || text(formData, "id")).split(",").filter(Boolean);
   try {
+    if (!ids.length) throw new Error("invalid");
     await withUser(ctx.session.userId, (db) =>
-      db.query(`delete from center_rest_dates where id = $1 and establishment_id = $2`, [text(formData, "id"), establishmentId]),
+      db.query(`delete from center_rest_dates where id = any($1::uuid[]) and establishment_id = $2`, [ids, establishmentId]),
     );
   } catch (error) {
     if (isNextRedirect(error)) throw error;

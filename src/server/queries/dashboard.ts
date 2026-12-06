@@ -6,7 +6,7 @@ import { monthBounds } from "@/lib/month";
 import { MONTH_CIRCLES_SQL } from "@/lib/core/dashboard-sql";
 import { averagePresence, SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
 import { proposedSessions } from "@/lib/core/proposed-sessions";
-import { SESSION_RESULT_LATERAL } from "@/lib/core/session-result";
+import { SESSION_REST_DAY_SQL, SESSION_RESULT_LATERAL } from "@/lib/core/session-result";
 import { parseWeekdays } from "@/lib/schedule";
 import { portionHizbs, sixteenthSet } from "@/modules/quran/evaluation";
 import { hizbBoard } from "@/modules/quran/board";
@@ -519,7 +519,7 @@ export async function monthDashboard(month: string) {
               (select count(*) from quran_evaluations e where e.session_id = s.id and e.cancelled_at is null)::int as recitations,
               ${SESSION_HELD_SQL} as held,
               r.members, r.present as r_present, r.absent as r_absent, r.new_learners, r.revision_learners,
-              r.no_recitation, r.complete
+              r.no_recitation, r.complete, ${SESSION_REST_DAY_SQL} as rest_day
        from class_sessions s
        join groups g on g.id = s.group_id and g.active
        left join profiles p on p.id = coalesce(s.teacher_id, g.teacher_id)
@@ -578,6 +578,7 @@ export async function monthDashboard(month: string) {
         recitations: asNumber(row.recitations),
         // 1.6.3: completeness of the session (see lib/core/session-result).
         held: Boolean(row.held),
+        restDay: Boolean(row.rest_day),
         result: {
           members: asNumber(row.members),
           present: asNumber(row.r_present),

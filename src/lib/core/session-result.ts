@@ -35,6 +35,25 @@ export function learnerAnswered(input: {
 }
 
 /**
+ * 1.6.5: SQL (alias `s` = class_sessions): the session falls on a rest day of its centre, weekly rest or declared
+ * rest date. Such a session is never « to complete ».
+ */
+export const SESSION_REST_DAY_SQL = `exists (
+  select 1 from groups rg
+  left join center_config rc on rc.establishment_id = rg.establishment_id
+  where rg.id = s.group_id
+    and (extract(dow from s.session_date)::int = any(coalesce(rc.rest_weekdays, '{0}'::smallint[]))
+         or exists (select 1 from center_rest_dates rd where rd.establishment_id = rg.establishment_id and rd.on_date = s.session_date))
+)`;
+
+/** Tone shown for a session: a rest day wins over the completeness. */
+export function sessionTone(input: { restDay?: boolean; cancelled?: boolean; result: SessionResult }): ResultTone | "rest" | "cancelled" {
+  if (input.cancelled) return "cancelled";
+  if (input.restDay) return "rest";
+  return resultTone(input.result);
+}
+
+/**
  * SQL (alias `s` = class_sessions) giving one row of counts per session, as a lateral join. The members are those
  * of the circle on the session date.
  */

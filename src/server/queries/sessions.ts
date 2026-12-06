@@ -2,7 +2,7 @@ import { type AttendanceStatus } from "@/lib/core/attendance";
 import { asDate, asNumber, asText } from "@/lib/db/map";
 import { membershipOn } from "@/lib/membership";
 import { SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
-import { SESSION_RESULT_LATERAL, type SessionResult } from "@/lib/core/session-result";
+import { SESSION_REST_DAY_SQL, SESSION_RESULT_LATERAL, type SessionResult } from "@/lib/core/session-result";
 import { memorizedHizbs, nextNewPortion, parsePace, parseUnitDenom, portionHizbs, type AthmanPortion, type Pace, type Portion } from "@/modules/quran/evaluation";
 import { assessLevel } from "@/modules/quran/levels";
 import { priorCovering, parseAcquiredDirection, parseAcquiredHizbs } from "@/modules/quran/prior";
@@ -16,7 +16,7 @@ export async function listSessionIndex(month?: string) {
     const rows = await db.query(
       `select s.id, s.session_date, s.group_id, s.cancelled_at,
               r.members, r.present as r_present, r.absent as r_absent, r.new_learners, r.revision_learners,
-              r.no_recitation, r.complete,
+              r.no_recitation, r.complete, ${SESSION_REST_DAY_SQL} as rest_day,
               g.name, g.name_ar,
               p.full_name as teacher_name, p.full_name_ar as teacher_name_ar,
               (${SESSION_PRESENT_COUNT_SQL})::int as marks,
@@ -45,6 +45,7 @@ export async function listSessionIndex(month?: string) {
       present: asNumber(row.present),
       absent: asNumber(row.absent),
       marks: asNumber(row.marks),
+      restDay: Boolean(row.rest_day),
       result: {
         members: asNumber(row.members),
         present: asNumber(row.r_present),
@@ -186,6 +187,14 @@ export async function sessionSheet(groupId: string, date: string) {
        where s.group_id = $1 and s.session_date = $2::date`,
       [groupId, date],
     );
+    // 1.6.5: a rest day of the centre (weekly or declared): nothing to complete on that sheet.
+    const restRows = await db.query(
+      `select (extract(dow from $2::date)::int = any(coalesce(c.rest_weekdays, '{0}'::smallint[]))
+               or exists (select 1 from center_rest_dates rd where rd.establishment_id = g.establishment_id and rd.on_date = $2::date)) as rest
+       from groups g left join center_config c on c.establishment_id = g.establishment_id
+       where g.id = $1`,
+      [groupId, date],
+    );
     const catalog = await tierCatalog(db);
     const sheetMushaf = center[0]?.establishment_id
       ? await mushafOf(db, center[0].establishment_id).catch(() => undefined)
@@ -237,6 +246,7 @@ export async function sessionSheet(groupId: string, date: string) {
         labelAr: String(row.label_ar),
       })),
       pendingHome,
+      restDay: Boolean(restRows[0]?.rest),
       learners: learners.map((row) => {
         const id = String(row.id);
         const joinedOn = asDate(row.joined_on) ?? date;

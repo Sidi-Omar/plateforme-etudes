@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { displayName } from "@/lib/names";
 import { WEEKDAYS } from "@/lib/schedule";
+import { restPeriods } from "@/lib/core/rest-days";
 import type { Translator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/types";
 import type { CenterConfig } from "@/server/center-config";
@@ -181,20 +182,25 @@ export function CenterConfigPanel({
           </div>
         </form>
         <p className="mb-2 text-sm text-muted-foreground">{t("config.restDates")}</p>
+        {/* 1.6.5: consecutive dates with the same label show as one period; deleting it removes every day. */}
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
           <Table className={TABLE} data-testid="rest-dates">
             <TableHeader>
               <TableRow>
-                <TableHead className={TH}>{t("config.date")}</TableHead>
+                <TableHead className={TH}>{t("config.restFrom")}</TableHead>
+                <TableHead className={TH}>{t("config.restTo")}</TableHead>
+                <TableHead className={TH}>{t("config.restDays")}</TableHead>
                 <TableHead className={TH}>{t("config.label")}</TableHead>
                 <TableHead className={`${TH} w-16`} />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {config.restDates.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className={TD} dir="ltr">{row.onDate}</TableCell>
-                  <TableCell className={TD}>{row.label ?? ""}</TableCell>
+              {restPeriods(config.restDates).map((period) => (
+                <TableRow key={period.ids[0]} data-testid="rest-period">
+                  <TableCell className={TD} dir="ltr">{period.from}</TableCell>
+                  <TableCell className={TD} dir="ltr">{period.days > 1 ? period.to : ""}</TableCell>
+                  <TableCell className={`${TD} tabular-nums`}>{period.days}</TableCell>
+                  <TableCell className={TD}>{period.label ?? ""}</TableCell>
                   <TableCell className={`${TD} text-end`}>
                     <RowActions
                       icons={[
@@ -203,9 +209,9 @@ export function CenterConfigPanel({
                           label: t("common.delete"),
                           confirm: {
                             action: deleteRestDate,
-                            fields: { id: row.id, establishment_id: establishmentId, next },
+                            fields: { ids: period.ids.join(","), establishment_id: establishmentId, next },
                             title: t("config.deleteDate"),
-                            body: `${row.onDate}${row.label ? ` · ${row.label}` : ""}`,
+                            body: `${period.from}${period.days > 1 ? ` → ${period.to}` : ""}${period.label ? ` · ${period.label}` : ""}`,
                             ...confirmBase,
                           },
                         },
@@ -216,7 +222,23 @@ export function CenterConfigPanel({
               ))}
               <TableRow className="bg-muted/50">
                 <TableCell className={TD}>
-                  <Input form="rest-date-form" className={CELL} name="on_date" type="date" dir="ltr" required aria-label={t("config.date")} />
+                  <Input form="rest-date-form" className={CELL} name="on_date" type="date" dir="ltr" required aria-label={t("config.restFrom")} />
+                </TableCell>
+                <TableCell className={TD}>
+                  <Input form="rest-date-form" className={CELL} name="to_date" type="date" dir="ltr" aria-label={t("config.restTo")} />
+                </TableCell>
+                <TableCell className={TD}>
+                  <Input
+                    form="rest-date-form"
+                    className={`${CELL} w-20`}
+                    name="days"
+                    type="number"
+                    min={1}
+                    max={366}
+                    inputMode="numeric"
+                    placeholder="1"
+                    aria-label={t("config.restDays")}
+                  />
                 </TableCell>
                 <TableCell className={TD}>
                   <Input form="rest-date-form" className={CELL} name="label" aria-label={t("config.label")} />
@@ -226,6 +248,7 @@ export function CenterConfigPanel({
             </TableBody>
           </Table>
         </div>
+        <p className="mt-1 text-xs text-muted-foreground">{t("config.restHint")}</p>
         <form id="rest-date-form" action={addRestDate} className="mt-2">
           {hidden}
           <SubmitButton label={t("config.addDate")} pendingLabel={t("common.saving")} />

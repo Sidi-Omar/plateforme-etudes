@@ -16,7 +16,7 @@ import { cancelSession, deleteSession } from "@/server/actions/sessions";
 import { listGroups, listSessionIndex, requireProfile, sessionPlanFor, sessionSheet } from "@/server/queries";
 import { FoldList, PendingSessions, SessionRecap, SessionResultList, type RecapRow } from "@/components/proposed-sessions";
 import { CompletionWizard } from "@/components/completion-wizard";
-import { learnerAnswered, resultTone } from "@/lib/core/session-result";
+import { learnerAnswered, resultTone, sessionTone } from "@/lib/core/session-result";
 import { SessionPlanFilters } from "@/components/session-plan-filters";
 import { loadView } from "@/server/views";
 
@@ -118,7 +118,7 @@ export default async function SessionsPage({
         (stateFilter === "held"
           ? session.held && !session.cancelled
           : stateFilter === "incomplete"
-            ? !session.cancelled && resultTone(session.result) !== "complete"
+            ? ["partial", "none"].includes(sessionTone(session))
             : stateFilter === "cancelled"
             ? session.cancelled
             : false)),
@@ -133,7 +133,7 @@ export default async function SessionsPage({
   // 1.6.2: per circle, the held sessions of the month, those complete, and the learners' totals.
   const resultsByCircle = new Map<string, { held: number; complete: number; present: number; newLearners: number; revisionLearners: number }>();
   for (const session of sessions) {
-    if (!session.date.startsWith(month) || session.cancelled || !session.held) continue;
+    if (!session.date.startsWith(month) || session.cancelled || !session.held || session.restDay) continue;
     const row = resultsByCircle.get(session.groupId) ?? { held: 0, complete: 0, present: 0, newLearners: 0, revisionLearners: 0 };
     row.held += 1;
     if (resultTone(session.result) === "complete") row.complete += 1;
@@ -279,6 +279,7 @@ export default async function SessionsPage({
                 date: session.date,
                 circle: displayName({ name: session.groupName, nameAr: session.groupNameAr }, ctx.locale),
                 cancelled: session.cancelled,
+                restDay: session.restDay,
                 result: session.result,
               }))}
               showCircle={!query.circle}
@@ -455,11 +456,17 @@ function SessionDay({
           <p className="text-sm text-muted-foreground">{ctx.t("session.noLearners")}</p>
         ) : (
           <>
-            {/* 1.6.2: learners whose answer is still missing come first, one question at a time. */}
+            {/* 1.6.2: learners whose answer is still missing come first, one question at a time.
+                1.6.5: not on a rest day of the centre. */}
+            {roster.restDay ? (
+              <p className="mb-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground" data-testid="rest-day-note">
+                {ctx.t("result.restDayNote")}
+              </p>
+            ) : null}
             <CompletionWizard
               groupId={groupId}
               date={date}
-              learners={roster.learners
+              learners={(roster.restDay ? [] : roster.learners)
                 .filter(
                   (learner) =>
                     !learner.pendingJoin &&

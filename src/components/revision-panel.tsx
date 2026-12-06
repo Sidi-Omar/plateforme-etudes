@@ -38,7 +38,7 @@ export function RevisionPanel({
   focusHizb,
 }: {
   learnerId: string;
-  cells: { number: number; tone: RevisionTone }[];
+  cells: { number: number; tone: RevisionTone; revised?: number }[];
   eighths: Eighth[];
   grades: Grade[];
   drafts: RevisionDraft[];

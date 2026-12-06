@@ -5,7 +5,7 @@ import type { Translator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/types";
 import { displayName } from "@/lib/names";
 import { donePercent } from "@/lib/core/proposed-sessions";
-import { missingCount, resultTone, type SessionResult } from "@/lib/core/session-result";
+import { missingCount, sessionTone, type SessionResult } from "@/lib/core/session-result";
 
 type Named = { id: string; name: string; nameAr: string | null };
 type PendingCircle = Named & { lines: { date: string; state: "missing" | "empty" }[] };
@@ -205,6 +205,7 @@ export type ResultRow = {
   date: string;
   circle: string;
   cancelled: boolean;
+  restDay?: boolean;
   result: SessionResult;
 };
 
@@ -234,10 +235,10 @@ export function SessionResultList({
   return (
     <ul className="divide-y divide-border" data-testid="session-results">
       {rows.map((row) => {
-        const tone = row.cancelled ? "cancelled" : resultTone(row.result);
+        const tone = sessionTone(row);
         const missing = missingCount(row.result);
         const href =
-          tone === "complete" || tone === "cancelled"
+          tone === "complete" || tone === "cancelled" || tone === "rest"
             ? `/sessions?group=${row.groupId}&date=${row.date}&view=synthese`
             : `/sessions?group=${row.groupId}&date=${row.date}`;
         const bar =
@@ -255,6 +256,8 @@ export function SessionResultList({
             ? t("result.complete")
             : tone === "cancelled"
               ? t("session.statusCancelled")
+              : tone === "rest"
+                ? t("result.restDay")
               : t("result.missing", { n: missing });
         return (
           <li key={row.id}>

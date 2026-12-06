@@ -16,7 +16,7 @@ import {
   requireProfile,
 } from "@/server/queries";
 import { PendingSessionsLink } from "@/components/proposed-sessions";
-import { missingCount, resultTone } from "@/lib/core/session-result";
+import { missingCount, sessionTone } from "@/lib/core/session-result";
 import { CenterFilter } from "@/components/center-filter";
 import { MonthFilter } from "@/components/month-filter";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
@@ -132,7 +132,7 @@ export default async function DashboardPage({
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
   const head = "bg-primary text-primary-foreground";
   // 1.6.3: held sessions of the month whose answers are not all in (the complete ones are deduced).
-  const incomplete = month.sessionList.filter((row) => row.held && resultTone(row.result) !== "complete").length;
+  const incomplete = month.sessionList.filter((row) => row.held && ["partial", "none"].includes(sessionTone(row))).length;
   const circleCols = ["dashboard.mSessions", "dashboard.mPresences", "dashboard.mRecitations", "dashboard.mAbsences"];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-6">
@@ -199,18 +199,18 @@ export default async function DashboardPage({
           ) : (
             <ul className="grid gap-2">
               {month.sessionList.map((row) => {
-                const tone = resultTone(row.result);
+                const tone = sessionTone(row);
                 const missing = missingCount(row.result);
                 return (
                 <li key={row.id} data-testid="month-session" data-tone={tone}>
                   <Link
                     href={
-                      tone === "complete"
+                      tone === "complete" || tone === "rest"
                         ? `/sessions?group=${row.groupId}&date=${row.date}&view=synthese`
                         : `/sessions?group=${row.groupId}&date=${row.date}`
                     }
                     className={`block rounded-xl border border-border border-s-4 bg-card px-3 py-2.5 text-sm no-underline hover:border-brand-accent ${
-                      tone === "complete" ? "border-s-success" : tone === "partial" ? "border-s-warning" : "border-s-destructive"
+                      tone === "complete" ? "border-s-success" : tone === "partial" ? "border-s-warning" : tone === "rest" ? "border-s-border" : "border-s-destructive"
                     }`}
                   >
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -221,13 +221,15 @@ export default async function DashboardPage({
                       className={`mt-1 inline-block rounded-full px-2 text-[11px] leading-5 font-medium ${
                         tone === "complete"
                           ? "bg-success/15 text-success"
-                          : tone === "partial"
+                          : tone === "rest"
+                            ? "bg-muted text-muted-foreground"
+                            : tone === "partial"
                             ? "bg-warning/15 text-warning"
                             : "bg-destructive/10 text-destructive"
                       }`}
                       data-testid="month-session-completeness"
                     >
-                      {tone === "complete" ? ctx.t("result.complete") : ctx.t("result.missing", { n: count(missing) })}
+                      {tone === "complete" ? ctx.t("result.complete") : tone === "rest" ? ctx.t("result.restDay") : ctx.t("result.missing", { n: count(missing) })}
                     </span>
                     {row.teacherName ? (
                       <span className="block text-[13px] text-muted-foreground">

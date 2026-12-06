@@ -11,7 +11,7 @@ import { coveredSixteenths, currentHizb, hizbBoard } from "@/modules/quran/board
 import { memorizationDirection, rememberedCut, type Portion, type VersePortion } from "@/modules/quran/evaluation";
 import { applyRevisionAlert, lastActivityByHizb, suggestedKind } from "@/modules/quran/prior";
 import { formatHizbPosition, recitationGrade } from "@/modules/quran/format";
-import { revisionDraft, revisionMap } from "@/modules/quran/revision";
+import { revisionDraft, type RevisionTone } from "@/modules/quran/revision";
 import { revisionDelayDays } from "@/server/center-config";
 import { getGroup, getLearner, loadMushaf, requireProfile, sessionSheet } from "@/server/queries";
 
@@ -51,12 +51,13 @@ export default async function LearnerAdvancePage({
     row.recitations,
     mushaf ?? undefined,
   );
-  const revisionCells = revisionMap(
-    cells.map((item) => item.tone === "acquired" || item.tone === "due"),
-    row.revisions,
-    date,
-    delayDays,
-  ).map((tone, index) => ({ number: index + 1, tone }));
+  // 1.6.5: the revision map follows the 60-hizb map: green only when the whole hizb was recited or revised within
+  // the delay; partly revised, it stays « à réviser » with the part done filled in (see applyRevisionAlert).
+  const revisionCells = cells.map((item) => ({
+    number: item.number,
+    tone: (item.tone === "acquired" ? "fresh" : item.tone === "due" ? "due" : "unlearned") as RevisionTone,
+    revised: item.revised,
+  }));
   const revisionDrafts = row.todayPassages.flatMap((item) => {
     if (item.kind !== "revision") return [];
     const draft = revisionDraft(item.portion, item.gradeId, item.comment);

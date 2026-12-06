@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.5 — 7 décembre 2026
+
+- Réglages du centre, jours de repos : on peut déclarer une **période** : « Du » et « Au », ou « Du » et un nombre de jours. Un seul jour : « Du » seul. Les jours d’une même période s’affichent en une ligne (Du / Au / Jours / Libellé) et se suppriment ensemble.
+- Impact sur les séances : un jour de repos du centre (repos hebdomadaire ou date déclarée) n’a aucune séance proposée ni à compléter. Ces séances sont marquées « Jour de repos » (accueil, liste des séances), ne comptent plus dans « N à compléter » ni dans le pourcentage, et leur fiche affiche une note sans les questions de complétion.
+- Panneau de révision (saisie d’un élève) : il suit la même règle que la carte des 60 hizbs (hizb vert seulement s’il a été révisé en entier, sinon « à réviser » avec la partie révisée).
+- Aucune migration de base.
+
 ## 1.6.4 — 7 décembre 2026
 
 - Carte des 60 hizbs : un hizb acquis (déclaré à l’inscription ou mémorisé) ne repasse en vert « acquis » que s’il a été révisé **en entier** dans le délai de révision. Avant, la révision d’une seule partie suffisait à le remettre en vert.
