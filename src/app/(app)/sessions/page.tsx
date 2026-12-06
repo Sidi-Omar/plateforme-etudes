@@ -14,7 +14,9 @@ import { allowedColumns } from "@/lib/views";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { cancelSession, deleteSession } from "@/server/actions/sessions";
 import { listGroups, listSessionIndex, requireProfile, sessionPlanFor, sessionSheet } from "@/server/queries";
-import { FoldList, PendingSessions, SessionRecap, type RecapRow } from "@/components/proposed-sessions";
+import { FoldList, PendingSessions, SessionRecap, SessionResultList, type RecapRow } from "@/components/proposed-sessions";
+import { CompletionWizard } from "@/components/completion-wizard";
+import { learnerAnswered, resultTone } from "@/lib/core/session-result";
 import { SessionPlanFilters } from "@/components/session-plan-filters";
 import { loadView } from "@/server/views";
 
@@ -42,7 +44,15 @@ export default async function SessionsPage({
   const groupId = opened ? query.group : undefined;
   const requested = query.date && sessionDateAllowed(query.date, ctx.today.iso) ? query.date : ctx.today.iso;
   const date = requested;
-  const [sessions, state] = await Promise.all([listSessionIndex(), loadView(ctx.profile, "sessions")]);
+  const month =
+    query.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month <= ctx.today.iso.slice(0, 7)
+      ? query.month
+      : ctx.today.iso.slice(0, 7);
+  const planRole = ctx.profile.role === "center_admin" || ctx.profile.role === "teacher";
+  const [sessions, state] = await Promise.all([
+    query.group ? Promise.resolve([]) : listSessionIndex(planRole ? month : undefined),
+    loadView(ctx.profile, "sessions"),
+  ]);
   const manager = ctx.profile.role === "center_admin" || ctx.profile.role === "super_admin";
   const visible = manager && !state.columns.includes("teacher") ? [...state.columns, "teacher"] : state.columns;
   const roster = groupId ? await sessionSheet(groupId, date) : null;
@@ -82,10 +92,6 @@ export default async function SessionsPage({
   }
   // 1.6.1: the month plan. Teacher: « Pas faites » then « Faites » for their circles. Director: a recap by circle or
   // by teacher first; a row opens the same two lists for that circle or teacher.
-  const month =
-    query.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month <= ctx.today.iso.slice(0, 7)
-      ? query.month
-      : ctx.today.iso.slice(0, 7);
   const plan = await sessionPlanFor(month, ctx.today.iso);
   const director = ctx.profile.role === "center_admin";
   const by = query.by === "teacher" ? "teacher" : "circle";
@@ -95,7 +101,7 @@ export default async function SessionsPage({
   const scoped = plan ? plan.circles.filter(inScope) : [];
   const scopedIds = new Set(scoped.map((circle) => circle.id));
   const showRecap = Boolean(plan && director && !query.circle && !query.teacher);
-  const stateFilter = ["missing", "empty", "held", "cancelled"].includes(query.state ?? "")
+  const stateFilter = ["missing", "empty", "held", "incomplete", "cancelled"].includes(query.state ?? "")
     ? (query.state as string)
     : "";
   const pendingCircles = scoped.map((circle) => ({
@@ -111,7 +117,9 @@ export default async function SessionsPage({
       (!stateFilter ||
         (stateFilter === "held"
           ? session.held && !session.cancelled
-          : stateFilter === "cancelled"
+          : stateFilter === "incomplete"
+            ? !session.cancelled && resultTone(session.result) !== "complete"
+            : stateFilter === "cancelled"
             ? session.cancelled
             : false)),
   );
@@ -122,6 +130,20 @@ export default async function SessionsPage({
     row.teacherName
       ? displayName({ fullName: row.teacherName, fullNameAr: row.teacherNameAr }, ctx.locale)
       : ctx.t("plan.noTeacher");
+  // 1.6.2: per circle, the held sessions of the month, those complete, and the learners' totals.
+  const resultsByCircle = new Map<string, { held: number; complete: number; present: number; newLearners: number; revisionLearners: number }>();
+  for (const session of sessions) {
+    if (!session.date.startsWith(month) || session.cancelled || !session.held) continue;
+    const row = resultsByCircle.get(session.groupId) ?? { held: 0, complete: 0, present: 0, newLearners: 0, revisionLearners: 0 };
+    row.held += 1;
+    if (resultTone(session.result) === "complete") row.complete += 1;
+    row.present += session.result.present;
+    row.newLearners += session.result.newLearners;
+    row.revisionLearners += session.result.revisionLearners;
+    resultsByCircle.set(session.groupId, row);
+  }
+  const resultsOf = (id: string) =>
+    resultsByCircle.get(id) ?? { held: 0, complete: 0, present: 0, newLearners: 0, revisionLearners: 0 };
   const recapRows: RecapRow[] = [];
   if (plan && showRecap) {
     if (by === "circle") {
@@ -132,6 +154,7 @@ export default async function SessionsPage({
           label: circleLabel(circle),
           planned: circle.planned,
           done: circle.done,
+          ...resultsOf(circle.id),
         });
     } else {
       const byTeacher = new Map<string, RecapRow>();
@@ -143,9 +166,20 @@ export default async function SessionsPage({
           label: teacherLabel(circle),
           planned: 0,
           done: 0,
+          held: 0,
+          complete: 0,
+          present: 0,
+          newLearners: 0,
+          revisionLearners: 0,
         };
+        const results = resultsOf(circle.id);
         row.planned += circle.planned;
         row.done += circle.done;
+        row.held += results.held;
+        row.complete += results.complete;
+        row.present += results.present;
+        row.newLearners += results.newLearners;
+        row.revisionLearners += results.revisionLearners;
         byTeacher.set(key, row);
       }
       recapRows.push(...[...byTeacher.values()].sort((a, b) => a.label.localeCompare(b.label, ctx.locale)));
@@ -198,6 +232,7 @@ export default async function SessionsPage({
                   { value: "missing", label: ctx.t("proposed.missing") },
                   { value: "empty", label: ctx.t("proposed.empty") },
                   { value: "held", label: ctx.t("session.statusHeld") },
+                  { value: "incomplete", label: ctx.t("plan.incomplete") },
                   {
                     value: "cancelled",
                     label: ctx.t("session.statusCancelled"),
@@ -229,13 +264,28 @@ export default async function SessionsPage({
           />
         </FoldList>
       ) : null}
-      {!showRecap && (!plan || !stateFilter || stateFilter === "held" || stateFilter === "cancelled") ? (
+      {!showRecap && (!plan || !stateFilter || stateFilter === "held" || stateFilter === "incomplete" || stateFilter === "cancelled") ? (
         <Wrap
           plan={Boolean(plan)}
           title={ctx.t("plan.doneTitle")}
           count={listSessions.length}
           open={!plan || Boolean(stateFilter)}
         >
+          {plan ? (
+            <SessionResultList
+              rows={listSessions.map((session) => ({
+                id: session.id,
+                groupId: session.groupId,
+                date: session.date,
+                circle: displayName({ name: session.groupName, nameAr: session.groupNameAr }, ctx.locale),
+                cancelled: session.cancelled,
+                result: session.result,
+              }))}
+              showCircle={!query.circle}
+              locale={ctx.locale}
+              t={ctx.t}
+            />
+          ) : (
           <DataTable
             screen="sessions"
             path="/sessions"
@@ -302,6 +352,7 @@ export default async function SessionsPage({
               },
             }))}
           />
+          )}
         </Wrap>
       ) : null}
       {groups.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("session.emptyGroups")}</p> : null}
@@ -339,7 +390,7 @@ function Wrap({
   if (!plan) return <>{children}</>;
   return (
     <FoldList title={title} count={count} open={open} testId="plan-done">
-      <div className="p-2">{children}</div>
+      {children}
     </FoldList>
   );
 }
@@ -403,7 +454,25 @@ function SessionDay({
         roster.learners.length === 0 ? (
           <p className="text-sm text-muted-foreground">{ctx.t("session.noLearners")}</p>
         ) : (
-          <SessionBoard groupId={groupId} date={date} learners={roster.learners} />
+          <>
+            {/* 1.6.2: learners whose answer is still missing come first, one question at a time. */}
+            <CompletionWizard
+              groupId={groupId}
+              date={date}
+              learners={roster.learners
+                .filter(
+                  (learner) =>
+                    !learner.pendingJoin &&
+                    !learnerAnswered({
+                      attendance: learner.attendance,
+                      recitations: learner.todayCount,
+                      noRecitation: learner.noRecitation,
+                    }),
+                )
+                .map((learner) => ({ id: learner.id, fullName: learner.fullName, fullNameAr: learner.fullNameAr }))}
+            />
+            <SessionBoard groupId={groupId} date={date} learners={roster.learners} />
+          </>
         )
       ) : null}
     </>

@@ -1063,7 +1063,11 @@
     "noTeacher": "Sans professeur",
     "allCircles": "Tous les cercles",
     "allStates": "Tous les états",
-    "homeLink": "{n} séances à enregistrer"
+    "homeLink": "{n} séances à enregistrer",
+    "incomplete": "À compléter",
+    "completeCol": "Complètes",
+    "recapLine": "{present} prés. · {new} nouv. · {rev} rév.",
+    "noneDone": "Aucune séance faite ce mois."
   },
   "chrome": {
     "language": "Langue",
@@ -1249,5 +1253,19 @@
     "extra": "Informations complémentaires",
     "extraShow": "Afficher les informations complémentaires",
     "extraHide": "Masquer les informations complémentaires"
+  },
+  "result": {
+    "line": "{members} élèves · {present} présents, {absent} absents · {new} nouveaux, {rev} révisions, {none} sans récitation",
+    "complete": "Complète",
+    "missing": "{n} à compléter"
+  },
+  "wizard": {
+    "title": "Élèves à compléter ({n})",
+    "hint": "Une question à la fois. « Oui » à « A récité ? » ouvre la saisie : nouveau ou révision, puis la note.",
+    "absent": "Absent ?",
+    "recited": "A récité ?",
+    "yes": "Oui",
+    "no": "Non",
+    "noRecitation": "N’a pas récité"
   }
 }

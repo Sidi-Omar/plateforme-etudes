@@ -17,6 +17,7 @@ export type SheetLearner = {
   levelHizbs: number;
   todayCount: number;
   pendingJoin: string | null;
+  noRecitation?: boolean;
 };
 
 /** 1.2.3: an explicit mark wins, so a presence already entered can be corrected both ways. */
@@ -72,6 +73,11 @@ export function SessionBoard({
             {learner.pendingJoin ? null : state === "present" ? (
               <span className="flex items-center gap-2" data-testid="presence-present">
                 <span className="rounded-full bg-success px-3 py-1 text-xs text-success-foreground">{t("attendance.present")}</span>
+                {learner.noRecitation && learner.todayCount === 0 ? (
+                  <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground" data-testid="no-recitation">
+                    {t("wizard.noRecitation")}
+                  </span>
+                ) : null}
                 <MarkButton groupId={groupId} date={date} learnerId={learner.id} status="absent" label={t("attendance.absent")} />
               </span>
             ) : null}

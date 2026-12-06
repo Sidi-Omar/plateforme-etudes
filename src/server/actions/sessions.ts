@@ -47,7 +47,12 @@ export async function saveSessionSheet(formData: FormData) {
   const sheet = `/sessions?group=${groupId}&date=${date}`;
   if (!sessionDateAllowed(date, ctx.today.iso)) fail(`/sessions?group=${groupId}`, new Error("invalid"));
   const advance = learnerFocus ? `/sessions/learner?group=${groupId}&date=${date}&learner=${learnerFocus}` : sheet;
-  const back = intent === "attendance" || intent === "recite" ? sheet : hizbBack ? `${advance}&hizb=${hizbBack}` : advance;
+  const back =
+    intent === "attendance" || intent === "recite" || intent === "no_recitation"
+      ? sheet
+      : hizbBack
+        ? `${advance}&hizb=${hizbBack}`
+        : advance;
   if (!["teacher", "center_admin", "super_admin"].includes(ctx.profile.role)) fail(back, new Error("forbidden"));
   try {
     await withUser(ctx.session.userId, async (db) => {
@@ -91,6 +96,19 @@ export async function saveSessionSheet(formData: FormData) {
         await markPresentIfEmpty(db, sessionId, learnerFocus);
         return;
       }
+      // 1.6.2: « présent, n'a pas récité » completes the learner's answer for the session.
+      if (intent === "no_recitation") {
+        if (!learnerFocus) throw new Error("invalid");
+        await db.query(
+          `insert into attendance_marks (session_id, learner_id, status, no_recitation)
+           values ($1, $2, 'present', true)
+           on conflict (session_id, learner_id) do update
+             set status = case when attendance_marks.status = 'late' then attendance_marks.status else 'present' end,
+                 no_recitation = true`,
+          [sessionId, learnerFocus],
+        );
+        return;
+      }
       if (intent === "revisions") {
         if (!learnerFocus) throw new Error("invalid");
         await syncRevisions(db, formData, sessionId, learnerFocus, date);
@@ -103,7 +121,9 @@ export async function saveSessionSheet(formData: FormData) {
           await db.query(
             `insert into attendance_marks (session_id, learner_id, status)
              values ($1, $2, $3)
-             on conflict (session_id, learner_id) do update set status = excluded.status`,
+             on conflict (session_id, learner_id) do update
+               set status = excluded.status,
+                   no_recitation = case when excluded.status in ('absent', 'excused') then false else attendance_marks.no_recitation end`,
             [sessionId, learnerId, status],
           );
         }
@@ -116,7 +136,7 @@ export async function saveSessionSheet(formData: FormData) {
   revalidatePath("/sessions");
   revalidatePath("/reports");
   revalidatePath("/learners");
-  if (intent === "attendance") redirect(`${sheet}&saved=1`);
+  if (intent === "attendance" || intent === "no_recitation") redirect(`${sheet}&saved=1`);
   if (intent === "recite") redirect(`${advance}&recite=1`);
   if (intent === "pace") redirect(hizbBack ? `${advance}&hizb=${hizbBack}` : advance);
   redirect(`${advance}&saved=1`);

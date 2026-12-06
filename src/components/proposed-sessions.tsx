@@ -5,6 +5,7 @@ import type { Translator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/types";
 import { displayName } from "@/lib/names";
 import { donePercent } from "@/lib/core/proposed-sessions";
+import { missingCount, resultTone, type SessionResult } from "@/lib/core/session-result";
 
 type Named = { id: string; name: string; nameAr: string | null };
 type PendingCircle = Named & { lines: { date: string; state: "missing" | "empty" }[] };
@@ -110,26 +111,53 @@ export function PendingSessions({
   );
 }
 
-export type RecapRow = { key: string; href: string; label: string; planned: number; done: number };
+export type RecapRow = {
+  key: string;
+  href: string;
+  label: string;
+  planned: number;
+  done: number;
+  /** 1.6.2: held sessions of the month, those complete, and the learners' totals over these sessions. */
+  held: number;
+  complete: number;
+  present: number;
+  newLearners: number;
+  revisionLearners: number;
+};
 
-/** 1.6.1: director recap of the month, by circle or by teacher; the whole row opens the two lists of that scope. */
+/**
+ * 1.6.1: director recap of the month, by circle or by teacher; the whole row opens the two lists of that scope.
+ * 1.6.2: « Complètes » (complete sessions / held sessions) and, under the name, presences, new and revisions.
+ */
 export function SessionRecap({ rows, t }: { rows: RecapRow[]; t: Translator }) {
-  const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned, done: sum.done + row.done }), { planned: 0, done: 0 });
+  const total = rows.reduce(
+    (sum, row) => ({
+      planned: sum.planned + row.planned,
+      done: sum.done + row.done,
+      held: sum.held + row.held,
+      complete: sum.complete + row.complete,
+    }),
+    { planned: 0, done: 0, held: 0, complete: 0 },
+  );
   const rate = (row: { planned: number; done: number }) => {
     const value = donePercent(row);
     return value == null ? "—" : `${value} %`;
   };
-  const cell = "px-2 py-1.5 text-center tabular-nums";
+  const completeCell = (row: { held: number; complete: number }) => (row.held ? `${row.complete}/${row.held}` : "—");
+  const completeTone = (row: { held: number; complete: number }) =>
+    !row.held ? "" : row.complete >= row.held ? "text-success" : "text-warning";
+  const cell = "px-1 py-1.5 text-center tabular-nums";
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card" data-testid="plan-recap">
       <table className="w-full table-fixed text-sm">
-        <thead className="bg-primary text-xs text-primary-foreground">
+        <thead className="bg-primary text-[11px] text-primary-foreground sm:text-xs">
           <tr>
-            <th className="w-[38%] px-2 py-1.5 text-start font-medium">{t("plan.scope")}</th>
+            <th className="w-[34%] px-2 py-1.5 text-start font-medium">{t("plan.scope")}</th>
             <th className="px-1 py-1.5 font-medium">{t("plan.planned")}</th>
             <th className="px-1 py-1.5 font-medium">{t("plan.done")}</th>
             <th className="px-1 py-1.5 font-medium">{t("plan.pending")}</th>
             <th className="px-1 py-1.5 font-medium">%</th>
+            <th className="px-1 py-1.5 font-medium">{t("plan.completeCol")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -137,15 +165,21 @@ export function SessionRecap({ rows, t }: { rows: RecapRow[]; t: Translator }) {
             const pending = row.planned - row.done;
             return (
               <tr key={row.key} className="relative hover:bg-muted" data-testid="plan-recap-row">
-                <td className="truncate px-2 py-1.5">
-                  <Link href={row.href} className="after:absolute after:inset-0">
+                <td className="px-2 py-1.5">
+                  <Link href={row.href} className="block truncate after:absolute after:inset-0">
                     {row.label}
                   </Link>
+                  {row.held ? (
+                    <span className="block truncate text-[11px] text-muted-foreground" data-testid="plan-recap-totals">
+                      {t("plan.recapLine", { present: row.present, new: row.newLearners, rev: row.revisionLearners })}
+                    </span>
+                  ) : null}
                 </td>
                 <td className={cell}>{row.planned}</td>
                 <td className={cell}>{row.done}</td>
                 <td className={`${cell} ${pending ? "font-semibold text-destructive" : ""}`}>{pending}</td>
                 <td className={`${cell} font-semibold`}>{rate(row)}</td>
+                <td className={`${cell} font-semibold ${completeTone(row)}`}>{completeCell(row)}</td>
               </tr>
             );
           })}
@@ -157,10 +191,103 @@ export function SessionRecap({ rows, t }: { rows: RecapRow[]; t: Translator }) {
             <td className={cell}>{total.done}</td>
             <td className={cell}>{total.planned - total.done}</td>
             <td className={cell}>{rate(total)}</td>
+            <td className={`${cell} ${completeTone(total)}`}>{completeCell(total)}</td>
           </tr>
         </tfoot>
       </table>
     </div>
+  );
+}
+
+export type ResultRow = {
+  id: string;
+  groupId: string;
+  date: string;
+  circle: string;
+  cancelled: boolean;
+  result: SessionResult;
+};
+
+/**
+ * 1.6.2: « Faites » with the result of each session in one line, and a colour: green when every learner's answer is
+ * in, orange when some are missing, red when nothing is. An incomplete session opens its sheet (learners to complete
+ * first); a complete or cancelled one opens its synthesis.
+ */
+export function SessionResultList({
+  rows,
+  showCircle,
+  locale,
+  t,
+}: {
+  rows: ResultRow[];
+  showCircle: boolean;
+  locale: Locale;
+  t: Translator;
+}) {
+  const format = new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : "fr-MA", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  if (!rows.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{t("plan.noneDone")}</p>;
+  return (
+    <ul className="divide-y divide-border" data-testid="session-results">
+      {rows.map((row) => {
+        const tone = row.cancelled ? "cancelled" : resultTone(row.result);
+        const missing = missingCount(row.result);
+        const href =
+          tone === "complete" || tone === "cancelled"
+            ? `/sessions?group=${row.groupId}&date=${row.date}&view=synthese`
+            : `/sessions?group=${row.groupId}&date=${row.date}`;
+        const bar =
+          tone === "complete" ? "border-s-success" : tone === "partial" ? "border-s-warning" : tone === "none" ? "border-s-destructive" : "border-s-border";
+        const chip =
+          tone === "complete"
+            ? "bg-success/15 text-success"
+            : tone === "partial"
+              ? "bg-warning/15 text-warning"
+              : tone === "none"
+                ? "bg-destructive/10 text-destructive"
+                : "bg-muted text-muted-foreground";
+        const label =
+          tone === "complete"
+            ? t("result.complete")
+            : tone === "cancelled"
+              ? t("session.statusCancelled")
+              : t("result.missing", { n: missing });
+        return (
+          <li key={row.id}>
+            <Link
+              href={href}
+              className={`block border-s-4 px-3 py-1.5 hover:bg-muted ${bar}`}
+              data-testid="session-result"
+              data-tone={tone}
+            >
+              <span className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {format.format(new Date(`${row.date}T00:00:00Z`))}
+                  {showCircle ? ` · ${row.circle}` : ""}
+                </span>
+                <span className={`shrink-0 rounded-full px-2 text-[11px] leading-5 font-medium ${chip}`}>{label}</span>
+              </span>
+              {!row.cancelled ? (
+                <span className="block text-[11px] leading-4 text-muted-foreground sm:text-xs">
+                  {t("result.line", {
+                    members: row.result.members,
+                    present: row.result.present,
+                    absent: row.result.absent,
+                    new: row.result.newLearners,
+                    rev: row.result.revisionLearners,
+                    none: row.result.noRecitation,
+                  })}
+                </span>
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

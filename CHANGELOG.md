@@ -2,6 +2,13 @@
 
 ## À venir (1.6.2)
 
+- Résultat de chaque séance dans l’onglet Séances (liste « Faites ») : élèves, présents, absents, nouvelles mémorisations, révisions, « sans récitation », avec une couleur : vert « Complète », orange « N à compléter », rouge si rien n’est saisi. Filtre d’état « À compléter ».
+- Une séance est complète quand chaque élève du cercle ce jour-là a sa réponse : absent, ou présent avec au moins une récitation (nouveau ou révision, avec note), ou « présent, n’a pas récité ».
+- Fiche de séance : les élèves à compléter viennent en premier, une question à la fois : « Absent ? » puis « A récité ? ». Non → « présent, n’a pas récité » ; Oui → saisie de la récitation (nouveau ou révision, portion, note).
+- Récapitulatif direction : colonne « Complètes » (séances complètes / séances faites) et, sous chaque nom, présences, nouveaux et révisions du mois.
+- La liste « Faites » charge toutes les séances du mois choisi (plus de limite à 200).
+- **Migration à appliquer en production avant la mise en ligne :** `20261207010000_no_recitation.sql` (une colonne `no_recitation` sur `attendance_marks`).
+
 ## 1.6.1 — 7 décembre 2026
 
 - Page Séances, filtres en haut : mois, cercle, état (non enregistrée, vide, réalisée, annulée), appliqués dès le choix.

@@ -2,16 +2,21 @@ import { type AttendanceStatus } from "@/lib/core/attendance";
 import { asDate, asNumber, asText } from "@/lib/db/map";
 import { membershipOn } from "@/lib/membership";
 import { SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
+import { SESSION_RESULT_LATERAL, type SessionResult } from "@/lib/core/session-result";
 import { memorizedHizbs, nextNewPortion, parsePace, parseUnitDenom, portionHizbs, type AthmanPortion, type Pace, type Portion } from "@/modules/quran/evaluation";
 import { assessLevel } from "@/modules/quran/levels";
 import { priorCovering, parseAcquiredDirection, parseAcquiredHizbs } from "@/modules/quran/prior";
 import { mushafOf, read } from "./context";
 import { levelFacts, memorizedHizbCount, tierCatalog } from "./shared";
 
-export async function listSessionIndex() {
+/** Sessions list. 1.6.2: with a month (YYYY-MM), every session of that month (no row limit) and its result. */
+export async function listSessionIndex(month?: string) {
+  const byMonth = Boolean(month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month));
   return read(async (db) => {
     const rows = await db.query(
       `select s.id, s.session_date, s.group_id, s.cancelled_at,
+              r.members, r.present as r_present, r.absent as r_absent, r.new_learners, r.revision_learners,
+              r.no_recitation, r.complete,
               g.name, g.name_ar,
               p.full_name as teacher_name, p.full_name_ar as teacher_name_ar,
               (${SESSION_PRESENT_COUNT_SQL})::int as marks,
@@ -21,8 +26,11 @@ export async function listSessionIndex() {
        from class_sessions s
        join groups g on g.id = s.group_id
        left join profiles p on p.id = s.teacher_id
+       ${SESSION_RESULT_LATERAL}
+       ${byMonth ? "where s.session_date between $1::date and ($1::date + interval '1 month' - interval '1 day')::date" : ""}
        order by s.session_date desc
-       limit 200`,
+       ${byMonth ? "" : "limit 200"}`,
+      byMonth ? [`${month}-01`] : [],
     );
     return rows.map((row) => ({
       id: String(row.id),
@@ -37,6 +45,15 @@ export async function listSessionIndex() {
       present: asNumber(row.present),
       absent: asNumber(row.absent),
       marks: asNumber(row.marks),
+      result: {
+        members: asNumber(row.members),
+        present: asNumber(row.r_present),
+        absent: asNumber(row.r_absent),
+        newLearners: asNumber(row.new_learners),
+        revisionLearners: asNumber(row.revision_learners),
+        noRecitation: asNumber(row.no_recitation),
+        complete: asNumber(row.complete),
+      } satisfies SessionResult,
     }));
   });
 }
@@ -45,6 +62,7 @@ export type SheetLearner = {
   id: string;
   fullName: string;
   fullNameAr: string;
+  noRecitation: boolean;
   attendance: AttendanceStatus | null;
   pace: Pace;
   suggestion: AthmanPortion;
@@ -115,7 +133,7 @@ function intList(value: unknown): number[] | undefined {
 export async function sessionSheet(groupId: string, date: string) {
   return read(async (db) => {
     const learners = await db.query(
-      `select l.id, l.establishment_id, l.full_name, l.full_name_ar, l.pace_denominator, l.acquired_hizbs, l.acquired_direction, am.status as attendance,
+      `select l.id, l.establishment_id, l.full_name, l.full_name_ar, l.pace_denominator, l.acquired_hizbs, l.acquired_direction, am.status as attendance, coalesce(am.no_recitation, false) as no_recitation,
               gm.joined_on, gm.left_on
        from group_members gm
        join learners l on l.id = gm.learner_id
@@ -265,6 +283,7 @@ export async function sessionSheet(groupId: string, date: string) {
           fullName: String(row.full_name ?? ""),
           fullNameAr: String(row.full_name_ar),
           attendance: asText(row.attendance) as AttendanceStatus | null,
+          noRecitation: row.no_recitation === true,
           pace,
           suggestion: position.next,
           lastNew: position.last?.portion ?? null,
