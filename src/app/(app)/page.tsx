@@ -1,6 +1,5 @@
 import { ScrollIntoView } from "@/components/scroll-into-view";
 import Link from "next/link";
-import { BookOpen, CalendarDays, UserCheck, UserX } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { PageHeader, PrimaryLink } from "@/components/ui-bits";
 import { PortalHome } from "@/components/portal-home";
@@ -119,18 +118,13 @@ export default async function DashboardPage({
   const base = `/?month=${month.month}`;
   const circle = (row: { name: string; nameAr: string | null }) => displayName({ name: row.name, nameAr: row.nameAr }, ctx.locale);
   const head = "bg-primary text-primary-foreground";
-  const circleCols = [
-    { key: "dashboard.mSessions", Icon: CalendarDays },
-    { key: "dashboard.mPresences", Icon: UserCheck },
-    { key: "dashboard.mRecitations", Icon: BookOpen },
-    { key: "dashboard.mAbsences", Icon: UserX },
-  ];
+  const circleCols = ["dashboard.mSessions", "dashboard.mPresences", "dashboard.mRecitations", "dashboard.mAbsences"];
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change. */}
-      <PageHeader title={ctx.t("dashboard.title")} />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-6">
+      {/* Req-167.a: no « Enregistrer un paiement » here (it lives in Paiements); the month applies on change.
+          1.5.8: the visible title is now the h1 of the header's second row (app-frame), so none here. */}
       <MonthFilter label={ctx.t("dashboard.month")} value={month.month} max={ctx.today.iso.slice(0, 7)} />
-      <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4" data-testid="month-summary">
+      <section className="grid grid-cols-2 gap-1.5 sm:gap-2.5 lg:grid-cols-4" data-testid="month-summary">
         <StatCard
           label={ctx.t("dashboard.mSessions")}
           value={count(month.totals.sessions)}
@@ -340,21 +334,20 @@ export default async function DashboardPage({
         </section>
       ) : null}
       <section data-testid="month-circles">
-        <h2 className="mb-3">{ctx.t("dashboard.circles")}</h2>
+        <h2 className="mb-2 sm:mb-3">{ctx.t("dashboard.circles")}</h2>
         {month.circles.length === 0 ? (
           <p className="text-sm text-muted-foreground">{ctx.t("dashboard.noCircles")}</p>
         ) : (
-          // 1.5.7: on a phone the table fits the width (no forced min-width): short rows, icon headers on the
-          // coloured header row, the circle name cut with « … », and a one-line legend under the table.
+          // 1.5.7: on a phone the table fits the width (no forced min-width): short rows and the circle name cut
+          // with « … ». 1.5.8: the column names are written out (no icons, no legend), the name column is narrower.
           <div className="overflow-x-auto rounded-lg border border-border bg-card">
             <Table className="w-full table-fixed text-xs sm:table-auto sm:text-sm" data-testid="month-circles-table">
               <TableHeader>
                 <TableRow className={head}>
-                  <TableHead className="px-2 py-1.5 text-start font-medium sm:px-3 sm:py-2">{ctx.t("dashboard.circleCol")}</TableHead>
-                  {circleCols.map((col) => (
-                    <TableHead key={col.key} className="w-11 px-1 py-1.5 text-center font-medium sm:w-auto sm:px-3 sm:py-2 sm:text-end">
-                      <col.Icon className="mx-auto size-4 sm:hidden" aria-label={ctx.t(col.key)} />
-                      <span className="hidden sm:inline">{ctx.t(col.key)}</span>
+                  <TableHead className="w-24 px-2 py-1.5 text-start font-medium sm:w-auto sm:px-3 sm:py-2">{ctx.t("dashboard.circleCol")}</TableHead>
+                  {circleCols.map((key) => (
+                    <TableHead key={key} className="px-0.5 py-1.5 text-center text-[11px] leading-tight font-medium break-words sm:px-3 sm:py-2 sm:text-end sm:text-sm">
+                      {ctx.t(key)}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -382,14 +375,6 @@ export default async function DashboardPage({
                 </TableRow>
               </TableBody>
             </Table>
-            <p className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border px-2 py-1.5 text-xs text-muted-foreground sm:hidden">
-              {circleCols.map((col) => (
-                <span key={col.key} className="inline-flex items-center gap-1">
-                  <col.Icon className="size-3.5" aria-hidden="true" />
-                  {ctx.t(col.key)}
-                </span>
-              ))}
-            </p>
           </div>
         )}
       </section>

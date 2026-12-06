@@ -1043,6 +1043,7 @@
     "circle16": "16 seizièmes"
   },
   "chrome": {
+    "language": "Langue",
     "palette": "Palette de couleurs",
     "paletteBlue": "Bleu",
     "paletteGraphite": "Noir et gris",

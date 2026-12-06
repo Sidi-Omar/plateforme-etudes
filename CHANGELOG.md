@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.5.8 — 7 décembre 2026
+
+- Accueil compact (fait par Claude sur claude.ai, d’après `MISSION-accueil-compact.md`) : toute la page d’accueil tient sur un écran de téléphone.
+- En-tête : la langue (FR / ع) et les couleurs passent dans le menu du compte ; sur téléphone, le bouton du compte montre l’initiale et le rôle.
+- Le titre « Tableau de bord » remonte dans la 2ᵉ ligne de l’en-tête, à côté de Retour / Page parente (directeur et professeur).
+- Mois sur une ligne, cartes de chiffres plus petites sur téléphone, tableau des cercles avec les noms de colonnes en texte (plus d’icônes ni de légende).
+- Aucune migration de base.
+
 ## 1.5.7 — 7 décembre 2026
 
 - Tableau de bord, tableau « Cercles » sur téléphone : il tient dans la largeur de l’écran (plus de largeur minimale forcée ni de défilement de côté). Lignes moins hautes, titres de colonnes en icônes sur l’en-tête à la couleur de la palette, nom du cercle coupé avec « … », légende des icônes sous le tableau. Ordinateur inchangé.

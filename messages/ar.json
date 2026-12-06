@@ -1043,6 +1043,7 @@
     "circle16": "16 نصف ثمن"
   },
   "chrome": {
+    "language": "اللغة",
     "palette": "لوحة الألوان",
     "paletteBlue": "أزرق",
     "paletteGraphite": "أسود ورمادي",

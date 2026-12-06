@@ -6,9 +6,9 @@ import { useEffect } from "react";
 import { ArrowLeft, CornerUpLeft } from "lucide-react";
 import { hasInAppPrevious, parentHref, recordAppPath, shouldUseHistoryBack } from "@/lib/parent-path";
 
-// 1.2.5: the two buttons open the second header row; on a phone only their icons show (the label stays for screen readers).
+// 1.5.8: 36 px on a phone, 44 px from sm up. 1.2.5: the two buttons open the second header row; on a phone only their icons show (the label stays for screen readers).
 const BUTTON =
-  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:px-3";
+  "inline-flex min-h-9 min-w-9 shrink-0 sm:min-h-11 sm:min-w-11 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:px-3";
 
 export function NavBack({ backLabel, parentLabel }: { backLabel: string; parentLabel: string }) {
   const router = useRouter();

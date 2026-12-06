@@ -30,8 +30,9 @@ import type { Profile } from "@/lib/types";
 import { Button } from "./ui/button";
 import { NavBack } from "./nav-back";
 import { BreadcrumbProvider, useBreadcrumbTitle } from "./breadcrumb-current";
-import { PaletteSwitch } from "./palette-switch";
+import { PaletteChoices } from "./palette-switch";
 import { useDismiss } from "@/lib/use-dismiss";
+import { useI18n } from "@/lib/i18n/provider";
 import { personInitials } from "@/lib/initials";
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
@@ -130,6 +131,8 @@ export function AppFrame({
 
   const parts = pathname.split("/").filter(Boolean);
   const section = parts[0] ? links.find((link) => link.href === `/${parts[0]}`) : undefined;
+  // 1.5.8: on the staff home the page title lives in the second header row (title on one side, back buttons on the other).
+  const homeTitle = pathname === "/" && (person.role === "center_admin" || person.role === "teacher") ? homeLabel : null;
 
   const nav = (compact: boolean) =>
     links.map((link) => {
@@ -189,18 +192,21 @@ export function AppFrame({
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 ms-auto" data-testid="header-tools">
-              <PaletteSwitch />
-              <LocaleSwitch />
               <AccountMenu who={who} person={person} accountLabel={accountLabel} accountHref={accountHref} logoutLabel={logoutLabel} />
             </div>
           </div>
           {pathname === "/sessions/learner" ? null : (
-            <div className="flex min-h-10 items-center gap-2 bg-muted px-3 py-1 sm:min-h-12 sm:py-1.5 sm:gap-3 sm:px-5" data-testid="header-nav">
+            <div className="flex min-h-11 items-center gap-2 bg-muted px-3 py-1 sm:min-h-12 sm:py-1.5 sm:gap-3 sm:px-5" data-testid="header-nav">
+              {homeTitle ? (
+                <h1 className="min-w-0 flex-1 truncate text-base leading-tight font-semibold sm:text-xl" data-testid="page-title">
+                  {homeTitle}
+                </h1>
+              ) : null}
               <Suspense fallback={null}>
                 <NavBack backLabel={backLabel} parentLabel={parentLabel} />
               </Suspense>
               {/* Req-167.a: on the home page the lone « Tableau de bord » crumb would repeat the page title. */}
-              <AppBreadcrumbs homeLabel={homeLabel} section={section} crumbLabel={crumbLabel} pathname={pathname} />
+              {homeTitle ? null : <AppBreadcrumbs homeLabel={homeLabel} section={section} crumbLabel={crumbLabel} pathname={pathname} />}
             </div>
           )}
         </header>
@@ -292,6 +298,7 @@ function AccountMenu({
   accountHref: string;
   logoutLabel: string;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useDismiss(open, () => setOpen(false));
   const badge = ROLE_BADGE[person.role] ?? "bg-muted text-muted-foreground";
@@ -315,14 +322,14 @@ function AccountMenu({
         >
           {initial}
         </span>
-        {/* On a phone only the initial shows; name and role stay for screen readers and tests. */}
-        <span className="flex min-w-0 flex-col leading-tight max-sm:sr-only">
-          <span className="max-w-40 truncate text-sm font-semibold" data-testid="account-name">{person.name}</span>
+        {/* 1.5.8: on a phone the role shows next to the initial; the name stays for screen readers and tests. */}
+        <span className="flex min-w-0 flex-col leading-tight max-sm:pe-2">
+          <span className="max-w-40 truncate text-sm font-semibold max-sm:sr-only" data-testid="account-name">{person.name}</span>
           <span className={`mt-0.5 w-fit rounded-full px-2 py-px text-xs font-medium ${badge}`} data-testid="account-role">{person.roleLabel}</span>
         </span>
       </button>
       {open ? (
-        <div role="menu" data-testid="account-menu" className="absolute end-0 z-30 mt-1 grid min-w-60 max-w-[calc(100vw-1.5rem)] gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-md">
+        <div role="menu" data-testid="account-menu" className="absolute end-0 z-30 mt-1 grid min-w-64 max-w-[calc(100vw-1.5rem)] gap-3 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-md">
           <div className="flex items-center gap-3">
             <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground" aria-hidden>
               {initial}
@@ -331,6 +338,14 @@ function AccountMenu({
               <p className="font-semibold break-words text-primary">{person.name}</p>
               <p className={`mt-0.5 w-fit rounded-full px-2 py-px text-xs font-medium ${badge}`}>{person.roleLabel}</p>
             </div>
+          </div>
+          <div className="grid gap-1.5" data-testid="account-language">
+            <p className="text-xs font-medium text-muted-foreground">{t("chrome.language")}</p>
+            <LocaleSwitch />
+          </div>
+          <div className="grid gap-1.5" data-testid="account-palette">
+            <p className="text-xs font-medium text-muted-foreground">{t("chrome.palette")}</p>
+            <PaletteChoices />
           </div>
           <form action={logout}>
             <Button type="submit" variant="secondary">

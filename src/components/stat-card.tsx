@@ -44,21 +44,21 @@ export function StatCard({
   const colors = TONES[tone];
   const body = (
     <div
-      className={`flex h-full min-w-0 items-center gap-2.5 rounded-2xl p-3 max-sm:gap-2 max-sm:rounded-xl max-sm:p-2 shadow-sm ${href ? "transition-[filter] hover:brightness-[0.97]" : ""}`}
+      className={`flex h-full min-w-0 items-center gap-2.5 rounded-2xl p-3 max-sm:gap-1.5 max-sm:rounded-xl max-sm:px-2 max-sm:py-1.5 shadow-sm ${href ? "transition-[filter] hover:brightness-[0.97]" : ""}`}
       style={{ background: colors.bg }}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card max-sm:size-8 max-sm:rounded-lg [&>svg]:max-sm:size-[18px]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card max-sm:size-7 max-sm:rounded-lg [&>svg]:max-sm:size-4">
         <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {ICON_PATHS[icon]}
         </svg>
       </span>
       <span className="min-w-0">
-        <span className="block text-xl leading-tight font-bold max-sm:text-lg break-words" style={{ color: colors.ink }} data-testid={testId}>
+        <span className="block text-xl leading-tight font-bold max-sm:text-base break-words" style={{ color: colors.ink }} data-testid={testId}>
           {value}
         </span>
-        <span className="block text-[13px] leading-tight text-muted-foreground max-sm:text-xs">{label}</span>
+        <span className="block text-[13px] leading-tight text-muted-foreground max-sm:inline max-sm:text-[11px]">{label}</span>
         {detail ? (
-          <span className="mt-0.5 block text-[12px] leading-tight font-medium" style={{ color: colors.ink }} data-testid={testId ? `${testId}-detail` : undefined}>
+          <span className="mt-0.5 block text-[12px] leading-tight font-medium max-sm:mt-0 max-sm:ms-1 max-sm:inline max-sm:text-[11px]" style={{ color: colors.ink }} data-testid={testId ? `${testId}-detail` : undefined}>
             {detail}
           </span>
         ) : null}

@@ -32,17 +32,12 @@ function Swatch({ palette, className }: { palette?: Palette; className?: string 
   );
 }
 
-export function PaletteSwitch() {
-  const { t } = useI18n();
+function usePalette() {
   const [palette, setPalette] = useState<Palette>("blue");
-  const [open, setOpen] = useState(false);
-  const root = useDismiss(open, () => setOpen(false));
-
   useEffect(() => {
     const stored = window.localStorage.getItem(PALETTE_KEY);
     if (isPalette(stored)) setPalette(stored);
   }, []);
-
   function choose(value: Palette) {
     setPalette(value);
     document.documentElement.dataset.palette = value;
@@ -51,6 +46,46 @@ export function PaletteSwitch() {
     } catch {
       // Private mode: the choice simply lasts for this page.
     }
+  }
+  return { palette, choose };
+}
+
+/** 1.5.8: the palettes as a row of swatches, inside the account menu (the header button is gone). */
+export function PaletteChoices() {
+  const { t } = useI18n();
+  const { palette, choose } = usePalette();
+  return (
+    <div role="group" aria-label={t("chrome.palette")} className="flex flex-wrap gap-1.5" data-testid="palette-choices">
+      {PALETTES.map((value) => (
+        <button
+          key={value}
+          type="button"
+          role="menuitemradio"
+          aria-checked={palette === value}
+          aria-label={t(LABEL_KEYS[value])}
+          title={t(LABEL_KEYS[value])}
+          data-testid={`palette-${value}`}
+          className={cn(
+            "inline-flex size-9 items-center justify-center rounded-md border bg-card transition-colors hover:bg-muted",
+            palette === value ? "border-primary ring-2 ring-primary/40" : "border-border",
+          )}
+          onClick={() => choose(value)}
+        >
+          <Swatch palette={value} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function PaletteSwitch() {
+  const { t } = useI18n();
+  const { palette, choose: pick } = usePalette();
+  const [open, setOpen] = useState(false);
+  const root = useDismiss(open, () => setOpen(false));
+
+  function choose(value: Palette) {
+    pick(value);
     setOpen(false);
   }
 
