@@ -5,7 +5,17 @@ import { PageHeader, PrimaryLink } from "@/components/ui-bits";
 import { PortalHome } from "@/components/portal-home";
 import { formatDate, formatMad } from "@/lib/core/dates";
 import { displayName } from "@/lib/names";
-import { canManage, dashboardData, homeRevisionTotals, listEstablishments, monthDashboard, portalCards, requireProfile } from "@/server/queries";
+import {
+  canManage,
+  dashboardData,
+  homeRevisionTotals,
+  listEstablishments,
+  monthDashboard,
+  portalCards,
+  proposedSessionsFor,
+  requireProfile,
+} from "@/server/queries";
+import { ProposedSessions } from "@/components/proposed-sessions";
 import { CenterFilter } from "@/components/center-filter";
 import { MonthFilter } from "@/components/month-filter";
 import { formatRecitation, recitationGrade } from "@/modules/quran/format";
@@ -106,6 +116,8 @@ export default async function DashboardPage({
     manage ? dashboardData() : Promise.resolve(null),
     teacher ? homeRevisionTotals(homeFrom, ctx.today.iso) : Promise.resolve(null),
   ]);
+  // 1.6.0: sessions to regularise for the month shown (director and teacher only; null for other roles).
+  const proposed = await proposedSessionsFor(month.month, ctx.today.iso);
   const tag = ctx.locale === "ar" ? "ar-MA" : "fr-MA";
   const count = (n: number) => n.toLocaleString(tag);
   const [year, mon] = month.month.split("-").map(Number);
@@ -167,6 +179,7 @@ export default async function DashboardPage({
         ) : null}
         {money ? <StatCard label={ctx.t("dashboard.unpaid")} value={formatMad(money.unpaid, ctx.locale)} href="/payments" tone="red" icon="wallet" /> : null}
       </section>
+      {proposed ? <ProposedSessions data={proposed} locale={ctx.locale} t={ctx.t} /> : null}
       {showSessions ? (
         <section id="sessions-list" data-testid="sessions-list" className="scroll-mt-44">
           <ScrollIntoView />

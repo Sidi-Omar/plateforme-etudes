@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.0 — 7 décembre 2026
+
+- Accueil (directeur et professeur) : nouveau bloc « Séances à enregistrer » (`MISSION-seances-proposees.md`). Pour le mois choisi, jusqu’à aujourd’hui, chaque date prévue par l’horaire d’un cercle actif qui n’a pas de séance (« Non enregistrée ») ou une séance vide (« Vide ») est listée, groupée par cercle. Jours de repos et dates fermées exclus, rien avant la création du cercle, aucune date future.
+- Toute la ligne ouvre la fiche de séance de ce cercle à cette date (rien n’est créé avant l’enregistrement). Date seule, sans l’heure.
+- Les cercles sans horaire sont signalés dans une note sous le bloc.
+- Aucune migration de base.
+
 ## 1.5.9 — 7 décembre 2026
 
 - En-tête, 2ᵉ ligne : sur toutes les pages, le titre ou le fil d’Ariane est au début et les boutons Retour / Page parente à l’extrémité (comme sur l’accueil depuis 1.5.8), même sans fil d’Ariane.

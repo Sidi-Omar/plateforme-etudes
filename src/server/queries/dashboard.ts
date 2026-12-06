@@ -4,7 +4,9 @@ import { withUser } from "@/lib/db/client";
 import { asDate, asNumber, asText, asTime } from "@/lib/db/map";
 import { monthBounds } from "@/lib/month";
 import { MONTH_CIRCLES_SQL } from "@/lib/core/dashboard-sql";
-import { averagePresence, SESSION_ABSENT_COUNT_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
+import { averagePresence, SESSION_ABSENT_COUNT_SQL, SESSION_HELD_SQL, SESSION_PRESENT_COUNT_SQL } from "@/lib/core/presence";
+import { proposedSessions } from "@/lib/core/proposed-sessions";
+import { parseWeekdays } from "@/lib/schedule";
 import { portionHizbs, sixteenthSet } from "@/modules/quran/evaluation";
 import { hizbBoard } from "@/modules/quran/board";
 import { addedSixteenths, currentAbsenceStreak, strugglingFlags, type FollowFact } from "@/modules/quran/follow";
@@ -409,6 +411,68 @@ export async function dashboardData() {
         present: asNumber(row.present),
         recitations: asNumber(row.recitations),
       })),
+    };
+  });
+}
+
+/**
+ * 1.6.0: sessions to regularise on the home page, for the director (every active circle of the centre) and the
+ * teacher (their circles): RLS on groups already gives each one exactly these circles. See lib/core/proposed-sessions.
+ */
+export async function proposedSessionsFor(month: string, today: string) {
+  const ctx = await requireProfile();
+  if (ctx.profile.role !== "center_admin" && ctx.profile.role !== "teacher") return null;
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
+  const first = `${month}-01`;
+  return withUser(ctx.session.userId, async (db) => {
+    const groups = await db.query(
+      `select g.id, g.name, g.name_ar, g.establishment_id, g.created_at::date as created_on,
+              coalesce(c.rest_weekdays, '{0}'::smallint[]) as rest,
+              coalesce((select array_agg(distinct s.weekday) from group_slots s where s.group_id = g.id), '{}'::int[]) as weekdays
+       from groups g
+       left join center_config c on c.establishment_id = g.establishment_id
+       where g.active
+       order by coalesce(g.name_ar, g.name)`,
+    );
+    if (!groups.length) return { total: 0, circles: [], withoutSchedule: [] };
+    const ids = groups.map((row) => String(row.id));
+    const restRows = await db.query(
+      `select establishment_id, on_date from center_rest_dates
+       where on_date between $1::date and ($1::date + interval '1 month')::date`,
+      [first],
+    );
+    const sessions = await db.query(
+      `select s.group_id, s.session_date, s.cancelled_at is not null as cancelled, ${SESSION_HELD_SQL} as held
+       from class_sessions s
+       where s.group_id = any($1::uuid[]) and s.session_date between $2::date and ($2::date + interval '1 month')::date`,
+      [ids, first],
+    );
+    const restDatesOf = (establishmentId: string) =>
+      restRows.filter((row) => String(row.establishment_id) === establishmentId).map((row) => asDate(row.on_date) ?? "");
+    const result = proposedSessions({
+      month,
+      today,
+      circles: groups.map((row) => ({
+        id: String(row.id),
+        createdOn: asDate(row.created_on) ?? first,
+        weekdays: parseWeekdays((row.weekdays as unknown[]) ?? []),
+        restWeekdays: parseWeekdays((row.rest as unknown[]) ?? []),
+        restDates: restDatesOf(String(row.establishment_id)),
+      })),
+      sessions: sessions.map((row) => ({
+        groupId: String(row.group_id),
+        date: asDate(row.session_date) ?? "",
+        held: Boolean(row.held),
+        cancelled: Boolean(row.cancelled),
+      })),
+    });
+    const named = (row: Record<string, unknown>) => ({ id: String(row.id), name: String(row.name ?? ""), nameAr: asText(row.name_ar) });
+    return {
+      total: result.total,
+      circles: groups
+        .filter((row) => result.byCircle.has(String(row.id)))
+        .map((row) => ({ ...named(row), lines: result.byCircle.get(String(row.id)) ?? [] })),
+      withoutSchedule: groups.filter((row) => result.withoutSchedule.includes(String(row.id))).map(named),
     };
   });
 }

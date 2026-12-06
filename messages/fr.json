@@ -1042,6 +1042,14 @@
     "circle8": "8 huitièmes",
     "circle16": "16 seizièmes"
   },
+  "proposed": {
+    "title": "Séances à enregistrer",
+    "missing": "Non enregistrée",
+    "empty": "Vide",
+    "record": "Enregistrer",
+    "allDone": "Toutes les séances du mois sont enregistrées",
+    "noSchedule": "Sans horaire, rien n’est proposé : {names}"
+  },
   "chrome": {
     "language": "Langue",
     "palette": "Palette de couleurs",
