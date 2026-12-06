@@ -1,6 +1,8 @@
 # Journal des versions
 
-## À venir (prochaine mise en ligne)
+## À venir (1.6.2)
+
+## 1.6.1 — 7 décembre 2026
 
 - Page Séances, filtres en haut : mois, cercle, état (non enregistrée, vide, réalisée, annulée), appliqués dès le choix.
 - Professeur : liste « Pas faites » ouverte par défaut (dates prévues par l’horaire d’un cercle actif sans séance ou avec une séance vide, du 1er du mois à aujourd’hui ; toute la ligne ouvre la fiche, rien n’est créé avant l’enregistrement), puis liste pliable « Faites » (séances réalisées ou annulées du mois).
