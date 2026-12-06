@@ -16,6 +16,8 @@ type MapCell = {
   covered?: number;
   shownDone?: number;
   shownParts?: number;
+  /** 1.6.4: sixteenths revised within the delay on a due hizb (« révision en cours »). */
+  revised?: number;
 };
 
 function fractionOf(cell: MapCell): string | null {
@@ -46,7 +48,14 @@ export function HizbMap<T extends MapCell>({
   return (
     <div data-testid="hizb-map" className="grid grid-cols-6 gap-1 sm:grid-cols-10">
       {cells.map((cell) => {
-        const tone = TONE[cell.tone] ?? TONE.empty;
+        const base = TONE[cell.tone] ?? TONE.empty;
+        const tone =
+          cell.tone === "due" && cell.revised
+            ? {
+                ...base,
+                background: `linear-gradient(to top, var(--success) ${Math.round((cell.revised / 16) * 100)}%, var(--due) ${Math.round((cell.revised / 16) * 100)}%)`,
+              }
+            : base;
         const fraction = fractionOf(cell);
         const pressed = Boolean(onToggle && selected?.includes(cell.number));
         const className = pressed
@@ -56,6 +65,9 @@ export function HizbMap<T extends MapCell>({
           <>
             <span>{cell.number}</span>
             {fraction ? <span className="text-xs font-medium leading-none">{fraction}</span> : null}
+            {!fraction && cell.tone === "due" && cell.revised ? (
+              <span className="text-[10px] font-medium leading-none" data-testid="hizb-revised">{cell.revised}/16</span>
+            ) : null}
           </>
         );
         if (onToggle) {

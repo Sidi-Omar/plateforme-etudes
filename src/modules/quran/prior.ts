@@ -1,5 +1,7 @@
 import type { Covering, HizbCell } from "./board";
-import { portionHizbs, type Portion } from "./evaluation";
+import { portionHizbs, sixteenthSet, type Portion } from "./evaluation";
+import type { Mushaf } from "./progress";
+import { sixteenthsFromVerses } from "./verse-cover";
 import { daysBefore } from "./follow";
 
 export type AcquiredDirection = "asc" | "desc";
@@ -40,23 +42,70 @@ export function suggestedKind(acquiredCount: number): "new" | "revision" {
 
 export type ProgressTone = HizbCell["tone"] | "due";
 
-/** An acquired hizb whose last revision (or recitation) is older than the delay becomes due. */
+type ActivityRow = { on: string; kind?: string; cancelled?: boolean; portion: Portion };
+
+/**
+ * 1.6.4: sixteenths of each hizb recited or revised within the window [from, to] (cancelled rows and exams left out).
+ * Verse portions count through the mushaf when it is given.
+ */
+export function revisedSixteenthsByHizb(rows: ActivityRow[], from: string, to: string, mushaf?: Mushaf): Map<number, number> {
+  const units = new Set<number>();
+  const verses: Covering[] = [];
+  for (const row of rows) {
+    if (row.cancelled || row.kind === "exam" || row.on < from || row.on > to) continue;
+    if (row.portion.mode === "athman") for (const unit of sixteenthSet(row.portion)) units.add(unit);
+    else if (row.portion.mode === "verse") verses.push({ kind: "new", validates: true, portion: row.portion });
+  }
+  for (const unit of sixteenthsFromVerses(verses, mushaf)) units.add(unit);
+  const byHizb = new Map<number, number>();
+  for (const unit of units) {
+    const hizb = Math.floor((unit - 1) / 16) + 1;
+    byHizb.set(hizb, (byHizb.get(hizb) ?? 0) + 1);
+  }
+  return byHizb;
+}
+
+/**
+ * An acquired hizb whose last revision (or recitation) is older than the delay becomes due.
+ * 1.6.4: with the history, an acquired hizb stays acquired only when all of it (16/16) was recited or revised within
+ * the delay. Partly revised, it stays due and carries `revised` (sixteenths done, 1–15): the map fills that part of
+ * the cell, « révision en cours ». The lists keep counting it as to revise.
+ */
 export function applyRevisionAlert(
   cells: HizbCell[],
   lastActivity: Map<number, string>,
   today: string,
   staleDays: number,
-): (Omit<HizbCell, "tone"> & { tone: ProgressTone })[] {
+  history?: ActivityRow[],
+  mushaf?: Mushaf,
+): (Omit<HizbCell, "tone"> & { tone: ProgressTone; revised?: number })[] {
   const days = Number.isInteger(staleDays) && staleDays >= 1 ? staleDays : 30;
   const cutoff = daysBefore(today, days);
+  const revised = history ? revisedSixteenthsByHizb(history, cutoff, today, mushaf) : null;
   return cells.map((cell) => {
     if (cell.tone !== "acquired") return cell;
+    if (revised) {
+      const done = Math.min(16, revised.get(cell.number) ?? 0);
+      if (done >= 16) return cell;
+      return done > 0 ? { ...cell, tone: "due" as const, revised: done } : { ...cell, tone: "due" as const };
+    }
     const last = lastActivity.get(cell.number);
     if (!last || last < cutoff) return { ...cell, tone: "due" as const };
     return cell;
   });
 }
 
+/** 1.6.4: colour of a map cell; a due hizb partly revised is filled from the bottom with the acquired colour. */
+export function hizbCellBackground(cell: { tone: string; revised?: number }): string {
+  if (cell.tone === "due" && cell.revised) {
+    const part = Math.round((cell.revised / 16) * 100);
+    return `linear-gradient(to top, var(--success) ${part}%, var(--due) ${part}%)`;
+  }
+  if (cell.tone === "due") return "var(--due)";
+  if (cell.tone === "acquired" || cell.tone === "fresh") return "var(--success)";
+  if (cell.tone === "started") return "var(--started)";
+  return "var(--border)";
+}
 
 /** Latest recitation or revision date per hizb. */
 export function lastActivityByHizb(

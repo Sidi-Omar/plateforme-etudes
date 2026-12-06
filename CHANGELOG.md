@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.4 — 7 décembre 2026
+
+- Carte des 60 hizbs : un hizb acquis (déclaré à l’inscription ou mémorisé) ne repasse en vert « acquis » que s’il a été révisé **en entier** dans le délai de révision. Avant, la révision d’une seule partie suffisait à le remettre en vert.
+- Révisé en partie, il reste « à réviser » et la case se remplit de vert depuis le bas, à hauteur de la partie révisée (« révision en cours », par exemple 4/16). Nouvelle entrée dans la légende.
+- Les listes et compteurs « à réviser » (fiche, suivi, statistiques, page famille) comptent ce hizb comme à réviser, comme la carte.
+- Aucune migration de base.
+
 ## 1.6.3 — 7 décembre 2026
 
 - Accueil (page de suivi), carte « Séances » : sous le nombre de séances du mois, un indicateur « N à compléter » (séances faites dont toutes les réponses ne sont pas saisies). Les complètes ne sont pas affichées, elles se déduisent. Rien n’apparaît quand tout est complet.

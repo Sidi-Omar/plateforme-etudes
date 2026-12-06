@@ -4,6 +4,7 @@ import { averageAppreciation, formatAverageNumber, shortDayLabel } from "@/lib/c
 import type { Locale } from "@/lib/i18n/types";
 import type { Translator } from "@/lib/i18n/translate";
 import { formatHizbPosition } from "@/modules/quran/format";
+import { hizbCellBackground } from "@/modules/quran/prior";
 import type { HomeProgress } from "@/server/queries/home-progress";
 import { AppreciationChart } from "./stats-charts";
 import { StatCard } from "./stat-card";
@@ -108,9 +109,10 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
             <div
               key={hizb.number}
               data-tone={hizb.tone}
+              data-revised={hizb.revised || undefined}
               className="relative flex h-9 items-center justify-center rounded text-xs font-semibold"
               style={{
-                background: hizb.tone === "due" ? "var(--due)" : hizb.tone === "acquired" ? "var(--success)" : hizb.tone === "started" ? "var(--started)" : "var(--border)",
+                background: hizbCellBackground(hizb),
                 color: hizb.tone === "due" || hizb.tone === "acquired" ? "var(--success-foreground)" : "var(--primary)",
               }}
             >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hizbBoard } from "./board";
-import { applyRevisionAlert, priorCovering, priorHizbs, suggestedKind } from "./prior";
+import { applyRevisionAlert, hizbCellBackground, priorCovering, priorHizbs, suggestedKind } from "./prior";
 
 describe("prior acquired hizbs (Req-11.2)", () => {
   it("counts from 60 down by default, or from 1 up", () => {
@@ -33,6 +33,24 @@ describe("revision alert on the map (Req-11.1)", () => {
     expect(marked[0].tone).toBe("due");
     expect(applyRevisionAlert(cells, new Map([[1, "2026-11-20"]]), "2026-11-30", 30)[0].tone).toBe("acquired");
     expect(applyRevisionAlert(cells, new Map(), "2026-11-30", 30)[0].tone).toBe("due");
+  });
+
+  it("1.6.4: a hizb declared at enrolment and partly revised stays due, with the part revised", () => {
+    const cells = hizbBoard(priorCovering(1, "desc"), 8);
+    const half = [{ on: "2026-11-20", kind: "revision", portion: { mode: "athman" as const, denominator: 2 as const, start: 119, end: 119 } }];
+    const last = new Map<number, string>([[60, "2026-11-20"]]);
+    const partly = applyRevisionAlert(cells, last, "2026-11-30", 30, half)[59];
+    expect(partly.tone).toBe("due");
+    expect(partly.revised).toBe(8);
+    expect(hizbCellBackground(partly)).toContain("linear-gradient");
+    // The other half later, still within the delay: whole hizb revised → acquired.
+    const whole = [...half, { on: "2026-11-25", kind: "revision", portion: { mode: "athman" as const, denominator: 2 as const, start: 120, end: 120 } }];
+    expect(applyRevisionAlert(cells, last, "2026-11-30", 30, whole)[59].tone).toBe("acquired");
+    // A revision older than the delay does not count.
+    const old = [{ on: "2026-09-01", kind: "revision", portion: { mode: "athman" as const, denominator: 1 as const, start: 60, end: 60 } }];
+    const stale = applyRevisionAlert(cells, last, "2026-11-30", 30, old)[59];
+    expect(stale.tone).toBe("due");
+    expect(stale.revised).toBeUndefined();
   });
 });
 

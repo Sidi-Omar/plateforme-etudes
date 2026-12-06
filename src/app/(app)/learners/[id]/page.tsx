@@ -16,7 +16,7 @@ import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
 import { allowedTabs, resolveTab } from "@/lib/views";
 import { hizbBoard } from "@/modules/quran/board";
-import { applyRevisionAlert, lastActivityByHizb } from "@/modules/quran/prior";
+import { applyRevisionAlert, hizbCellBackground, lastActivityByHizb } from "@/modules/quran/prior";
 import { revisionDelayDays } from "@/server/center-config";
 import { formatHizbPosition } from "@/modules/quran/format";
 import { formatHomeRevisionRange, groupHomeRevisions } from "@/modules/quran/home-revision";
@@ -103,7 +103,7 @@ export default async function LearnerPage({
   const rawBoard = tab === "profil" || tab === "progress" || tab === "stats" ? hizbBoard(covering, learner.paceDenominator, mushaf ?? undefined) : [];
   const delayDays = (tab === "profil" || tab === "progress" || tab === "stats") && learner.establishmentId ? await revisionDelayDays(learner.establishmentId) : 30;
   const board = rawBoard.length
-    ? applyRevisionAlert(rawBoard, lastActivityByHizb(recitations), ctx.today.iso, delayDays)
+    ? applyRevisionAlert(rawBoard, lastActivityByHizb(recitations), ctx.today.iso, delayDays, recitations, mushaf ?? undefined)
     : [];
   const guarded = needsGuardian(learner.kind, learner.birthDate ?? "", ctx.today.iso);
   const acquired = board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").length;
@@ -349,9 +349,11 @@ export default async function LearnerPage({
               <div
                 key={hizb.number}
                 data-tone={hizb.tone}
+                data-revised={"revised" in hizb && hizb.revised ? hizb.revised : undefined}
+                title={"revised" in hizb && hizb.revised ? ctx.t("advance.revising", { n: hizb.revised }) : undefined}
                 className="relative flex h-9 items-center justify-center rounded text-xs font-semibold"
                 style={{
-                  background: hizb.tone === "due" ? "var(--due)" : hizb.tone === "acquired" ? "var(--success)" : hizb.tone === "started" ? "var(--started)" : "var(--border)",
+                  background: hizbCellBackground(hizb),
                   color: hizb.tone === "due" || hizb.tone === "acquired" ? "var(--success-foreground)" : "var(--primary)",
                 }}
               >

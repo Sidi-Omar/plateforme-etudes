@@ -20,6 +20,8 @@ const SWATCHES = [
   { key: "advance.started", color: "var(--started)" },
   { key: "advance.acquired", color: "var(--success)" },
   { key: "advance.due", color: "var(--due)" },
+  // 1.6.4: a due hizb partly revised within the delay.
+  { key: "advance.revisingLegend", color: "linear-gradient(to top, var(--success) 50%, var(--due) 50%)" },
 ] as const;
 
 export function HomeMapLegend({ t }: { t: (key: string) => string }) {

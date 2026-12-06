@@ -372,7 +372,9 @@
     "previous": "Précédent",
     "next": "Suivant",
     "previousLearner": "Étudiant précédent : {name}",
-    "nextLearner": "Étudiant suivant : {name}"
+    "nextLearner": "Étudiant suivant : {name}",
+    "revising": "Révision en cours : {n}/16 révisés",
+    "revisingLegend": "Révision en cours"
   },
   "report": {
     "open": "Bilan de la période",

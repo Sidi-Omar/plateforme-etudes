@@ -90,7 +90,7 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
     ];
     const cells = hizbBoard(covering, parsePace(data.pace_denominator), mushaf);
     const delay = Number(data.revision_delay_days);
-    const board = applyRevisionAlert(cells, lastActivityByHizb(recitations), today, Number.isInteger(delay) && delay >= 1 ? delay : 30);
+    const board = applyRevisionAlert(cells, lastActivityByHizb(recitations), today, Number.isInteger(delay) && delay >= 1 ? delay : 30, recitations, mushaf);
     const homeDays: Record<number, number> = {};
     for (const [hizb, days] of Object.entries((data.home_days as Record<string, unknown> | undefined) ?? {})) {
       const n = Number(hizb);

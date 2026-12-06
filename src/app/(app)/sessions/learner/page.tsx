@@ -48,6 +48,8 @@ export default async function LearnerAdvancePage({
     lastActivityByHizb(row.recitations),
     date,
     delayDays,
+    row.recitations,
+    mushaf ?? undefined,
   );
   const revisionCells = revisionMap(
     cells.map((item) => item.tone === "acquired" || item.tone === "due"),

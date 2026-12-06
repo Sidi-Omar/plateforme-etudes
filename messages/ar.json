@@ -372,7 +372,9 @@
     "previous": "السابق",
     "next": "التالي",
     "previousLearner": "الطالب السابق : {name}",
-    "nextLearner": "الطالب التالي : {name}"
+    "nextLearner": "الطالب التالي : {name}",
+    "revising": "مراجعة جارية: {n}/16 مراجَعة",
+    "revisingLegend": "مراجعة جارية"
   },
   "report": {
     "open": "حصيلة الفترة",

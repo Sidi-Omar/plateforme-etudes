@@ -219,6 +219,8 @@ export async function centerPilot(today: string, from: string, to: string) {
         lastActivity,
         today,
         delayOf.get(learner.establishmentId) ?? 30,
+        history,
+        mushafs.get(learner.establishmentId),
       )
         .filter((cell) => cell.tone === "due")
         .map((cell) => ({ hizb: cell.number, since: lastActivity.get(cell.number) ?? null }));

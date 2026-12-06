@@ -312,7 +312,7 @@ export async function loadCircleStats(opts: { period: StatsPeriod; teacherId?: s
         ...priorCovering(parseAcquiredHizbs(row.acquired_hizbs), parseAcquiredDirection(row.acquired_direction)),
         ...history.filter((item) => item.kind === "new" && item.validates).map((item) => ({ kind: "new" as const, validates: true, portion: item.portion })),
       ];
-      const board = applyRevisionAlert(hizbBoard(covering, parsePace(row.pace_denominator), mushaf ?? undefined), lastActivityByHizb(history), today, delay);
+      const board = applyRevisionAlert(hizbBoard(covering, parsePace(row.pace_denominator), mushaf ?? undefined), lastActivityByHizb(history), today, delay, history, mushaf ?? undefined);
       const presence = presenceForLearner(periodFacts, id);
       const rec = recitationByLearner.get(id) ?? { count: 0, values: [], labelFr: "", labelAr: "" };
       const avg = rec.values.length ? rec.values.reduce((sum, value) => sum + value, 0) / rec.values.length : null;
