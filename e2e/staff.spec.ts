@@ -21,6 +21,13 @@ async function logout(page: Page) {
   await page.waitForURL(/\/login$/);
 }
 
+// 1.5.8: the language switch lives in the account menu, no longer in the header.
+async function switchToFrench(page: Page) {
+  await page.getByTestId("account-card").click();
+  await page.getByTestId("account-language").getByRole("button", { name: "FR" }).click();
+  await page.waitForLoadState("networkidle");
+}
+
 async function openScreen(page: Page, path: string, text: string) {
   const response = await page.goto(path);
   expect(response?.status() ?? 0).toBeLessThan(400);
@@ -174,7 +181,7 @@ test("a center admin logs hizb 36 by its Warsh name", async ({ page }) => {
   await expect(page.getByText("error=")).toHaveCount(0);
   await expect(card.getByTestId("portion-name")).toContainText("يَٰٓأَيُّهَا");
 
-  await page.getByRole("button", { name: "FR" }).click();
+  await switchToFrench(page);
   await expect(page.getByRole("heading", { name: "Séance" })).toBeVisible();
   const french = page.locator("article").filter({ hasText: "Youssef Benali" });
   await expect(french.getByTestId("portion-name")).toContainText("يَٰٓأَيُّهَا");
@@ -182,7 +189,7 @@ test("a center admin logs hizb 36 by its Warsh name", async ({ page }) => {
 
 test("french screens load after switching language", async ({ page }) => {
   await login(page, "admin@demo.local");
-  await page.getByRole("button", { name: "FR" }).click();
+  await switchToFrench(page);
   await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
   await openScreen(page, "/learners", "Apprenants");
   await openScreen(page, "/groups", "Groupes");
