@@ -28,7 +28,8 @@ export type HomeProgress =
       today: string;
       board: ReturnType<typeof applyRevisionAlert>;
       recitations: HomeRecitation[];
-      presence: PresenceFact[];
+      /** 1.6.6: `mark` = the learner's own attendance mark that day (null: nothing marked for them). */
+      presence: (PresenceFact & { mark: string | null })[];
       grades: GradeStep[];
       /** Hizb number → distinct days revised at home in the last 30 days. */
       homeDays: Record<number, number>;
@@ -63,7 +64,7 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
         gradeValue: asNumber(row.grade_value),
         portion: portionOf(row),
       }));
-    const presence: PresenceFact[] = ((data.presence as Record<string, unknown>[] | undefined) ?? []).map((row) => {
+    const presence = ((data.presence as Record<string, unknown>[] | undefined) ?? []).map((row) => {
       const mark = asText(row.status);
       return {
         learnerId: "self",
@@ -72,6 +73,7 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
         held: row.cancelled !== true && row.held === true,
         absent: mark === "absent",
         excused: mark === "excused",
+        mark: mark ?? null,
       };
     });
     const grades: GradeStep[] = ((data.grades as Record<string, unknown>[] | undefined) ?? []).map((row) => ({

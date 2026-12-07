@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.6.6 — 7 décembre 2026
+
+- Lien parent / élève, encadré « À quoi sert cette page ? » en tête (ouvert à la première visite, replié ensuite) : les révisions déclarées à la maison ne changent ni l’avancement ni le statut ; elles aident le professeur à orienter ses conseils, à faire garder le niveau et à encourager ; elles doivent être exactes.
+- Onglet « Avancement » : journal des séances des 30 derniers jours, en phrases, de la plus récente à la plus ancienne : présent / en retard / absent / absence justifiée / présence non notée, puis chaque récitation (« A récité du nouveau : … — note », « A révisé : … — note »). Une note « à revoir » est surlignée. Courte explication sous les chiffres, le graphique et la carte.
+- Onglet « Révisions » : l’historique devient « Révisions envoyées », une phrase par envoi avec son état (« Envoyée, pas encore confirmée » ou « Confirmée par le professeur »). Une aide sous la date, la taille des portions, la remarque et le bouton Envoyer.
+- Onglets : au toucher, roue et « Chargement… » tout de suite, les autres touchers sont ignorés pendant le chargement ; au-delà de 8 secondes la page se charge de façon classique.
+- Aucune migration de base, aucun changement du calcul d’avancement.
+
 ## 1.6.5 — 7 décembre 2026
 
 - Réglages du centre, jours de repos : on peut déclarer une **période** : « Du » et « Au », ou « Du » et un nombre de jours. Un seul jour : « Du » seul. Les jours d’une même période s’affichent en une ligne (Du / Au / Jours / Libellé) et se suppriment ensemble.

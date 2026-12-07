@@ -1,5 +1,6 @@
 import { formatDate, formatPercent } from "@/lib/core/dates";
 import { presenceLines } from "@/lib/core/presence";
+import { sessionJournal } from "@/lib/core/session-journal";
 import { averageAppreciation, formatAverageNumber, shortDayLabel } from "@/lib/core/stats";
 import type { Locale } from "@/lib/i18n/types";
 import type { Translator } from "@/lib/i18n/translate";
@@ -11,6 +12,14 @@ import { StatCard } from "./stat-card";
 import { HomeBadge, HomeMapLegend } from "./home-badge";
 
 type Ready = Extract<HomeProgress, { status: "ok" }>;
+
+const JOURNAL_KEYS = {
+  present: "home.jPresent",
+  late: "home.jLate",
+  absent: "home.jAbsent",
+  excused: "home.jExcused",
+  unmarked: "home.jUnmarked",
+} as const;
 
 function daysBefore(iso: string, days: number): string {
   const date = new Date(`${iso}T00:00:00Z`);
@@ -53,9 +62,11 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
     .slice()
     .reverse();
   const points = graded.map((item) => ({ date: item.on, value: item.gradeValue as number, tick: shortDayLabel(item.on, locale) }));
+  const journal = sessionJournal(progress.presence, progress.recitations, since, progress.today);
 
   return (
     <section className="grid gap-4" data-testid="home-progress">
+      <p className="text-sm text-muted-foreground">{t("home.metricsHint")}</p>
       <div className="grid grid-cols-2 gap-2.5" data-testid="home-progress-metrics">
         <StatCard label={t("advance.acquired")} value={`${acquired} / 60`} detail={`${due} ${t("advance.due")} · ${started} ${t("advance.started")}`} tone="green" icon="book" testId="home-progress-acquired" />
         <StatCard
@@ -93,7 +104,10 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
       </div>
 
       <figure className="card-edu min-w-0 overflow-hidden p-3 sm:p-4" data-testid="home-progress-chart">
-        <figcaption className="mb-2 text-sm font-medium">{t("home.gradeChart30")}</figcaption>
+        <figcaption className="mb-2 text-sm">
+          <span className="font-medium">{t("home.gradeChart30")}</span>
+          <span className="block text-xs text-muted-foreground">{t("home.chartHint")}</span>
+        </figcaption>
         {points.length ? (
           <AppreciationChart points={points} scale={progress.grades} locale={locale} label={t("home.gradeChart30")} />
         ) : (
@@ -103,6 +117,7 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
 
       <div className="card-edu grid gap-3 p-4">
         <h2 className="font-semibold">{t("home.map")}</h2>
+        <p className="-mt-2 text-sm text-muted-foreground">{t("home.mapHint")}</p>
         {progress.board.every((cell) => cell.tone === "empty") ? <p className="text-sm text-muted-foreground">{t("learner.noProgress")}</p> : null}
         <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10" data-testid="home-progress-board">
           {progress.board.map((hizb) => (
@@ -124,20 +139,43 @@ export function HomeProgressView({ progress, locale, t }: { progress: Ready; loc
         <HomeMapLegend t={t} />
       </div>
 
-      <div className="grid gap-2">
-        <h2 className="font-semibold">{t("home.lastRecitations")}</h2>
-        {progress.recitations.length === 0 ? <p className="text-sm text-muted-foreground">{t("learner.noProgress")}</p> : null}
+      {/* 1.6.6: what was done at each session of the last 30 days, in sentences, newest first. */}
+      <div className="grid gap-2" data-testid="home-journal">
+        <h2 className="font-semibold">{t("home.journalTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("home.journalHint")}</p>
+        {journal.length === 0 ? <p className="text-sm text-muted-foreground">{t("home.journalEmpty")}</p> : null}
         <ul className="grid gap-2 text-sm" data-testid="home-progress-recitations">
-          {progress.recitations.slice(0, 10).map((record) => {
-            const label = locale === "ar" ? record.labelAr : record.labelFr;
-            const position = formatHizbPosition(record.portion, locale);
-            return (
-              <li key={record.id} className={`card-edu px-3 py-2 ${record.validates ? "" : "border border-due-border bg-due-soft"}`}>
-                <span className="block text-xs text-muted-foreground">{formatDate(record.on, locale)}</span>
-                {locale === "ar" ? <bdi dir="rtl">{`${position}، ${label}`}</bdi> : `${position}, ${label}`}
-              </li>
-            );
-          })}
+          {journal.map((day) => (
+            <li
+              key={day.date}
+              data-status={day.status}
+              className={`card-edu border-s-4 px-3 py-2 ${
+                day.status === "present" || day.status === "late" ? "border-s-success" : day.status === "absent" ? "border-s-destructive" : "border-s-border"
+              }`}
+            >
+              <p>
+                <span className="font-semibold">{formatDate(day.date, locale)}</span>
+                {" · "}
+                {t(JOURNAL_KEYS[day.status])}
+                {(day.status === "present" || day.status === "late") && day.recitations.length === 0 ? ` · ${t("home.jNoRecitation")}` : ""}
+              </p>
+              {day.recitations.length ? (
+                <ul className="mt-1 grid gap-0.5">
+                  {day.recitations.map((record) => {
+                    const grade = locale === "ar" ? record.labelAr : record.labelFr;
+                    const position = formatHizbPosition(record.portion, locale);
+                    const text = t(record.kind === "new" ? "home.jNew" : "home.jRevision", { portion: position, grade: grade || "—" });
+                    return (
+                      // A grade that does not validate (« à revoir ») is already in the sentence; the line is only tinted.
+                      <li key={record.id} className={record.validates ? "" : "-mx-1 rounded bg-due-soft px-1"}>
+                        {locale === "ar" ? <bdi dir="rtl">{text}</bdi> : text}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </li>
+          ))}
         </ul>
       </div>
     </section>

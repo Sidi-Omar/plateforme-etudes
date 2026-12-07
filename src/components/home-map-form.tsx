@@ -64,6 +64,7 @@ export function HomeMapForm({
             required
             dir="ltr"
           />
+          <span className="text-xs text-muted-foreground">{t("home.dateHelp")}</span>
         </label>
         <div className="grid gap-1 text-sm">
           <span>{t("home.size")}</span>
@@ -85,6 +86,7 @@ export function HomeMapForm({
               </button>
             ))}
           </div>
+          <span className="text-xs text-muted-foreground">{t("home.sizeHelp")}</span>
         </div>
       </div>
 
@@ -143,7 +145,9 @@ export function HomeMapForm({
           rows={3}
           placeholder={t("home.noteHint")}
         />
+        <span className="text-xs text-muted-foreground">{t("home.noteHelp")}</span>
       </label>
+      <p className="text-xs text-muted-foreground">{t("home.sendHelp")}</p>
       <SubmitButton label={t("home.send")} pendingLabel={t("home.sending")} disabled={picked.size === 0} />
     </form>
   );

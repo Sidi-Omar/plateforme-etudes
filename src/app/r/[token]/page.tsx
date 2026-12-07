@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeDeclareForm } from "@/components/home-declare-form";
+import { HomeGuide } from "@/components/home-guide";
 import { HomeProgressView } from "@/components/home-progress-view";
+import { HomeTabs } from "@/components/home-tabs";
 import { HomeMapForm } from "@/components/home-map-form";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { SubmitButton } from "@/components/submit-button";
@@ -93,24 +95,19 @@ export default async function HomeRevisionPage({
         <>
           <p className="text-sm text-muted-foreground">{t("home.hello", { name: learner })}</p>
           {consented ? (
-            <nav className="inline-flex w-fit rounded-full bg-muted p-1" aria-label={t("home.tabs")} data-testid="home-tabs">
-              {(
-                [
-                  ["revisions", `/r/${token}`, t("home.tabRevisions")],
-                  ["avancement", `/r/${token}?tab=avancement`, t("home.tabProgress")],
-                ] as const
-              ).map(([key, href, label]) => (
-                <Link
-                  key={key}
-                  href={href}
-                  aria-current={tab === key ? "page" : undefined}
-                  data-testid={`home-tab-${key}`}
-                  className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium no-underline ${tab === key ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
+            <>
+              {/* 1.6.6: what the page is for (open on the first visit), then the tabs with a loading state. */}
+              <HomeGuide title={t("home.guideTitle")} lines={["guideRevisions", "guideProgress", "guideNoChange", "guideUse", "guideTruth"].map((key) => t(`home.${key}`))} />
+              <HomeTabs
+                current={tab}
+                label={t("home.tabs")}
+                loadingLabel={t("home.loading")}
+                tabs={[
+                  { key: "revisions", href: `/r/${token}`, label: t("home.tabRevisions") },
+                  { key: "avancement", href: `/r/${token}?tab=avancement`, label: t("home.tabProgress") },
+                ]}
+              />
+            </>
           ) : null}
           {progress && tab === "avancement" ? (
             progress.status === "none" ? (
@@ -149,7 +146,8 @@ export default async function HomeRevisionPage({
           )}
           {tab === "revisions" && recent.length ? (
             <section className="grid gap-2" data-testid="home-recent">
-              <h2 className="font-semibold">{t("home.recent")}</h2>
+              <h2 className="font-semibold">{t("home.recentTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("home.recentHint")}</p>
               <ul className="grid gap-2 text-sm">
                 {groupHomeRevisions(
                   recent.map((item, index) => ({
@@ -163,13 +161,15 @@ export default async function HomeRevisionPage({
                   })),
                 ).map((batch) => {
                   const label = formatHomeRevisionRange(batch.hizbs, locale);
-                  const statusKey = batch.status === "confirmed" ? "home.validated" : "home.declared";
+                  // 1.6.6: one sentence per sending: « Le 17/11, révision déclarée : hizbs 1 et 2 · confirmée par le professeur ».
+                  const statusKey = batch.status === "confirmed" ? "home.sentConfirmed" : "home.sentPending";
                   return (
-                    <li key={`${batch.on}-${batch.createdAt}`} className="card-edu px-3 py-2">
+                    <li key={`${batch.on}-${batch.createdAt}`} className="card-edu px-3 py-2" data-testid="home-recent-item">
                       <p>
-                        {formatDate(batch.on, locale)} ·{" "}
-                        {locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label} · {t(statusKey)}
+                        {t("home.sentLine", { date: formatDate(batch.on, locale) })}{" "}
+                        {locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label}
                       </p>
+                      <p className="text-xs text-muted-foreground">{t(statusKey)}</p>
                       {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
                     </li>
                   );
