@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { RowActions, type RowIcon } from "./row-actions";
 import { useI18n } from "@/lib/i18n/provider";
@@ -43,6 +43,9 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   );
 }
 
+const COMPACT_FIELD = "flex h-[30px] min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-card ps-2";
+const COMPACT_SELECT = "h-full min-w-0 flex-1 truncate cursor-pointer bg-transparent pe-1 text-xs font-medium text-foreground outline-none";
+
 export function DataTable({
   screen,
   path,
@@ -57,6 +60,9 @@ export function DataTable({
   views,
   sortOptions,
   server,
+  compact = false,
+  toolbar,
+  chips,
 }: {
   screen: string;
   path: string;
@@ -76,6 +82,12 @@ export function DataTable({
    * search, filters, sort, page size and page are written to the URL (q, status, group, sort, dir, size, page).
    */
   server?: { total: number; page: number; query: string };
+  /** Compact phone layout (learners): one-line toolbar, 2-line cards, circle chips as filter. */
+  compact?: boolean;
+  /** Buttons shown on the same line as the search field (compact layout). */
+  toolbar?: ReactNode;
+  /** Chips that drive one of the filters (compact layout), with a « all » chip first. */
+  chips?: { filterId: string; allLabel: string; allCount: number; options: { value: string; label: string; count: number }[] };
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -210,7 +222,27 @@ export function DataTable({
 
   return (
     <div>
-      <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+      {compact && chips ? (
+        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" data-testid="circle-chips" role="group">
+          {[{ value: "all", label: chips.allLabel, count: chips.allCount }, ...chips.options].map((chip) => {
+            const on = (activeFilters[chips.filterId] ?? "all") === chip.value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onFilter(chips.filterId, chip.value)}
+                className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[13px] ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-primary"}`}
+              >
+                <span className="whitespace-nowrap">{chip.label}</span>
+                <span className="font-bold">{chip.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      <div className={compact ? "mb-2 flex flex-wrap items-center gap-1.5" : "mb-3 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center"}>
+        <div className={compact ? "flex w-full items-center gap-1.5" : "contents"}>
         <Input
           value={query}
           onChange={(event) => {
@@ -223,9 +255,65 @@ export function DataTable({
             }
           }}
           placeholder={t("common.search")}
-          className="lg:max-w-xs lg:flex-1"
+          className={compact ? "h-9 min-h-9 min-w-0 flex-1" : "lg:max-w-xs lg:flex-1"}
         />
-        {filters.map((filter) => (
+        {compact ? toolbar : null}
+        </div>
+        {compact ? (
+          <div className="flex w-full items-center gap-1.5" data-testid="compact-filters">
+            {filters
+              .filter((filter) => !(chips && filter.id === chips.filterId))
+              .map((filter) => (
+                <label key={filter.id} className="flex h-[30px] shrink-0 items-center gap-1 rounded-md border border-input bg-card ps-2">
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{filter.label}</span>
+                  <select
+                    className={COMPACT_SELECT}
+                    value={activeFilters[filter.id] ?? "all"}
+                    onChange={(event) => onFilter(filter.id, event.target.value)}
+                  >
+                    <option value="all">{t("common.all")}</option>
+                    {filter.options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            {sortOptions?.length ? (
+              <>
+                <label className={COMPACT_FIELD} data-testid="sort-controls">
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{t("view.sortShort")}</span>
+                  <select
+                    className={COMPACT_SELECT}
+                    value={sort.key ?? ""}
+                    data-testid="sort-key"
+                    onChange={(event) => onSortPick(event.target.value, event.target.value === "progress" ? "desc" : "asc")}
+                  >
+                    <option value="">{t("view.sortNoneShort")}</option>
+                    {sortOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md border border-input bg-card text-sm disabled:opacity-40"
+                  disabled={!sort.key}
+                  data-testid="sort-dir"
+                  aria-label={sort.dir === "desc" ? t("view.sortDesc") : t("view.sortAsc")}
+                  title={sort.dir === "desc" ? t("view.sortDesc") : t("view.sortAsc")}
+                  onClick={() => sort.key && onSortPick(sort.key, sort.dir === "desc" ? "asc" : "desc")}
+                >
+                  <span aria-hidden>{sort.dir === "desc" ? "↓" : "↑"}</span>
+                </button>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+        {(compact ? [] : filters).map((filter) => (
           <label key={filter.id} className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">{filter.label}</span>
             <Select
@@ -242,7 +330,7 @@ export function DataTable({
             </Select>
           </label>
         ))}
-        {sortOptions?.length ? (
+        {sortOptions?.length && !compact ? (
           <div className="flex items-center gap-2 text-sm" data-testid="sort-controls">
             <label className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
               <span className="shrink-0 text-muted-foreground">{t("view.sortBy")}</span>
@@ -297,8 +385,23 @@ export function DataTable({
           {t("view.empty")}
         </p>
       ) : null}
-      <div className="grid gap-2 md:hidden">
-        {slice.map((row) => (
+      <div className={compact ? "grid gap-1.5 md:hidden" : "grid gap-2 md:hidden"}>
+        {slice.map((row) => compact ? (
+          <article key={row.id} className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-sm" data-testid="learner-card">
+            <div className="flex items-center gap-1">
+              {row.href ? (
+                <Link href={row.href} className="min-w-0 flex-1 truncate font-semibold text-primary">{row.cells.name}</Link>
+              ) : (
+                <span className="min-w-0 flex-1 truncate font-semibold">{row.cells.name}</span>
+              )}
+              {row.icons?.length ? <RowActions icons={row.icons} compact /> : null}
+            </div>
+            <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+              <span className="min-w-0 truncate">{row.cells.group}</span>
+              {row.progress ? <ProgressBar {...row.progress} /> : null}
+            </div>
+          </article>
+        ) : (
           <article key={row.id} className="surface card-edu text-sm">
             {chosen.map((column) => (
               <p key={column.id}>

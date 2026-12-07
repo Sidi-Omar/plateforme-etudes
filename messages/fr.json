@@ -108,7 +108,8 @@
     "close": "Fermer",
     "loading": "Chargement…",
     "retry": "Réessayer",
-    "mad": "MAD"
+    "mad": "MAD",
+    "new": "Nouveau"
   },
   "weekday": {
     "0": "Dimanche",
@@ -1058,7 +1059,9 @@
     "sortBy": "Trier par",
     "sortNone": "Ordre par défaut",
     "sortAsc": "Ordre croissant",
-    "sortDesc": "Ordre décroissant"
+    "sortDesc": "Ordre décroissant",
+    "sortShort": "Tri",
+    "sortNoneShort": "Par défaut"
   },
   "display": {
     "title": "Affichage",

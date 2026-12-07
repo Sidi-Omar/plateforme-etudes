@@ -23,6 +23,7 @@ type Center = { id: string; name: string; nameAr: string | null };
 /** 1.4.3: unified add pop-up for learners (child / adult): required block + folded complementary block. */
 export function AddLearnerDialog({
   label,
+  shortLabel,
   guardians,
   today,
   establishments,
@@ -30,6 +31,8 @@ export function AddLearnerDialog({
   fees,
 }: {
   label: string;
+  /** 1.6.7: compact trigger (« + جديد », 32 px); `label` stays the accessible name and the dialog title. */
+  shortLabel?: string;
   guardians: Guardian[];
   today: string;
   establishments: Center[];
@@ -39,9 +42,13 @@ export function AddLearnerDialog({
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={TRIGGER} data-testid="add-learner">
+      <DialogTrigger
+        className={shortLabel ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-primary px-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90" : TRIGGER}
+        aria-label={shortLabel ? label : undefined}
+        data-testid="add-learner"
+      >
         <Plus className="size-4 shrink-0" aria-hidden />
-        {label}
+        {shortLabel ?? label}
       </DialogTrigger>
       <DialogContent className={WIDE} aria-describedby={undefined}>
         <DialogHeader className="pe-8">

@@ -1,7 +1,6 @@
 import { deleteLearner } from "@/server/actions/learners";
 import { DataTable, type TableRow } from "@/components/data-table";
 import { PrintButton } from "@/components/print-button";
-import { PageHeader } from "@/components/ui-bits";
 import { AddLearnerDialog } from "@/components/add-dialogs";
 import { listFeeOptions } from "@/server/center-config";
 import { displayName } from "@/lib/names";
@@ -20,7 +19,6 @@ import {
   requireProfile,
 } from "@/server/queries";
 import { compareCells, parseLearnerPageParams } from "@/lib/learner-page";
-import { StatCard } from "@/components/stat-card";
 
 export default async function LearnersPage({
   searchParams,
@@ -34,14 +32,17 @@ export default async function LearnersPage({
     loadView(ctx.profile, "learners"),
     learnerOverview(),
   ]);
-  const visible = state.columns.includes("progress")
-    ? state.columns
-    : (() => {
-        const at = state.columns.indexOf("level");
-        const next = [...state.columns];
-        next.splice(at >= 0 ? at + 1 : next.length, 0, "progress");
-        return next;
-      })();
+  // 1.6.7: the level is no longer shown in this list (the progress /60 says it); it stays in the data and elsewhere.
+  const visible = (
+    state.columns.includes("progress")
+      ? state.columns
+      : (() => {
+          const at = state.columns.indexOf("level");
+          const next = [...state.columns];
+          next.splice(at >= 0 ? at + 1 : next.length, 0, "progress");
+          return next;
+        })()
+  ).filter((column) => column !== "level");
   // 1.4.2: search, filters, sort and page live in the URL and are applied in SQL (server-side pagination).
   const query = parseLearnerPageParams(params, state, ctx.locale === "ar" ? "ar" : "fr", visible);
   const result = await listLearnersPage(query);
@@ -64,20 +65,6 @@ export default async function LearnersPage({
       count: overview.byCircle.get(group.id) ?? 0,
     }))
     .filter((row) => row.count > 0);
-  const noCircle = overview.noCircle;
-  const levelCounts = new Map<string, { label: string; order: number; count: number }>();
-  for (const learner of active) {
-    const reached = learner.level.reached;
-    const key = reached ? reached.id : "none";
-    const entry = levelCounts.get(key) ?? {
-      label: reached ? (ctx.locale === "ar" ? reached.labelAr : reached.labelFr) : ctx.t("level.none"),
-      order: reached ? reached.minHizbs : -1,
-      count: 0,
-    };
-    entry.count += 1;
-    levelCounts.set(key, entry);
-  }
-  const byLevel = [...levelCounts.values()].sort((a, b) => a.order - b.order);
   const manage = canManage(ctx.profile.role);
   const write = canWriteDirectory(ctx.profile.role);
   // 1.4.3: data of the unified « add a learner » pop-up (same sources as /learners/new), only for writers.
@@ -165,58 +152,21 @@ export default async function LearnersPage({
   const shownPage = result.page;
   return (
     <div>
-      <PageHeader
-        title={ctx.t("learner.title")}
-        action={
-          write ? (
-            <>
-              <AddLearnerDialog
-                label={ctx.t("learner.new")}
-                guardians={addGuardians}
-                today={ctx.today.iso}
-                establishments={addCenters.map((center) => ({ id: center.id, name: center.name, nameAr: center.nameAr }))}
-                circles={addCircles}
-                fees={addFees}
-              />
-              <PrintButton label={ctx.t("common.print")} />
-            </>
-          ) : null
-        }
-      />
+      {/* 1.6.7: the visible title is the last breadcrumb item; the heading stays for screen readers. */}
+      <h1 className="sr-only">{ctx.t("learner.title")}</h1>
       {write ? null : <p className="mb-4 text-sm text-muted-foreground">{ctx.t("learner.readOnly")}</p>}
-      <section className="mb-3 grid grid-cols-2 gap-2.5 lg:grid-cols-3" data-testid="learner-stats">
-        <StatCard label={ctx.t("learner.statTotal")} value={n(overview.total)} testId="learners-total" tone="blue" icon="people" />
-        <StatCard label={ctx.t("learner.statActive")} value={n(active.length)} testId="learners-active" tone="green" icon="people" />
-        <StatCard
-          label={ctx.t("learner.statProgress")}
-          value={`${n(averageProgress)}/60`}
-          testId="learners-progress"
-          tone="teal"
-          icon="book"
-        />
-      </section>
-      <section className="mb-5 grid gap-2.5 sm:grid-cols-2" data-testid="learner-breakdown">
+      <section className="mb-2 grid grid-cols-3 divide-x divide-border rounded-xl bg-muted py-1.5 text-center rtl:divide-x-reverse" data-testid="learner-stats">
         {(
           [
-            ["circle", ctx.t("learner.statByCircle"), [...byCircle, ...(noCircle ? [{ id: "none", label: ctx.t("learner.noCircle"), count: noCircle }] : [])]],
-            ["level", ctx.t("learner.statByLevel"), byLevel.map((row, index) => ({ id: String(index), label: row.label, count: row.count }))],
+            ["learners-total", n(overview.total), ctx.t("learner.statTotal")],
+            ["learners-active", n(active.length), ctx.t("learner.statActive")],
+            ["learners-progress", `${n(averageProgress)}/60`, ctx.t("learner.statProgress")],
           ] as const
-        ).map(([key, title, rows]) => (
-          <div key={key} className="rounded-2xl bg-muted p-3 shadow-sm" data-testid={`learner-by-${key}`}>
-            <p className="mb-2 text-[13px] font-semibold text-primary">{title}</p>
-            {rows.length === 0 ? (
-              <p className="text-[13px] text-muted-foreground">{ctx.t("common.none")}</p>
-            ) : (
-              <ul className="flex flex-wrap gap-1.5">
-                {rows.map((row) => (
-                  <li key={row.id} className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[13px] text-primary">
-                    <span className="break-words">{row.label}</span>
-                    <span className="rounded-full bg-accent px-1.5 text-xs font-bold text-accent-foreground">{n(row.count)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        ).map(([testId, value, label]) => (
+          <p key={testId} className="min-w-0 px-1 leading-tight">
+            <span className="block text-base font-bold text-primary" data-testid={testId} dir="ltr">{value}</span>
+            <span className="block truncate text-[11px] text-muted-foreground">{label}</span>
+          </p>
         ))}
       </section>
       <DataTable
@@ -224,7 +174,7 @@ export default async function LearnersPage({
         path="/learners"
         columns={columns}
         visible={visible}
-        sortOptions={["name", "group", "level", "progress"].map((id) => ({ id, label: ctx.t(`view.col.${id}`) }))}
+        sortOptions={["name", "group", "progress"].map((id) => ({ id, label: ctx.t(`view.col.${id}`) }))}
         sortKey={query.sortKey}
         sortDir={query.sortKey ? query.sortDir : null}
         pageSize={query.size}
@@ -247,6 +197,29 @@ export default async function LearnersPage({
         ]}
         rows={rows}
         server={{ total: result.total, page: shownPage, query: query.q }}
+        compact
+        toolbar={
+          write ? (
+            <>
+              <AddLearnerDialog
+                label={ctx.t("learner.new")}
+                shortLabel={ctx.t("common.new")}
+                guardians={addGuardians}
+                today={ctx.today.iso}
+                establishments={addCenters.map((center) => ({ id: center.id, name: center.name, nameAr: center.nameAr }))}
+                circles={addCircles}
+                fees={addFees}
+              />
+              <PrintButton label={ctx.t("common.print")} iconOnly />
+            </>
+          ) : null
+        }
+        chips={{
+          filterId: "group",
+          allLabel: ctx.t("common.all"),
+          allCount: overview.total,
+          options: [...byCircle.map((row) => ({ value: row.id, label: row.label, count: row.count }))],
+        }}
       />
     </div>
   );

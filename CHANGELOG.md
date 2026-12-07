@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.6.7 — 7 décembre 2026
+
+- Page « Élèves » compacte, pensée pour le téléphone : le premier élève apparaît vers 280 px au lieu de 715 px, sans défiler.
+- Le titre « Élèves » est le dernier maillon du fil d’Ariane (plus de grand bloc titre). Les trois chiffres (inscrits, actifs, progression moyenne /60) tiennent sur une seule bande.
+- Pastilles par cercle (Tous, puis chaque cercle avec son effectif), défilant horizontalement : elles filtrent la liste et remplacent les deux cartes de pastilles et le sélecteur de cercle.
+- Une seule ligne d’outils : recherche, « + Nouveau » et impression en icône (32 px). « Statut » et « Tri » sur une seule ligne de 30 px, étiquettes dans les champs.
+- Fiche élève sur deux lignes (environ 60 px au lieu de 146 px) : nom, Voir, Modifier et « ⋯ » ; puis le cercle et la barre de progression /60. La suppression passe dans le menu « ⋯ », avec la même confirmation.
+- Le niveau n’est plus affiché dans cette liste (ni pastilles, ni colonne, ni tri) : la progression /60 le remplace. Il reste en base et sur la fiche élève, les examens et le portail.
+- En-tête de page opaque sur toutes les pages : plus rien ne transparaît dessous quand on défile.
+- Aucune migration de base.
+
 ## 1.6.6 — 7 décembre 2026
 
 - Lien parent / élève, encadré « À quoi sert cette page ? » en tête (ouvert à la première visite, replié ensuite) : les révisions déclarées à la maison ne changent ni l’avancement ni le statut ; elles aident le professeur à orienter ses conseils, à faire garder le niveau et à encourager ; elles doivent être exactes.
