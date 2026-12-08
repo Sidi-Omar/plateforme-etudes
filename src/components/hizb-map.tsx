@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fractionLabel, type HizbTone } from "@/modules/quran/board";
+import { HomeBadge } from "./home-badge";
 
 const TONE: Record<string, { background: string; color: string }> = {
   acquired: { background: "var(--success)", color: "var(--success-foreground)" },
@@ -38,8 +39,11 @@ export function HizbMap<T extends MapCell>({
   labelFor,
   onToggle,
   selected,
+  badges,
 }: {
   cells: T[];
+  /** 1.6.13: home declarations per hizb (30 days), shown as a circled number like on the learner file. */
+  badges?: Record<number, number>;
   hrefFor?: (hizb: number) => string;
   labelFor: (cell: T) => string;
   onToggle?: (hizb: number) => void;
@@ -59,8 +63,8 @@ export function HizbMap<T extends MapCell>({
         const fraction = fractionOf(cell);
         const pressed = Boolean(onToggle && selected?.includes(cell.number));
         const className = pressed
-          ? "flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline ring-2 ring-inset ring-primary"
-          : "flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline";
+          ? "relative flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline ring-2 ring-inset ring-primary"
+          : "relative flex min-h-11 flex-col items-center justify-center rounded-md text-sm font-semibold no-underline";
         const body = (
           <>
             <span>{cell.number}</span>
@@ -68,6 +72,7 @@ export function HizbMap<T extends MapCell>({
             {!fraction && cell.tone === "due" && cell.revised ? (
               <span className="text-[10px] font-medium leading-none" data-testid="hizb-revised">{cell.revised}/16</span>
             ) : null}
+            {badges ? <HomeBadge days={badges[cell.number]} /> : null}
           </>
         );
         if (onToggle) {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { HizbEntry } from "@/components/hizb-entry";
 import { HizbMap } from "@/components/hizb-map";
+import { HomeMapLegend } from "@/components/home-badge";
 import { StudentStep } from "@/components/student-step";
 import { ErrorNote } from "@/components/ui-bits";
 import { formatDate } from "@/lib/core/dates";
@@ -13,7 +14,7 @@ import { applyRevisionAlert, lastActivityByHizb, suggestedKind } from "@/modules
 import { formatHizbPosition, recitationGrade } from "@/modules/quran/format";
 import { revisionDraft, type RevisionTone } from "@/modules/quran/revision";
 import { revisionDelayDays } from "@/server/center-config";
-import { getGroup, getLearner, loadMushaf, requireProfile, sessionSheet } from "@/server/queries";
+import { getGroup, getLearner, learnerHomeDays, loadMushaf, requireProfile, sessionSheet } from "@/server/queries";
 
 const BACK =
   "mb-4 inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-3 text-sm text-foreground no-underline";
@@ -42,7 +43,11 @@ export default async function LearnerAdvancePage({
   const [roster, learner, group] = await Promise.all([sessionSheet(groupId, date), getLearner(learnerId), getGroup(groupId)]);
   const row = roster?.learners.find((item) => item.id === learnerId);
   if (!roster || !row || !learner) notFound();
-  const [mushaf, delayDays] = await Promise.all([loadMushaf(learner.establishmentId), revisionDelayDays(learner.establishmentId)]);
+  const [mushaf, delayDays, homeDays] = await Promise.all([
+    loadMushaf(learner.establishmentId),
+    revisionDelayDays(learner.establishmentId),
+    learnerHomeDays(learnerId, date),
+  ]);
   const cells = applyRevisionAlert(
     hizbBoard(row.progress, row.pace, mushaf ?? undefined),
     lastActivityByHizb(row.recitations),
@@ -163,20 +168,17 @@ export default async function LearnerAdvancePage({
               {ctx.t("advance.recite")}
             </Link>
           )}
-          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-success" />{ctx.t("advance.acquired")}</span>
-            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-due" />{ctx.t("advance.due")}</span>
-            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-started" />{ctx.t("advance.started")}</span>
-            <span className="inline-flex items-center gap-1"><i className="size-3 rounded-sm bg-border" />{ctx.t("advance.empty")}</span>
-          </div>
+          {/* 1.6.13: same map as the learner file: home-declaration badges and the same legend. */}
           <HizbMap
             cells={cells}
+            badges={homeDays}
             hrefFor={(number) => (cancelled ? base : `${base}&hizb=${number}`)}
             labelFor={(item) => {
               const tone = ctx.t(item.tone === "due" ? "advance.due" : item.tone === "acquired" ? "advance.acquired" : item.tone === "started" ? "advance.started" : "advance.empty");
               return `${ctx.t("sheet.hizbOf", { n: item.number })} · ${tone}`;
             }}
           />
+          <HomeMapLegend t={ctx.t} />
           <section data-testid="recitation-history" className="grid gap-2">
             <h2 className="text-sm font-medium text-primary">{ctx.t("advance.history")}</h2>
             {history.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("advance.none")}</p> : null}

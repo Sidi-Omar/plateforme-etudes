@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.6.13 — 8 décembre 2026
+
+- Saisie de séance d’un élève (ouverte depuis une séance ou un cercle) : la carte des 60 hizbs montre maintenant les pastilles (chiffre entouré = déclarations de révision à la maison sur 30 jours) et la même légende que la fiche élève (dont « révision en cours »).
+- Aucune migration de base.
+
 ## 1.6.12 — 8 décembre 2026
 
 - Fiche élève unique, la même quel que soit l’endroit d’où on l’ouvre : plus d’onglets, toutes les parties à la suite sur une seule page, dans l’ordre Avancement (carte des 60 hizbs, récitations, révisions maison), Statistiques, Profil (informations, accès au portail, absences, lien parent), Examens, Paiements (direction).
