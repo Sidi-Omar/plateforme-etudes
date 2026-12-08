@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { saveSessionSheet } from "@/server/actions/sessions";
 import { useI18n } from "@/lib/i18n/provider";
+import Link from "next/link";
 import { displayName } from "@/lib/names";
 
 type Missing = { id: string; fullName: string; fullNameAr: string };
@@ -45,7 +46,7 @@ function WizardRow({ groupId, date, learner }: { groupId: string; date: string; 
   const no = "min-h-8 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground";
   return (
     <li className="flex flex-wrap items-center gap-2 px-3 py-2" data-testid="wizard-learner">
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{displayName(learner, locale)}</span>
+      <Link href={`/learners/${learner.id}`} className="min-w-0 flex-1 truncate text-sm font-medium text-primary no-underline">{displayName(learner, locale)}</Link>
       <span className="text-xs text-muted-foreground" data-testid="wizard-question">
         {step === "absent" ? t("wizard.absent") : t("wizard.recited")}
       </span>

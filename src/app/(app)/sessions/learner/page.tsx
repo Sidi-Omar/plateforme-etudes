@@ -102,8 +102,8 @@ export default async function LearnerAdvancePage({
       </Link>
       <ErrorNote code={query.error} t={ctx.t} />
       {query.saved ? <p className="mb-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{ctx.t("advance.saved")}</p> : null}
-      <h1 data-testid="sheet-learner-name" className="text-2xl font-semibold text-foreground">
-        {name}
+      <h1 data-testid="sheet-learner-name" className="text-2xl font-semibold">
+        <Link href={`/learners/${learnerId}`} className="text-primary no-underline">{name}</Link>
       </h1>
       <p className="mb-3 text-sm text-muted-foreground">{circleName}</p>
       <nav className="mb-4 flex gap-2" data-testid="advance-nav" aria-label={ctx.t("advance.title")}>

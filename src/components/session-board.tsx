@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { includeLearnerOnDate } from "@/server/actions/groups";
 import { saveSessionSheet } from "@/server/actions/sessions";
 import { useI18n } from "@/lib/i18n/provider";
@@ -46,19 +47,25 @@ export function SessionBoard({
                 <span className="block text-xs text-muted-foreground">{t("session.notYet", { date: learner.pendingJoin })}</span>
               </div>
             ) : (
-            <form action={saveSessionSheet} className="min-w-0 flex-1">
-              <input type="hidden" name="intent" value="recite" />
-              <input type="hidden" name="group_id" value={groupId} />
-              <input type="hidden" name="date" value={date} />
-              <input type="hidden" name="learner_id" value={learner.id} />
-              <button type="submit" data-testid="roster-learner" className="w-full cursor-pointer bg-transparent p-0 text-start">
-                <span className="block font-medium text-foreground">{name}</span>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {/* 1.6.14: the name opens the learner file, as everywhere; recording keeps its own button. */}
+              <Link href={`/learners/${learner.id}`} data-testid="roster-learner" className="min-w-0 flex-1 no-underline">
+                <span className="block font-medium text-primary">{name}</span>
                 <span className="block text-xs text-muted-foreground">
                   {t("session.hizbCount", { n: learner.levelHizbs })}
                   {learner.todayCount > 0 ? ` · ${t("advance.passageCount", { n: learner.todayCount })}` : ""}
                 </span>
-              </button>
-            </form>
+              </Link>
+              <form action={saveSessionSheet}>
+                <input type="hidden" name="intent" value="recite" />
+                <input type="hidden" name="group_id" value={groupId} />
+                <input type="hidden" name="date" value={date} />
+                <input type="hidden" name="learner_id" value={learner.id} />
+                <button type="submit" data-testid="roster-recite" className="min-h-9 shrink-0 rounded-lg bg-primary/10 px-3 text-xs font-medium text-primary">
+                  {t("advance.recite")}
+                </button>
+              </form>
+            </div>
             )}
             {learner.pendingJoin ? (
               <form action={includeLearnerOnDate}>

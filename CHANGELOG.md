@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.6.14 — 8 décembre 2026
+
+- Un clic sur le nom d’un élève ouvre toujours sa fiche complète, où qu’il soit : séance (liste des élèves et « Élèves à compléter »), écran de récitation, cercle, accueil, suivi, révisions maison, liste Élèves, examens, finances. Vérifié en direction et en professeur.
+- Dans une séance, la saisie a son propre bouton « تسميع / Réciter » à côté du nom (il marque présent et ouvre la récitation, comme avant le clic sur le nom). Phrase d’aide de la séance mise à jour.
+- Aucune migration de base.
+
 ## 1.6.13 — 8 décembre 2026
 
 - Saisie de séance d’un élève (ouverte depuis une séance ou un cercle) : la carte des 60 hizbs montre maintenant les pastilles (chiffre entouré = déclarations de révision à la maison sur 30 jours) et la même légende que la fiche élève (dont « révision en cours »).

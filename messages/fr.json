@@ -287,7 +287,7 @@
     "prevLearner": "Élève précédent",
     "nextLearner": "Élève suivant",
     "dayTitle": "Séance du {date}",
-    "boardHint": "Touchez un élève pour le marquer présent et ouvrir sa récitation."
+    "boardHint": "Touchez le nom d’un élève pour ouvrir sa fiche, et « Réciter » pour le marquer présent et ouvrir sa récitation."
   },
   "sheet": {
     "save": "Enregistrer présences et récitations",
