@@ -205,7 +205,8 @@
     "kindLabel": "Type d’apprenant",
     "statTotalShort": "Inscrits",
     "statActiveShort": "Actifs",
-    "statProgressShort": "Progression moy."
+    "statProgressShort": "Progression moy.",
+    "sections": "Parties de la fiche"
   },
   "group": {
     "removeConfirm": "Retirer {name} de ce cercle ? L’historique est conservé.",
@@ -239,7 +240,8 @@
     "addDayTime": "Autre horaire ce jour-là",
     "statTotalShort": "Cercles",
     "statActiveShort": "Actifs",
-    "statLearnersShort": "Élèves"
+    "statLearnersShort": "Élèves",
+    "recordSession": "Saisir la séance"
   },
   "teacher": {
     "duty": "Fonction (texte libre)",

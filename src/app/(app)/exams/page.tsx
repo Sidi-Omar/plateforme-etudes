@@ -57,7 +57,7 @@ export default async function ExamsPage() {
             const reached = learner.level.reached;
             return {
               id: learner.id,
-              href: `/learners/${learner.id}?tab=exams`,
+              href: `/learners/${learner.id}#exams`,
               match: {
                 group: learner.groups.map((group) => group.id).join(","),
                 eligible: learner.level.eligible ? "yes" : "no",

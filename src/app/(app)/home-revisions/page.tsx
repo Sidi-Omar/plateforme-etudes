@@ -112,7 +112,7 @@ export default async function HomeRevisionsPage({
                 {formatDate(batch.on, ctx.locale)} · {ctx.locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label}
               </p>
               <p className="mt-1">
-                <Link href={`/learners/${batch.learnerId}?tab=progress`} className="text-primary">
+                <Link href={`/learners/${batch.learnerId}`} className="text-primary">
                   {displayName({ fullName: row.fullName, fullNameAr: row.fullNameAr }, ctx.locale)}
                 </Link>
                 {" · "}

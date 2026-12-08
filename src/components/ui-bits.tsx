@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import type { Translator } from "@/lib/i18n/translate";
 import { BreadcrumbCurrent } from "./breadcrumb-current";
 
-export function PageHeader({ title, hint, action, crumb }: { title: ReactNode; hint?: string; action?: ReactNode; crumb?: string }) {
+export function PageHeader({ title, hint, action, crumb, below }: { title: ReactNode; hint?: string; action?: ReactNode; crumb?: string; below?: ReactNode }) {
   const crumbTitle = crumb ?? (typeof title === "string" ? title : null);
   return (
     <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
@@ -14,6 +14,7 @@ export function PageHeader({ title, hint, action, crumb }: { title: ReactNode; h
         {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
       </div>
       {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+      {below ? <div className="w-full">{below}</div> : null}
     </div>
   );
 }

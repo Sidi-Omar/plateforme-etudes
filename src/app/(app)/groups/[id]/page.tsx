@@ -90,7 +90,8 @@ export default async function GroupPage({
               const days = presence.get(learner.id);
               return (
               <li key={learner.id} className="surface flex items-center justify-between gap-3 card-edu px-3 py-2">
-                <Link href={`/sessions/learner?group=${group.id}&date=${ctx.today.iso}&learner=${learner.id}`} className="min-w-0">
+                {/* 1.6.12: the name opens the learner file, like everywhere; recording the session has its own button. */}
+                <Link href={`/learners/${learner.id}`} className="min-w-0">
                   <span className="block font-medium">{displayName(learner, ctx.locale)}</span>
                   <span className="block text-xs text-muted-foreground">
                     {ctx.t("session.hizbCount", { n: learner.level.hizbs })}
@@ -99,6 +100,13 @@ export default async function GroupPage({
                     {" · "}
                     {ctx.t("group.presence", { value: days ? `${days.present}/${days.total}` : ctx.t("common.none") })}
                   </span>
+                </Link>
+                <Link
+                  href={`/sessions/learner?group=${group.id}&date=${ctx.today.iso}&learner=${learner.id}`}
+                  className="inline-flex h-8 shrink-0 items-center rounded-lg bg-primary/10 px-2.5 text-xs font-medium text-primary no-underline"
+                  data-testid="roster-record"
+                >
+                  {ctx.t("group.recordSession")}
                 </Link>
                 {write ? (
                   <RowActions

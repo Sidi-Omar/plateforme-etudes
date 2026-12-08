@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.6.12 — 8 décembre 2026
+
+- Fiche élève unique, la même quel que soit l’endroit d’où on l’ouvre : plus d’onglets, toutes les parties à la suite sur une seule page, dans l’ordre Avancement (carte des 60 hizbs, récitations, révisions maison), Statistiques, Profil (informations, accès au portail, absences, lien parent), Examens, Paiements (direction).
+- Raccourcis dans l’en-tête de la fiche (Avancement, Statistiques, Profil, …) pour sauter à une partie ; Précédent / Suivant ouvre toujours la fiche en haut.
+- Tous les liens vers un élève ouvrent cette fiche (liste, accueil, suivi, révisions maison, examens, parents, finances). Dans un cercle, le nom de l’élève ouvre aussi sa fiche ; la saisie de séance de l’élève a son propre bouton « تسجيل الحصة / Saisir la séance ».
+- Les anciens liens « ?tab=… » ouvrent la même fiche complète.
+- Aucune migration de base.
+
 ## 1.6.11 — 8 décembre 2026
 
 - Lien parent, textes revus avec la direction (arabe et français) : l’encadré devient « الغاية من الصفحة: / Le but de cette page : », en paragraphes : pourquoi la révision compte, à quoi servent les déclarations (orienter l’élève), elles ne changent ni l’évaluation du centre ni l’avancement immédiat, aucune validation ni réponse du professeur n’est attendue, ce que montre l’onglet Avancement, et un mot de remerciement.

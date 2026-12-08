@@ -58,7 +58,7 @@ async function mintHomeLink(userId: string, learnerId: string) {
 export async function saveHomeLink(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
-  const back = `/learners/${learnerId}?tab=profil`;
+  const back = `/learners/${learnerId}`;
   if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(`/learners/${learnerId}`, new Error("forbidden"));
   try {
     // 1.5.6: the link is shown again from its sealed copy; it no longer travels in the address bar.
@@ -78,7 +78,7 @@ export async function renewHomeLink(formData: FormData) {
 export async function revokeHomeLink(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
-  const back = `/learners/${learnerId}?tab=profil`;
+  const back = `/learners/${learnerId}`;
   if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(`/learners/${learnerId}`, new Error("forbidden"));
   try {
     const visible = await withUser(ctx.session.userId, async (db) => {

@@ -59,7 +59,7 @@ export default async function FollowPage({ searchParams }: { searchParams: Promi
         <div className="grid gap-3">
           {learners.map((learner) => (
             <article key={learner.id} className="card-edu px-4 py-3">
-              <Link href={`/learners/${learner.id}?tab=progress`} className="font-medium">
+              <Link href={`/learners/${learner.id}`} className="font-medium">
                 {displayName(learner, ctx.locale)}
               </Link>
               <p className="text-sm text-muted-foreground">

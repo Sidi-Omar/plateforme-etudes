@@ -205,7 +205,8 @@
     "kindLabel": "نوع المتعلم",
     "statTotalShort": "مسجلون",
     "statActiveShort": "نشيطون",
-    "statProgressShort": "متوسط التقدم"
+    "statProgressShort": "متوسط التقدم",
+    "sections": "أقسام الملف"
   },
   "group": {
     "removeConfirm": "هل تريد إخراج {name} من هذه الحلقة؟ يُحفظ السجل.",
@@ -239,7 +240,8 @@
     "addDayTime": "توقيت آخر لنفس اليوم",
     "statTotalShort": "حلقات",
     "statActiveShort": "نشيطة",
-    "statLearnersShort": "متعلمون"
+    "statLearnersShort": "متعلمون",
+    "recordSession": "تسجيل الحصة"
   },
   "teacher": {
     "duty": "الوظيفة (نص حر)",
