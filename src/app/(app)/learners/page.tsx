@@ -150,25 +150,28 @@ export default async function LearnersPage({
       ).slice(result.page * query.size, result.page * query.size + query.size)
     : built;
   const shownPage = result.page;
+  // 1.6.8: key figures as one green strip, under the tools line (mockup).
+  const summary = (
+    <section className="grid w-full grid-cols-3 divide-x divide-border rounded-xl bg-success/10 py-2 text-center rtl:divide-x-reverse" data-testid="learner-stats">
+      {(
+        [
+          ["learners-total", n(overview.total), ctx.t("learner.statTotalShort")],
+          ["learners-active", n(active.length), ctx.t("learner.statActiveShort")],
+          ["learners-progress", `${n(averageProgress)}/60`, ctx.t("learner.statProgressShort")],
+        ] as const
+      ).map(([testId, value, label]) => (
+        <p key={testId} className="min-w-0 px-1 leading-tight">
+          <span className="block text-lg font-bold text-foreground" data-testid={testId} dir="ltr">{value}</span>
+          <span className="block truncate text-xs text-muted-foreground">{label}</span>
+        </p>
+      ))}
+    </section>
+  );
   return (
     <div>
       {/* 1.6.7: the visible title is the last breadcrumb item; the heading stays for screen readers. */}
       <h1 className="sr-only">{ctx.t("learner.title")}</h1>
       {write ? null : <p className="mb-4 text-sm text-muted-foreground">{ctx.t("learner.readOnly")}</p>}
-      <section className="mb-2 grid grid-cols-3 divide-x divide-border rounded-xl bg-muted py-1.5 text-center rtl:divide-x-reverse" data-testid="learner-stats">
-        {(
-          [
-            ["learners-total", n(overview.total), ctx.t("learner.statTotal")],
-            ["learners-active", n(active.length), ctx.t("learner.statActive")],
-            ["learners-progress", `${n(averageProgress)}/60`, ctx.t("learner.statProgress")],
-          ] as const
-        ).map(([testId, value, label]) => (
-          <p key={testId} className="min-w-0 px-1 leading-tight">
-            <span className="block text-base font-bold text-primary" data-testid={testId} dir="ltr">{value}</span>
-            <span className="block truncate text-[11px] text-muted-foreground">{label}</span>
-          </p>
-        ))}
-      </section>
       <DataTable
         screen="learners"
         path="/learners"
@@ -198,9 +201,11 @@ export default async function LearnersPage({
         rows={rows}
         server={{ total: result.total, page: shownPage, query: query.q }}
         compact
+        summary={summary}
         toolbar={
           write ? (
             <>
+              <PrintButton label={ctx.t("common.print")} iconOnly />
               <AddLearnerDialog
                 label={ctx.t("learner.new")}
                 shortLabel={ctx.t("common.new")}
@@ -210,12 +215,12 @@ export default async function LearnersPage({
                 circles={addCircles}
                 fees={addFees}
               />
-              <PrintButton label={ctx.t("common.print")} iconOnly />
             </>
           ) : null
         }
         chips={{
           filterId: "group",
+          label: ctx.t("view.col.group"),
           allLabel: ctx.t("common.all"),
           allCount: overview.total,
           options: [...byCircle.map((row) => ({ value: row.id, label: row.label, count: row.count }))],

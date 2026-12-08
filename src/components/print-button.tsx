@@ -10,7 +10,7 @@ export function PrintButton({ label, iconOnly = false }: { label: string; iconOn
         type="button"
         aria-label={label}
         title={label}
-        className="no-print inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary hover:bg-accent"
+        className="no-print inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary hover:bg-accent"
         onClick={() => window.print()}
       >
         <Printer className="size-4" aria-hidden />

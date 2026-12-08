@@ -202,7 +202,10 @@
     "fromNas": "Depuis an-Nās (fin, habituel)",
     "fromFatiha": "Depuis al-Fātiḥa (début)",
     "payment": "Paiement / tarif mensuel",
-    "kindLabel": "Type d’apprenant"
+    "kindLabel": "Type d’apprenant",
+    "statTotalShort": "Inscrits",
+    "statActiveShort": "Actifs",
+    "statProgressShort": "Progression moy."
   },
   "group": {
     "removeConfirm": "Retirer {name} de ce cercle ? L’historique est conservé.",
@@ -233,7 +236,10 @@
     "presence": "présence {value}",
     "today": "Séance d’aujourd’hui",
     "slotTime": "Horaire",
-    "addDayTime": "Autre horaire ce jour-là"
+    "addDayTime": "Autre horaire ce jour-là",
+    "statTotalShort": "Cercles",
+    "statActiveShort": "Actifs",
+    "statLearnersShort": "Élèves"
   },
   "teacher": {
     "duty": "Fonction (texte libre)",
@@ -250,7 +256,10 @@
     "edit": "Modifier l’enseignant",
     "add": "Ajouter un prof",
     "requiredNote": "Pour l’instant, seul le nom en arabe est obligatoire. Les champs obligatoires pourront être configurés par centre.",
-    "emailAccount": "Facultatif. Avec un e-mail, un compte de connexion est ouvert (invitation envoyée). Sans e-mail, la fiche est enregistrée dans le personnel sans compte."
+    "emailAccount": "Facultatif. Avec un e-mail, un compte de connexion est ouvert (invitation envoyée). Sans e-mail, la fiche est enregistrée dans le personnel sans compte.",
+    "statTotalShort": "Enseignants",
+    "statActiveShort": "Actifs",
+    "statInactiveShort": "Inactifs"
   },
   "session": {
     "title": "Séance",

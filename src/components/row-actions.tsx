@@ -23,14 +23,14 @@ export type RowIcon = {
 
 const ICON = "inline-flex size-9 items-center justify-center rounded-md text-primary hover:bg-accent";
 
-const ICON_COMPACT = "inline-flex size-7 items-center justify-center rounded-md text-primary hover:bg-accent";
+const ICON_COMPACT = "inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-accent";
 
 /** Phone card: view and edit stay visible, delete moves into a « ⋯ » menu (confirmation unchanged). */
 function CompactRowActions({ icons }: { icons: RowIcon[] }) {
   const direct = icons.filter((icon) => !icon.confirm);
   const menu = icons.filter((icon) => icon.confirm);
   return (
-    <span className="inline-flex items-center gap-0.5">
+    <span className="inline-flex items-center gap-1.5">
       {direct.map((icon) => {
         const Glyph = icon.kind === "edit" ? Pencil : Eye;
         return (

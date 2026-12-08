@@ -43,7 +43,7 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   );
 }
 
-const COMPACT_FIELD = "flex h-[30px] min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-card ps-2";
+const COMPACT_FIELD = "flex h-9 min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-card ps-2";
 const COMPACT_SELECT = "h-full min-w-0 flex-1 truncate cursor-pointer bg-transparent pe-1 text-xs font-medium text-foreground outline-none";
 
 export function DataTable({
@@ -63,6 +63,8 @@ export function DataTable({
   compact = false,
   toolbar,
   chips,
+  summary,
+  compactCard,
 }: {
   screen: string;
   path: string;
@@ -86,8 +88,12 @@ export function DataTable({
   compact?: boolean;
   /** Buttons shown on the same line as the search field (compact layout). */
   toolbar?: ReactNode;
-  /** Chips that drive one of the filters (compact layout), with a « all » chip first. */
-  chips?: { filterId: string; allLabel: string; allCount: number; options: { value: string; label: string; count: number }[] };
+  /** Chips that drive one of the filters (compact layout), with a « all » chip first and an optional label before them. */
+  chips?: { filterId: string; label?: string; allLabel: string; allCount: number; options: { value: string; label: string; count: number }[] };
+  /** Compact layout: block shown between the tools line and the chips (key figures). */
+  summary?: ReactNode;
+  /** Compact card, line 2: `sub` cell at the start, `meta` cell at the end when the row has no progress bar. */
+  compactCard?: { sub?: string; meta?: string };
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -222,26 +228,7 @@ export function DataTable({
 
   return (
     <div>
-      {compact && chips ? (
-        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5" data-testid="circle-chips" role="group">
-          {[{ value: "all", label: chips.allLabel, count: chips.allCount }, ...chips.options].map((chip) => {
-            const on = (activeFilters[chips.filterId] ?? "all") === chip.value;
-            return (
-              <button
-                key={chip.value}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onFilter(chips.filterId, chip.value)}
-                className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[13px] ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-primary"}`}
-              >
-                <span className="whitespace-nowrap">{chip.label}</span>
-                <span className="font-bold">{chip.count}</span>
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-      <div className={compact ? "mb-2 flex flex-wrap items-center gap-1.5" : "mb-3 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center"}>
+      <div className={compact ? "mb-2 flex flex-wrap items-center gap-2" : "mb-3 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center"}>
         <div className={compact ? "flex w-full items-center gap-1.5" : "contents"}>
         <Input
           value={query}
@@ -255,16 +242,38 @@ export function DataTable({
             }
           }}
           placeholder={t("common.search")}
-          className={compact ? "h-9 min-h-9 min-w-0 flex-1" : "lg:max-w-xs lg:flex-1"}
+          className={compact ? "h-10 min-h-10 min-w-0 flex-1" : "lg:max-w-xs lg:flex-1"}
         />
         {compact ? toolbar : null}
         </div>
-        {compact ? (
+        {/* 1.6.8: order of the mockup: tools, summary, circle chips, then status / sort. */}
+        {compact ? summary : null}
+        {compact && chips ? (
+          <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-0.5" data-testid="circle-chips" role="group" aria-label={chips.label}>
+            {chips.label ? <span className="shrink-0 text-xs text-muted-foreground">{chips.label}</span> : null}
+            {[{ value: "all", label: chips.allLabel, count: chips.allCount }, ...chips.options].map((chip) => {
+              const on = (activeFilters[chips.filterId] ?? "all") === chip.value;
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onFilter(chips.filterId, chip.value)}
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"}`}
+                >
+                  <span className="whitespace-nowrap">{chip.label}</span>
+                  <span className={`rounded-full px-1.5 text-xs font-bold ${on ? "bg-primary-foreground text-primary" : "bg-success/15 text-foreground"}`}>{chip.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        {compact && (sortOptions?.length || filters.some((filter) => !(chips && filter.id === chips.filterId))) ? (
           <div className="flex w-full items-center gap-1.5" data-testid="compact-filters">
             {filters
               .filter((filter) => !(chips && filter.id === chips.filterId))
               .map((filter) => (
-                <label key={filter.id} className="flex h-[30px] shrink-0 items-center gap-1 rounded-md border border-input bg-card ps-2">
+                <label key={filter.id} className={COMPACT_FIELD}>
                   <span className="shrink-0 text-[11px] text-muted-foreground">{filter.label}</span>
                   <select
                     className={COMPACT_SELECT}
@@ -300,7 +309,7 @@ export function DataTable({
                 </label>
                 <button
                   type="button"
-                  className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md border border-input bg-card text-sm disabled:opacity-40"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input bg-card text-base disabled:opacity-40"
                   disabled={!sort.key}
                   data-testid="sort-dir"
                   aria-label={sort.dir === "desc" ? t("view.sortDesc") : t("view.sortAsc")}
@@ -387,18 +396,22 @@ export function DataTable({
       ) : null}
       <div className={compact ? "grid gap-1.5 md:hidden" : "grid gap-2 md:hidden"}>
         {slice.map((row) => compact ? (
-          <article key={row.id} className="rounded-xl border border-border bg-card px-2.5 py-1.5 text-sm" data-testid="learner-card">
+          <article key={row.id} className="rounded-xl border border-border bg-card px-3 py-2 text-sm" data-testid={screen === "learners" ? "learner-card" : `${screen}-card`}>
             <div className="flex items-center gap-1">
               {row.href ? (
-                <Link href={row.href} className="min-w-0 flex-1 truncate font-semibold text-primary">{row.cells.name}</Link>
+                <Link href={row.href} className="min-w-0 flex-1 truncate font-semibold text-foreground">{row.cells.name}</Link>
               ) : (
                 <span className="min-w-0 flex-1 truncate font-semibold">{row.cells.name}</span>
               )}
               {row.icons?.length ? <RowActions icons={row.icons} compact /> : null}
             </div>
-            <div className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
-              <span className="min-w-0 truncate">{row.cells.group}</span>
-              {row.progress ? <ProgressBar {...row.progress} /> : null}
+            <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+              <span className="min-w-0 truncate">{row.cells[compactCard?.sub ?? "group"]}</span>
+              {row.progress ? (
+                <ProgressBar {...row.progress} />
+              ) : compactCard?.meta && row.cells[compactCard.meta] ? (
+                <span className="shrink-0 font-medium text-foreground">{row.cells[compactCard.meta]}</span>
+              ) : null}
             </div>
           </article>
         ) : (

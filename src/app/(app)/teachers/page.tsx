@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { DataTable } from "@/components/data-table";
-import { ErrorNote, PageHeader } from "@/components/ui-bits";
+import { ErrorNote } from "@/components/ui-bits";
+import { SummaryStrip } from "@/components/compact-bits";
+import { PrintButton } from "@/components/print-button";
 import { AddTeacherDialog } from "@/components/add-dialogs";
 import { Input } from "@/components/ui/input";
 import { displayName } from "@/lib/names";
@@ -29,17 +31,11 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
     id: column.id,
     label: ctx.t(`view.col.${column.id}`),
   }));
+  // 1.6.8: compact list like the learners: tools, green strip, status chips, two-line cards.
+  const activeCount = teachers.filter((teacher) => teacher.active).length;
   return (
     <div>
-      <PageHeader
-        title={ctx.t("teacher.title")}
-        action={
-          <AddTeacherDialog
-            establishments={centers.map((center) => ({ id: center.id, name: center.name, nameAr: center.nameAr }))}
-            demo={isDemoMode()}
-          />
-        }
-      />
+      <h1 className="sr-only">{ctx.t("teacher.title")}</h1>
       <ErrorNote code={error} t={ctx.t} />
       <DataTable
         screen="teachers"
@@ -51,6 +47,38 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
         pageSize={state.pageSize}
         views={state.views}
         filterValues={state.filters}
+        compact
+        toolbar={
+          <>
+            <PrintButton label={ctx.t("common.print")} iconOnly />
+            <AddTeacherDialog
+              establishments={centers.map((center) => ({ id: center.id, name: center.name, nameAr: center.nameAr }))}
+              demo={isDemoMode()}
+              shortLabel={ctx.t("common.new")}
+            />
+          </>
+        }
+        summary={
+          <SummaryStrip
+            testId="teacher-summary"
+            items={[
+              { testId: "teachers-total", value: String(teachers.length), label: ctx.t("teacher.statTotalShort") },
+              { testId: "teachers-active", value: String(activeCount), label: ctx.t("teacher.statActiveShort") },
+              { testId: "teachers-inactive", value: String(teachers.length - activeCount), label: ctx.t("teacher.statInactiveShort") },
+            ]}
+          />
+        }
+        chips={{
+          filterId: "status",
+          label: ctx.t("common.status"),
+          allLabel: ctx.t("common.all"),
+          allCount: teachers.length,
+          options: [
+            { value: "active", label: ctx.t("teacher.active"), count: activeCount },
+            { value: "inactive", label: ctx.t("teacher.inactive"), count: teachers.length - activeCount },
+          ],
+        }}
+        compactCard={{ sub: "phone", meta: "status" }}
         filters={[
           {
             id: "status",

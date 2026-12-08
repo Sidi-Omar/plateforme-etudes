@@ -202,7 +202,10 @@
     "fromNas": "من الناس (المعتاد)",
     "fromFatiha": "من الفاتحة",
     "payment": "الأداء / التعريفة الشهرية",
-    "kindLabel": "نوع المتعلم"
+    "kindLabel": "نوع المتعلم",
+    "statTotalShort": "مسجلون",
+    "statActiveShort": "نشيطون",
+    "statProgressShort": "متوسط التقدم"
   },
   "group": {
     "removeConfirm": "هل تريد إخراج {name} من هذه الحلقة؟ يُحفظ السجل.",
@@ -233,7 +236,10 @@
     "presence": "الحضور {value}",
     "today": "حصة اليوم",
     "slotTime": "التوقيت",
-    "addDayTime": "توقيت آخر لنفس اليوم"
+    "addDayTime": "توقيت آخر لنفس اليوم",
+    "statTotalShort": "حلقات",
+    "statActiveShort": "نشيطة",
+    "statLearnersShort": "متعلمون"
   },
   "teacher": {
     "duty": "الوظيفة (نص حر)",
@@ -250,7 +256,10 @@
     "edit": "تعديل الأستاذ",
     "add": "أستاذ جديد",
     "requiredNote": "حاليًا، الحقل الإلزامي الوحيد هو الاسم بالعربية. يمكن لاحقًا ضبط الحقول الإلزامية حسب كل مركز.",
-    "emailAccount": "اختياري. مع بريد إلكتروني يُفتح حساب دخول (تُرسل دعوة). بدون بريد تُسجَّل البطاقة ضمن الطاقم بدون حساب."
+    "emailAccount": "اختياري. مع بريد إلكتروني يُفتح حساب دخول (تُرسل دعوة). بدون بريد تُسجَّل البطاقة ضمن الطاقم بدون حساب.",
+    "statTotalShort": "أساتذة",
+    "statActiveShort": "نشيطون",
+    "statInactiveShort": "غير نشيطين"
   },
   "session": {
     "title": "حصة الحلقة",
@@ -1061,7 +1070,7 @@
     "sortAsc": "ترتيب تصاعدي",
     "sortDesc": "ترتيب تنازلي",
     "sortShort": "ترتيب",
-    "sortNoneShort": "افتراضي"
+    "sortNoneShort": "الافتراضي"
   },
   "display": {
     "title": "العرض",

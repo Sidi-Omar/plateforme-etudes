@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.8 — 8 décembre 2026
+
+- Page « Élèves » alignée sur la maquette validée : la ligne d’outils (recherche, impression, « + Nouveau ») vient juste sous le fil d’Ariane, puis les trois chiffres sur une bande verte (« Inscrits / Actifs / Progression moy. »), puis les pastilles « Cercle » (effectif dans une bulle), puis Statut et Tri de même largeur. Fiches : icônes Voir, Modifier et « ⋯ » dans des carrés bordés.
+- Même présentation sur la page « Cercles » (vue direction) : bande verte « Cercles / Actifs / Élèves », pastilles par enseignant, Statut et Tri (nom, enseignant, effectif), fiches sur deux lignes (cercle ; enseignant et effectif). Vue enseignant : ses cercles en fiches sur deux lignes (nom ; horaires et effectif).
+- Même présentation sur la page « Enseignants » : bande verte « Enseignants / Actifs / Inactifs », pastilles de statut, fiches sur deux lignes (nom ; téléphone et statut).
+- Aucune migration de base.
+
 ## 1.6.7 — 7 décembre 2026
 
 - Page « Élèves » compacte, pensée pour le téléphone : le premier élève apparaît vers 280 px au lieu de 715 px, sans défiler.

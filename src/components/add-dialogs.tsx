@@ -43,7 +43,7 @@ export function AddLearnerDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        className={shortLabel ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-primary px-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90" : TRIGGER}
+        className={shortLabel ? "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90" : TRIGGER}
         aria-label={shortLabel ? label : undefined}
         data-testid="add-learner"
       >
@@ -61,15 +61,19 @@ export function AddLearnerDialog({
 }
 
 /** 1.4.3: add pop-up for teachers and staff. Only the Arabic name is required for now. */
-export function AddTeacherDialog({ establishments, demo }: { establishments: Center[]; demo: boolean }) {
+export function AddTeacherDialog({ establishments, demo, shortLabel }: { establishments: Center[]; demo: boolean; shortLabel?: string }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const label = t("teacher.add");
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className={TRIGGER} data-testid="add-teacher">
+      <DialogTrigger
+        className={shortLabel ? "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90" : TRIGGER}
+        aria-label={shortLabel ? label : undefined}
+        data-testid="add-teacher"
+      >
         <Plus className="size-4 shrink-0" aria-hidden />
-        {label}
+        {shortLabel ?? label}
       </DialogTrigger>
       <DialogContent className={WIDE}>
         <DialogHeader className="pe-8">
