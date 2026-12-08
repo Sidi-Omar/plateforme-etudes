@@ -33,7 +33,7 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
   return (
     <span className="inline-flex min-w-0 items-center gap-2 align-middle" data-testid="learner-progress" title={label} aria-label={label}>
-      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-border sm:w-24" aria-hidden>
+      <span className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-primary/15 sm:w-24" aria-hidden>
         <span className="absolute inset-y-0 start-0 rounded-full bg-success" style={{ width: `${pct}%` }} />
       </span>
       <span className="text-[13px] font-semibold whitespace-nowrap text-primary" dir="ltr">
@@ -249,7 +249,7 @@ export function DataTable({
         {/* 1.6.8: order of the mockup: tools, summary, circle chips, then status / sort. */}
         {compact ? summary : null}
         {compact && chips ? (
-          <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-0.5" data-testid="circle-chips" role="group" aria-label={chips.label}>
+          <div className="mb-1 flex w-full flex-wrap items-center gap-1.5" data-testid="circle-chips" role="group" aria-label={chips.label}>
             {chips.label ? <span className="shrink-0 text-xs text-muted-foreground">{chips.label}</span> : null}
             {[{ value: "all", label: chips.allLabel, count: chips.allCount }, ...chips.options].map((chip) => {
               const on = (activeFilters[chips.filterId] ?? "all") === chip.value;
@@ -396,22 +396,28 @@ export function DataTable({
       ) : null}
       <div className={compact ? "grid gap-1.5 md:hidden" : "grid gap-2 md:hidden"}>
         {slice.map((row) => compact ? (
-          <article key={row.id} className="rounded-xl border border-border bg-card px-3 py-2 text-sm" data-testid={screen === "learners" ? "learner-card" : `${screen}-card`}>
-            <div className="flex items-center gap-1">
-              {row.href ? (
-                <Link href={row.href} className="min-w-0 flex-1 truncate font-semibold text-foreground">{row.cells.name}</Link>
-              ) : (
-                <span className="min-w-0 flex-1 truncate font-semibold">{row.cells.name}</span>
-              )}
-              {row.icons?.length ? <RowActions icons={row.icons} compact /> : null}
-            </div>
-            <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
-              <span className="min-w-0 truncate">{row.cells[compactCard?.sub ?? "group"]}</span>
-              {row.progress ? (
-                <ProgressBar {...row.progress} />
-              ) : compactCard?.meta && row.cells[compactCard.meta] ? (
-                <span className="shrink-0 font-medium text-foreground">{row.cells[compactCard.meta]}</span>
-              ) : null}
+          <article key={row.id} className="flex overflow-hidden rounded-xl border border-primary/20 bg-card text-sm" data-testid={screen === "learners" ? "learner-card" : `${screen}-card`}>
+            <span className="w-1.5 shrink-0 bg-primary" aria-hidden />
+            <div className="min-w-0 flex-1 px-2.5 py-2">
+              <div className="flex items-center gap-2">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary" aria-hidden>
+                  {(row.cells.name ?? "").trim().slice(0, 1)}
+                </span>
+                {row.href ? (
+                  <Link href={row.href} className="min-w-0 flex-1 truncate font-semibold text-foreground">{row.cells.name}</Link>
+                ) : (
+                  <span className="min-w-0 flex-1 truncate font-semibold">{row.cells.name}</span>
+                )}
+                {row.icons?.length ? <RowActions icons={row.icons} compact /> : null}
+              </div>
+              <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                <span className="min-w-0 truncate">{row.cells[compactCard?.sub ?? "group"]}</span>
+                {row.progress ? (
+                  <ProgressBar {...row.progress} />
+                ) : compactCard?.meta && row.cells[compactCard.meta] ? (
+                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{row.cells[compactCard.meta]}</span>
+                ) : null}
+              </div>
             </div>
           </article>
         ) : (

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DataTable } from "@/components/data-table";
-import { ErrorNote, PageHeader } from "@/components/ui-bits";
+import { SummaryStrip } from "@/components/compact-bits";
+import { ErrorNote } from "@/components/ui-bits";
 import { displayName } from "@/lib/names";
 import { allowedColumns } from "@/lib/views";
 import { canManage, listGuardians, requireProfile } from "@/server/queries";
@@ -19,7 +20,7 @@ export default async function GuardiansPage({ searchParams }: { searchParams: Pr
   }));
   return (
     <div>
-      <PageHeader title={ctx.t("guardian.title")} />
+      <h1 className="sr-only">{ctx.t("guardian.title")}</h1>
       <ErrorNote code={error} t={ctx.t} />
       {guardians.length === 0 ? <p className="mb-4 text-sm text-muted-foreground">{ctx.t("guardian.empty")}</p> : null}
       <DataTable
@@ -32,6 +33,18 @@ export default async function GuardiansPage({ searchParams }: { searchParams: Pr
         pageSize={state.pageSize}
         views={state.views}
         filterValues={state.filters}
+        compact
+        compactCard={{ sub: "phone", meta: "children" }}
+        summary={
+          <SummaryStrip
+            testId="guardian-summary"
+            items={[
+              { testId: "guardians-total", value: String(guardians.length), label: ctx.t("guardian.title") },
+              { testId: "guardians-active", value: String(guardians.filter((g) => g.active).length), label: ctx.t("teacher.active") },
+              { testId: "guardians-children", value: String(guardians.reduce((sum, g) => sum + g.children, 0)), label: ctx.t("view.col.children") },
+            ]}
+          />
+        }
         filters={[
           {
             id: "status",

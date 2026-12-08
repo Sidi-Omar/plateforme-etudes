@@ -1,3 +1,4 @@
+import { SummaryStrip } from "@/components/compact-bits";
 import { deleteLearner } from "@/server/actions/learners";
 import { DataTable, type TableRow } from "@/components/data-table";
 import { PrintButton } from "@/components/print-button";
@@ -152,20 +153,14 @@ export default async function LearnersPage({
   const shownPage = result.page;
   // 1.6.8: key figures as one green strip, under the tools line (mockup).
   const summary = (
-    <section className="grid w-full grid-cols-3 divide-x divide-border rounded-xl bg-success/10 py-2 text-center rtl:divide-x-reverse" data-testid="learner-stats">
-      {(
-        [
-          ["learners-total", n(overview.total), ctx.t("learner.statTotalShort")],
-          ["learners-active", n(active.length), ctx.t("learner.statActiveShort")],
-          ["learners-progress", `${n(averageProgress)}/60`, ctx.t("learner.statProgressShort")],
-        ] as const
-      ).map(([testId, value, label]) => (
-        <p key={testId} className="min-w-0 px-1 leading-tight">
-          <span className="block text-lg font-bold text-foreground" data-testid={testId} dir="ltr">{value}</span>
-          <span className="block truncate text-xs text-muted-foreground">{label}</span>
-        </p>
-      ))}
-    </section>
+    <SummaryStrip
+      testId="learner-stats"
+      items={[
+        { testId: "learners-total", value: n(overview.total), label: ctx.t("learner.statTotalShort") },
+        { testId: "learners-active", value: n(active.length), label: ctx.t("learner.statActiveShort") },
+        { testId: "learners-progress", value: `${n(averageProgress)}/60`, label: ctx.t("learner.statProgressShort") },
+      ]}
+    />
   );
   return (
     <div>

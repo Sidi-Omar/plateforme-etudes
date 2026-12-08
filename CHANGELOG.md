@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.6.10 — 8 décembre 2026
+
+- Listes Élèves, Cercles et Enseignants sur téléphone, plus colorées (couleurs de la palette choisie) : les trois chiffres deviennent trois tuiles de couleur avec une icône (total, actifs, troisième chiffre).
+- Fiches : liseré de couleur à gauche, pastille avec l'initiale du nom, effectif ou statut dans une bulle colorée ; boutons Voir et Modifier teintés. Barre de progression /60 sur fond teinté.
+- Pastilles de filtre (cercles, enseignants, statut) sur plusieurs lignes au lieu de défiler sur le côté : toutes visibles d'un coup d'œil.
+- Page Parents préparée dans la même présentation (tuiles, fiches nom ; téléphone et nombre d'enfants) ; elle reste désactivée pour l'instant.
+- Aucune migration de base.
+
 ## 1.6.9 — 8 décembre 2026
 
 - Tenue en charge : sous plusieurs visiteurs simultanés, certaines pages restaient bloquées plus de 30 s (jusqu’à 41 % des requêtes à 50 visiteurs). Une connexion à la base pouvait se figer sans limite de temps et toutes les requêtes suivantes attendaient derrière elle.

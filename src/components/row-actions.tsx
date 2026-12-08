@@ -23,7 +23,7 @@ export type RowIcon = {
 
 const ICON = "inline-flex size-9 items-center justify-center rounded-md text-primary hover:bg-accent";
 
-const ICON_COMPACT = "inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-accent";
+const ICON_COMPACT = "inline-flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20";
 
 /** Phone card: view and edit stay visible, delete moves into a « ⋯ » menu (confirmation unchanged). */
 function CompactRowActions({ icons }: { icons: RowIcon[] }) {
