@@ -13,7 +13,7 @@ import { needsGuardian } from "@/lib/core/guardianship";
 import { FEATURES } from "@/lib/features";
 import { displayName } from "@/lib/names";
 import { isDemoMode } from "@/lib/mode";
-import { allowedTabs } from "@/lib/views";
+import { allowedTabs, resolveTab } from "@/lib/views";
 import { hizbBoard } from "@/modules/quran/board";
 import { applyRevisionAlert, hizbCellBackground, lastActivityByHizb } from "@/modules/quran/prior";
 import { revisionDelayDays } from "@/server/center-config";
@@ -65,11 +65,11 @@ export default async function LearnerPage({
   if (!learner) notFound();
   const manage = canManage(ctx.profile.role);
   const write = canWriteDirectory(ctx.profile.role);
-  // 1.6.12: one complete learner file, the same from every link: all parts on one page (no tabs), in this order,
-  // with shortcuts in the header. Old ?tab= links still open this same page.
-  const allowed = new Set(allowedTabs("learner", ctx.profile.role).map((item) => item.id));
-  const sections = ["progress", "stats", "profil", "exams", "payments"].filter((id) => allowed.has(id));
-  const has = (id: string) => sections.includes(id);
+  // 1.6.16: tabs again. The file always opens on Avancement (home revisions included), whatever the link;
+  // previous / next keep the open tab. Only the open tab is loaded.
+  const sections = allowedTabs("learner", ctx.profile.role).map((item) => item.id);
+  const tab = resolveTab("learner", ctx.profile.role, query.tab);
+  const has = (id: string) => id === tab;
   const groupLabel = learner.groups.length
     ? learner.groups.map((group) => displayName({ name: group.name, nameAr: group.nameAr }, ctx.locale)).join(" · ")
     : ctx.t("common.none");
@@ -148,7 +148,8 @@ export default async function LearnerPage({
     },
     { previous: null, next: null, position: 0, total: 0 } as Awaited<ReturnType<typeof learnerNeighbors>>,
   );
-  const stepHref = (otherId: string) => `/learners/${otherId}`;
+  const tabQuery = tab === "progress" ? "" : `?tab=${tab}`;
+  const stepHref = (otherId: string) => `/learners/${otherId}${tabQuery}`;
 
 
   return (
@@ -205,11 +206,19 @@ export default async function LearnerPage({
           </>
         }
         below={
-          <nav className="flex w-full gap-1.5 overflow-x-auto pb-0.5" aria-label={ctx.t("learner.sections")} data-testid="learner-sections">
+          <nav className="flex w-full gap-1.5 overflow-x-auto pb-0.5" aria-label={ctx.t("learner.sections")} data-testid="learner-tabs">
             {sections.map((section) => (
-              <a key={section} href={`#${section}`} className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-card px-3 text-[13px] no-underline">
+              <Link
+                key={section}
+                href={section === "progress" ? `/learners/${learner.id}` : `/learners/${learner.id}?tab=${section}`}
+                aria-current={section === tab ? "page" : undefined}
+                data-testid={`learner-tab-${section}`}
+                className={`inline-flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] no-underline ${
+                  section === tab ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-card text-foreground"
+                }`}
+              >
                 {ctx.t(`view.tab.${section}`)}
-              </a>
+              </Link>
             ))}
           </nav>
         }
@@ -219,8 +228,7 @@ export default async function LearnerPage({
       {query.access ? <p className="mb-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{ctx.t("portal.accessSaved")}</p> : null}
       {query.link ? <p className="mb-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{ctx.t("home.revokedDone")}</p> : null}
       {has("progress") ? (
-        <section id="progress" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-progress">
-          <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.progress")}</h2>
+        <section id="progress" className="mt-4" data-testid="learner-section-progress">
           {failed.has("progress") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <section data-testid="learner-progress">
           <p className="text-sm">
@@ -306,8 +314,7 @@ export default async function LearnerPage({
         </section>
       ) : null}
       {has("stats") ? (
-        <section id="stats" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-stats">
-          <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.stats")}</h2>
+        <section id="stats" className="mt-4" data-testid="learner-section-stats">
           {failed.has("stats") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <LearnerStatsPanel
           board={board}
@@ -322,8 +329,7 @@ export default async function LearnerPage({
         </section>
       ) : null}
       {has("profil") ? (
-        <section id="profil" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-profil">
-          <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.profil")}</h2>
+        <section id="profil" className="mt-4" data-testid="learner-section-profil">
           {failed.has("profil") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <div>
           <dl className="grid gap-3 card-edu p-4 text-sm sm:grid-cols-2">
@@ -404,7 +410,7 @@ export default async function LearnerPage({
                       />
                       <form action={resetAccountPassword} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                         <input type="hidden" name="id" value={access.profileId} />
-                        <input type="hidden" name="next" value={`/learners/${learner.id}`} />
+                        <input type="hidden" name="next" value={`/learners/${learner.id}?tab=profil`} />
                         {isDemoMode() ? (
                           <Field label={ctx.t("life.resetPassword")}>
                             <Input name="password" type="text" dir="ltr" minLength={8} required />
@@ -454,8 +460,7 @@ export default async function LearnerPage({
         </section>
       ) : null}
       {has("exams") && FEATURES.exams ? (
-        <section id="exams" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-exams">
-          <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.exams")}</h2>
+        <section id="exams" className="mt-4" data-testid="learner-section-exams">
           {failed.has("exams") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         {exams.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("level.noHistory")}</p> : (
           <ul className="grid gap-2 text-sm">
@@ -477,8 +482,7 @@ export default async function LearnerPage({
         </section>
       ) : null}
       {has("payments") ? (
-        <section id="payments" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-payments">
-          <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.payments")}</h2>
+        <section id="payments" className="mt-4" data-testid="learner-section-payments">
           {failed.has("payments") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         {payments.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("payment.emptyHistory")}</p> : (
           <ul className="grid gap-2 text-sm">

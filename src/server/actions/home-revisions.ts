@@ -58,8 +58,8 @@ async function mintHomeLink(userId: string, learnerId: string) {
 export async function saveHomeLink(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
-  const back = `/learners/${learnerId}`;
-  if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(`/learners/${learnerId}`, new Error("forbidden"));
+  const back = `/learners/${learnerId}?tab=profil`;
+  if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(back, new Error("forbidden"));
   try {
     // 1.5.6: the link is shown again from its sealed copy; it no longer travels in the address bar.
     await mintHomeLink(ctx.session.userId, learnerId);
@@ -78,8 +78,8 @@ export async function renewHomeLink(formData: FormData) {
 export async function revokeHomeLink(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
-  const back = `/learners/${learnerId}`;
-  if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(`/learners/${learnerId}`, new Error("forbidden"));
+  const back = `/learners/${learnerId}?tab=profil`;
+  if (!canWriteDirectory(ctx.profile.role) || !learnerId) fail(back, new Error("forbidden"));
   try {
     const visible = await withUser(ctx.session.userId, async (db) => {
       const rows = await db.query(`select id from learners where id = $1`, [learnerId]);
@@ -92,7 +92,7 @@ export async function revokeHomeLink(formData: FormData) {
     if (!updated.length) throw new Error("forbidden");
   } catch (error) {
     if (isNextRedirect(error)) throw error;
-    fail(`/learners/${learnerId}`, error);
+    fail(back, error);
   }
   revalidatePath(`/learners/${learnerId}`);
   redirect(`${back}&link=1`);

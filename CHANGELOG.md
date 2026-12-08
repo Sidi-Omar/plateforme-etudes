@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.6.16 — 8 décembre 2026
+
+- Fiche élève : retour des onglets (Avancement, Profil, Statistiques, Examens, Paiements). Depuis la 1.6.12, tout s’affichait sur une seule longue page.
+- La fiche s’ouvre toujours sur Avancement (avec les pastilles et l’historique des révisions à la maison), quel que soit l’endroit d’où l’on clique.
+- Précédent / Suivant gardent l’onglet ouvert : depuis Statistiques, l’élève suivant s’ouvre sur Statistiques, et ainsi de suite.
+- Seul l’onglet ouvert est chargé : la fiche s’ouvre plus vite.
+- Après une action du Profil (lien parent, accès au portail, mot de passe), retour sur l’onglet Profil ; après un examen, sur l’onglet Examens. Le retrait du lien parent renvoyait vers une adresse mal formée : corrigé.
+- Aucune migration de base.
+
 ## 1.6.15 — 8 décembre 2026
 
 - Fiche élève : en production, une fiche pouvait afficher « حدث خلل أثناء تحميل الصفحة » au lieu de son contenu (depuis la 1.6.12, toutes les parties se chargent ensemble et une seule lecture en échec faisait tomber la page).

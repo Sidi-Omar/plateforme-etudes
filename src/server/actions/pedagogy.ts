@@ -185,7 +185,7 @@ export async function saveExam(formData: FormData) {
   revalidatePath("/learners");
   revalidatePath(`/learners/${learnerId}`);
   revalidatePath("/sessions");
-  redirect(`/learners/${learnerId}?exam=1`);
+  redirect(`/learners/${learnerId}?tab=exams&exam=1`);
 }
 
 export async function deleteGrade(formData: FormData) {

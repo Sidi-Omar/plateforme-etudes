@@ -52,7 +52,7 @@ export async function saveTeacher(formData: FormData) {
 export async function openPortalAccess(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
-  const back = `/learners/${learnerId}`;
+  const back = `/learners/${learnerId}?tab=profil`;
   if (!canManage(ctx.profile.role) || !learnerId) fail(back, new Error("forbidden"));
   const email = text(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -267,7 +267,7 @@ export async function setPortalActive(formData: FormData) {
   const ctx = await requireProfile();
   const learnerId = text(formData, "learner_id");
   const profileId = text(formData, "profile_id");
-  const back = `/learners/${learnerId}`;
+  const back = `/learners/${learnerId}?tab=profil`;
   if (!canManage(ctx.profile.role) || !learnerId || !profileId) fail(back, new Error("forbidden"));
   const active = text(formData, "active") === "true";
   const reason = active ? "" : reasonOrFail(formData, back);
