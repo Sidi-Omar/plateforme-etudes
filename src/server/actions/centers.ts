@@ -11,6 +11,7 @@ import { isDemoMode } from "@/lib/mode";
 import { createConfirmedLogin, deleteLogin, rememberPassword } from "../provision";
 import { alignAllCenterBuckets, ensureCenterBucketOnHost, removeCenterLogoFiles, uploadCenterLogo } from "../center-storage";
 import { LOGO_VERSION_COOKIE, logoFileName, removeDemoLogo, writeDemoLogo } from "../logo";
+import { forgetPublicCache } from "../public-cache";
 import { requireProfile } from "../queries";
 import { fail, isNextRedirect, reasonOrFail, text } from "./_shared";
 
@@ -47,6 +48,7 @@ export async function saveEstablishment(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail("/establishments", error);
   }
+  forgetPublicCache();
   revalidatePath("/establishments");
   redirect("/establishments?created=1");
 }
@@ -67,6 +69,7 @@ export async function saveRiwayah(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail(back, error);
   }
+  forgetPublicCache();
   revalidatePath("/", "layout");
   redirect(back);
 }
@@ -108,6 +111,7 @@ export async function savePlatformSettings(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail("/settings", error);
   }
+  forgetPublicCache();
   revalidatePath("/", "layout");
   redirect("/settings?saved=1");
 }
@@ -139,6 +143,7 @@ export async function updateEstablishment(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail("/establishments", error);
   }
+  forgetPublicCache();
   revalidatePath("/establishments");
   redirect("/establishments");
 }
@@ -162,6 +167,7 @@ export async function archiveEstablishment(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail("/establishments", error);
   }
+  forgetPublicCache();
   revalidatePath("/establishments");
   redirect("/establishments");
 }
@@ -202,6 +208,7 @@ export async function deleteEstablishment(formData: FormData) {
     if (isNextRedirect(error)) throw error;
     fail("/establishments", error);
   }
+  forgetPublicCache();
   revalidatePath("/establishments");
   redirect("/establishments");
 }
@@ -281,6 +288,7 @@ export async function saveCenterLogo(formData: FormData) {
   }
   await bumpLogoVersion();
   revalidatePath("/center");
+  forgetPublicCache();
   revalidatePath("/establishments");
   revalidatePath("/");
   redirect(back);
@@ -303,7 +311,9 @@ export async function saveCenterMotto(formData: FormData) {
     fail(back, error);
   }
   revalidatePath("/center");
+  forgetPublicCache();
   revalidatePath("/establishments");
+  forgetPublicCache();
   revalidatePath("/", "layout");
   redirect(back);
 }
@@ -321,6 +331,7 @@ export async function removeCenterLogo(formData: FormData) {
   }
   await bumpLogoVersion();
   revalidatePath("/center");
+  forgetPublicCache();
   revalidatePath("/establishments");
   revalidatePath("/");
   redirect(back);

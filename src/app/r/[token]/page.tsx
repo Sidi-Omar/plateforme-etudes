@@ -18,6 +18,9 @@ import { hizbNamesAr } from "@/modules/quran/hizb-names";
 import { acceptHomeLink } from "@/server/actions/home-revisions";
 import { homeProgress } from "@/server/queries/home-progress";
 
+// 1.6.9: never hold a parent more than 15 s (the database calls give up after 10 s).
+export const maxDuration = 15;
+
 const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent", "note"]);
 
 type LookupRow = {
@@ -57,6 +60,7 @@ export default async function HomeRevisionPage({
        from public.home_revision_lookup($1)`,
       [token],
     ),
+    { read: true },
   );
   const row = rows[0];
   const status = row?.status ?? "invalid";
@@ -78,6 +82,7 @@ export default async function HomeRevisionPage({
             `select evaluated_on, hizb, note, home_status, created_at from public.list_home_revisions_for_token($1)`,
             [token],
           ),
+          { read: true },
         )
       : [];
   return (

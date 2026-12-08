@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { brandDefaults, type PlatformBrand } from "@/lib/brand";
 import { withOwner, type Db } from "@/lib/db/client";
+import { cachedPublic } from "./public-cache";
 
 export async function readBrand(db: Db): Promise<PlatformBrand> {
   const rows = await db.query<{
@@ -26,7 +27,7 @@ export async function readBrand(db: Db): Promise<PlatformBrand> {
 /** Public name. The database row wins; env defaults apply only when the row is missing. */
 export const getPlatformBrand = cache(async (): Promise<PlatformBrand> => {
   try {
-    return await withOwner(readBrand);
+    return await cachedPublic("brand", () => withOwner(readBrand, { read: true }));
   } catch {
     return brandDefaults();
   }

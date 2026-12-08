@@ -100,7 +100,7 @@ export async function homeProgress(token: string): Promise<HomeProgress> {
     }
     const homeActiveDays = Number(data.home_active_days) || 0;
     return { status: "ok", today, board, recitations, presence, grades, homeDays, homeActiveDays };
-  });
+  }, { read: true });
 }
 
 /** Hizbs a family may declare as revised: acquired at the centre or before enrolment (due ones included). */

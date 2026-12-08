@@ -17,8 +17,11 @@ import { APP_VERSION } from "@/lib/version";
 import { requestPasswordReset } from "@/server/actions/auth";
 import { getPlatformBrand } from "@/server/brand";
 import { knownCenterBrand } from "@/server/logo";
+import { cachedPublic } from "@/server/public-cache";
 
 export const dynamic = "force-dynamic";
+// 1.6.9: never hold a visitor more than 15 s (the database calls give up after 10 s).
+export const maxDuration = 15;
 
 export default async function LoginPage({
   searchParams,
@@ -28,8 +31,11 @@ export default async function LoginPage({
   const { error, sent } = await searchParams;
   const demo = isDemoMode();
   if (!demo) {
-    const admins = await withOwner((db) =>
-      db.query(`select id from profiles where role = 'super_admin' limit 1`),
+    // 1.6.9: once an administrator exists it stays known; « none yet » is never cached (setup must follow).
+    const admins = await cachedPublic(
+      "has-admin",
+      () => withOwner((db) => db.query(`select id from profiles where role = 'super_admin' limit 1`), { read: true }),
+      (rows) => rows.length > 0,
     ).catch(() => null);
     if (admins && admins.length === 0) redirect("/setup");
   }

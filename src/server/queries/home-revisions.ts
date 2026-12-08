@@ -201,6 +201,7 @@ export async function learnerHomeToken(learnerId: string): Promise<string | null
       `select token_sealed from home_revision_links where learner_id = $1 and active`,
       [learnerId],
     ),
+    { read: true },
   );
   return unsealHomeToken(rows[0]?.token_sealed);
 }

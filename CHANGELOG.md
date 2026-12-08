@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.6.9 — 8 décembre 2026
+
+- Tenue en charge : sous plusieurs visiteurs simultanés, certaines pages restaient bloquées plus de 30 s (jusqu’à 41 % des requêtes à 50 visiteurs). Une connexion à la base pouvait se figer sans limite de temps et toutes les requêtes suivantes attendaient derrière elle.
+- Limites de temps sur la base : 10 s pour ouvrir une connexion, 10 s par requête (attente d’une connexion libre comprise), 8 s par instruction côté serveur dans les transactions, 30 s par transaction. Si une requête dépasse, les connexions sont fermées et recréées : la requête suivante repart sur des connexions neuves. Connexions renouvelées toutes les 5 minutes, libérées après 10 s d’inactivité.
+- Les lectures publiques (page de connexion, lien parent, logo) sont relancées une fois automatiquement après un blocage. Les enregistrements ne sont jamais relancés : l’utilisateur voit l’erreur et réessaie.
+- Nom de la plateforme, centre actif et existence d’un administrateur gardés 3 minutes en mémoire par serveur : une rafale de visiteurs sur la page de connexion ou le lien parent ne coûte plus qu’une lecture. Enregistrer un centre ou les réglages vide ce cache.
+- Page de connexion et lien parent limités à 15 s. Requêtes de plus d’1 s notées dans les journaux du serveur (début de la requête seulement, jamais les valeurs).
+- Aucune migration de base.
+
 ## 1.6.8 — 8 décembre 2026
 
 - Page « Élèves » alignée sur la maquette validée : la ligne d’outils (recherche, impression, « + Nouveau ») vient juste sous le fil d’Ariane, puis les trois chiffres sur une bande verte (« Inscrits / Actifs / Progression moy. »), puis les pastilles « Cercle » (effectif dans une bulle), puis Statut et Tri de même largeur. Fiches : icônes Voir, Modifier et « ⋯ » dans des carrés bordés.

@@ -1,9 +1,9 @@
 import { getSession } from "@/lib/auth/session";
-import { withOwner, withUser } from "@/lib/db/client";
+import { withUser } from "@/lib/db/client";
 import { sanitizeSvg } from "@/lib/logo";
 import { isDemoMode } from "@/lib/mode";
 import { downloadCenterLogo } from "@/server/center-storage";
-import { logoExt, logoFileName, readDemoLogo } from "@/server/logo";
+import { activeCenters, logoExt, logoFileName, readDemoLogo } from "@/server/logo";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -17,11 +17,7 @@ async function visibleLogo(establishmentId: string): Promise<"png" | "svg" | nul
     );
     return logoExt(rows[0]?.logo_path);
   }
-  const rows = await withOwner((db) =>
-    db.query<{ id: string; logo_path: string | null }>(
-      `select id, logo_path from establishments where active order by name`,
-    ),
-  );
+  const rows = await activeCenters();
   if (rows.length !== 1 || String(rows[0]?.id) !== establishmentId) return null;
   return logoExt(rows[0]?.logo_path);
 }

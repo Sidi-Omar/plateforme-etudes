@@ -4,6 +4,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { withOwner } from "@/lib/db/client";
 import { isDemoMode } from "@/lib/mode";
+import { cachedPublic } from "./public-cache";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -55,14 +56,22 @@ export type KnownCenter = {
   src: string | null;
 };
 
+type ActiveCenterRow = { id: string; name: string; name_ar: string | null; logo_path: string | null };
+
+/** Active centres, for pages without a signed-in user (1.6.9: kept a few minutes, see public-cache). */
+export function activeCenters(): Promise<ActiveCenterRow[]> {
+  return cachedPublic("active-centers", () =>
+    withOwner(
+      (db) => db.query<ActiveCenterRow>(`select id, name, name_ar, logo_path from establishments where active order by name`),
+      { read: true },
+    ),
+  );
+}
+
 /** Login brand when the database holds exactly one active center. */
 export async function knownCenterBrand(): Promise<KnownCenter | null> {
   try {
-    const rows = await withOwner((db) =>
-      db.query<{ id: string; name: string; name_ar: string | null; logo_path: string | null }>(
-        `select id, name, name_ar, logo_path from establishments where active order by name`,
-      ),
-    );
+    const rows = await activeCenters();
     if (rows.length !== 1) return null;
     const row = rows[0];
     if (!row) return null;
