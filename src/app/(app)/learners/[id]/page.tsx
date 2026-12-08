@@ -79,38 +79,54 @@ export default async function LearnerPage({
       : learner.level.reached.labelFr
     : ctx.t("level.none");
 
-  const access = has("profil") && manage ? await learnerPortalAccess(id) : null;
-  const deletable = has("profil") && write ? await learnerDeletable(id) : false;
-  const recitations = await learnerRecitations(id);
-  const covering = await learnerCovering(id);
-  const mushaf = learner.establishmentId ? await loadMushaf(learner.establishmentId) : null;
-  const attendance = has("profil") ? await learnerAttendance(id) : [];
-  const exams = has("exams") && FEATURES.exams ? await learnerExams(id) : [];
-  const homeNotes = await listHomeRevisions(id);
-  const homeLink = has("profil") && write ? await learnerHomeLink(id) : null;
-  const payments = has("payments") && manage ? await paymentsForSubject({ learnerId: id }) : [];
+  // 1.6.15: every part loads on its own. One failing read no longer breaks the whole file: its part shows a notice,
+  // the rest of the file is shown, and the error is logged with the part's name (Vercel logs).
+  const failed = new Set<string>();
+  async function safe<T>(part: string, label: string, load: () => Promise<T>, fallback: T): Promise<T> {
+    try {
+      return await load();
+    } catch (error) {
+      failed.add(part);
+      console.error(`[learner ${id}] ${label} failed:`, error instanceof Error ? error.message : error);
+      return fallback;
+    }
+  }
+  const statsFrom = periodRange(ctx.today.iso, "month").from < lastSevenDates(ctx.today.iso)[0] ? periodRange(ctx.today.iso, "month").from : lastSevenDates(ctx.today.iso)[0];
+  const [recitations, covering, mushaf, delayDays, homeNotes, homeDays] = await Promise.all([
+    safe("progress", "recitations", () => learnerRecitations(id), [] as Awaited<ReturnType<typeof learnerRecitations>>),
+    safe("progress", "covering", () => learnerCovering(id), [] as Awaited<ReturnType<typeof learnerCovering>>),
+    learner.establishmentId ? safe("progress", "mushaf", () => loadMushaf(learner.establishmentId!), null) : Promise.resolve(null),
+    learner.establishmentId ? safe("progress", "delay", () => revisionDelayDays(learner.establishmentId!), 30) : Promise.resolve(30),
+    safe("progress", "home revisions", () => listHomeRevisions(id), [] as Awaited<ReturnType<typeof listHomeRevisions>>),
+    safe("progress", "home days", () => learnerHomeDays(id, ctx.today.iso), {} as Record<number, number>),
+  ]);
+  const [access, deletable, attendance, homeLink, exams, payments, grades, presenceFacts] = await Promise.all([
+    has("profil") && manage ? safe("profil", "portal access", () => learnerPortalAccess(id), null) : Promise.resolve(null),
+    has("profil") && write ? safe("profil", "deletable", () => learnerDeletable(id), false) : Promise.resolve(false),
+    has("profil") ? safe("profil", "attendance", () => learnerAttendance(id), [] as Awaited<ReturnType<typeof learnerAttendance>>) : Promise.resolve([] as Awaited<ReturnType<typeof learnerAttendance>>),
+    has("profil") && write ? safe("profil", "home link", () => learnerHomeLink(id), null) : Promise.resolve(null),
+    has("exams") && FEATURES.exams ? safe("exams", "exams", () => learnerExams(id), [] as Awaited<ReturnType<typeof learnerExams>>) : Promise.resolve([] as Awaited<ReturnType<typeof learnerExams>>),
+    has("payments") && manage ? safe("payments", "payments", () => paymentsForSubject({ learnerId: id }), [] as Awaited<ReturnType<typeof paymentsForSubject>>) : Promise.resolve([] as Awaited<ReturnType<typeof paymentsForSubject>>),
+    has("stats") && learner.establishmentId ? safe("stats", "grades", () => listGrades(learner.establishmentId!), [] as Awaited<ReturnType<typeof listGrades>>) : Promise.resolve([] as Awaited<ReturnType<typeof listGrades>>),
+    has("stats") ? safe("stats", "presence", () => learnerPresenceFacts(id, statsFrom, ctx.today.iso), [] as Awaited<ReturnType<typeof learnerPresenceFacts>>) : Promise.resolve([] as Awaited<ReturnType<typeof learnerPresenceFacts>>),
+  ]);
   // 1.5.6: the active link stays visible (sealed copy); an older link still shows once from ?token= after creation.
-  const sealedToken = homeLink?.active ? await learnerHomeToken(id) : null;
+  const sealedToken = homeLink?.active ? await safe("profil", "home token", () => learnerHomeToken(id), null) : null;
   const token = sealedToken ?? (has("profil") && write && /^[0-9a-f]{64}$/.test(query.token ?? "") ? query.token! : "");
-  const shown = Boolean(sealedToken) || (Boolean(token) && (await homeLinkMatches(id, createHash("sha256").update(token).digest("hex"))));
+  const shown =
+    Boolean(sealedToken) ||
+    (Boolean(token) && (await safe("profil", "home link match", () => homeLinkMatches(id, createHash("sha256").update(token).digest("hex")), false)));
   const headerList = has("profil") && write ? await headers() : null;
   const host = headerList?.get("x-forwarded-host") ?? headerList?.get("host");
   const proto = headerList?.get("x-forwarded-proto") ?? "http";
   const homeUrl = shown && host ? `${proto}://${host}/r/${token}` : null;
   const rawBoard = hizbBoard(covering, learner.paceDenominator, mushaf ?? undefined);
-  const delayDays = learner.establishmentId ? await revisionDelayDays(learner.establishmentId) : 30;
   const board = rawBoard.length
     ? applyRevisionAlert(rawBoard, lastActivityByHizb(recitations), ctx.today.iso, delayDays, recitations, mushaf ?? undefined)
     : [];
   const guarded = needsGuardian(learner.kind, learner.birthDate ?? "", ctx.today.iso);
   const acquired = board.filter((cell) => cell.tone === "acquired" || cell.tone === "due").length;
-  // 1.5.0: what the learner does at home, for the teacher and the director: days revised at home per hizb (30 days),
-  // and the « à revoir » hizbs already refreshed at home, to hear first in class.
-  const homeDays = await learnerHomeDays(id, ctx.today.iso);
   const startedCells = board.filter((cell) => cell.tone === "started").length;
-  const grades = has("stats") && learner.establishmentId ? await listGrades(learner.establishmentId) : [];
-  const statsFrom = periodRange(ctx.today.iso, "month").from < lastSevenDates(ctx.today.iso)[0] ? periodRange(ctx.today.iso, "month").from : lastSevenDates(ctx.today.iso)[0];
-  const presenceFacts = has("stats") ? await learnerPresenceFacts(id, statsFrom, ctx.today.iso) : [];
   const homeBatches = groupHomeRevisions(
     homeNotes.map((note) => ({
       id: note.id,
@@ -123,10 +139,14 @@ export default async function LearnerPage({
     })),
   );
   // 1.5.2: previous / next learner on every learner file, in the order of the learners list (saved filters and sort).
-  const listView = await loadView(ctx.profile, "learners");
-  const neighbors = await learnerNeighbors(
-    id,
-    parseLearnerPageParams({}, listView, ctx.locale === "ar" ? "ar" : "fr", [...listView.columns, "progress"]),
+  const neighbors = await safe(
+    "nav",
+    "neighbors",
+    async () => {
+      const listView = await loadView(ctx.profile, "learners");
+      return learnerNeighbors(id, parseLearnerPageParams({}, listView, ctx.locale === "ar" ? "ar" : "fr", [...listView.columns, "progress"]));
+    },
+    { previous: null, next: null, position: 0, total: 0 } as Awaited<ReturnType<typeof learnerNeighbors>>,
   );
   const stepHref = (otherId: string) => `/learners/${otherId}`;
 
@@ -201,6 +221,7 @@ export default async function LearnerPage({
       {has("progress") ? (
         <section id="progress" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-progress">
           <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.progress")}</h2>
+          {failed.has("progress") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <section data-testid="learner-progress">
           <p className="text-sm">
             {acquired}/60 {ctx.t("advance.acquired")} · {board.filter((cell) => cell.tone === "due").length} {ctx.t("advance.due")} · {startedCells} {ctx.t("advance.started")}
@@ -287,6 +308,7 @@ export default async function LearnerPage({
       {has("stats") ? (
         <section id="stats" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-stats">
           <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.stats")}</h2>
+          {failed.has("stats") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <LearnerStatsPanel
           board={board}
           recitations={recitations}
@@ -302,6 +324,7 @@ export default async function LearnerPage({
       {has("profil") ? (
         <section id="profil" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-profil">
           <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.profil")}</h2>
+          {failed.has("profil") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         <div>
           <dl className="grid gap-3 card-edu p-4 text-sm sm:grid-cols-2">
             <Item label={ctx.t("learner.kind")} value={ctx.t(learner.kind === "child" ? "learner.child" : "learner.adult")} />
@@ -433,6 +456,7 @@ export default async function LearnerPage({
       {has("exams") && FEATURES.exams ? (
         <section id="exams" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-exams">
           <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.exams")}</h2>
+          {failed.has("exams") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         {exams.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("level.noHistory")}</p> : (
           <ul className="grid gap-2 text-sm">
             {exams.map((exam) => (
@@ -455,6 +479,7 @@ export default async function LearnerPage({
       {has("payments") ? (
         <section id="payments" className="mt-8 scroll-mt-72 first:mt-0" data-testid="learner-section-payments">
           <h2 className="mb-3 text-lg font-semibold">{ctx.t("view.tab.payments")}</h2>
+          {failed.has("payments") ? <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm">{ctx.t("learner.partFailed")}</p> : null}
         {payments.length === 0 ? <p className="text-sm text-muted-foreground">{ctx.t("payment.emptyHistory")}</p> : (
           <ul className="grid gap-2 text-sm">
             {payments.map((payment) => (

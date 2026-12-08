@@ -206,7 +206,8 @@
     "statTotalShort": "Inscrits",
     "statActiveShort": "Actifs",
     "statProgressShort": "Progression moy.",
-    "sections": "Parties de la fiche"
+    "sections": "Parties de la fiche",
+    "partFailed": "Cette partie n’a pas pu être chargée. Le reste de la fiche est affiché ; rechargez la page dans un instant."
   },
   "group": {
     "removeConfirm": "Retirer {name} de ce cercle ? L’historique est conservé.",

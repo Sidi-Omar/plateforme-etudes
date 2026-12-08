@@ -206,7 +206,8 @@
     "statTotalShort": "مسجلون",
     "statActiveShort": "نشيطون",
     "statProgressShort": "متوسط التقدم",
-    "sections": "أقسام الملف"
+    "sections": "أقسام الملف",
+    "partFailed": "تعذّر تحميل هذا الجزء. باقي الملف معروض؛ أعد تحميل الصفحة بعد قليل."
   },
   "group": {
     "removeConfirm": "هل تريد إخراج {name} من هذه الحلقة؟ يُحفظ السجل.",

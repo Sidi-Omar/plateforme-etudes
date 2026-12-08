@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.15 — 8 décembre 2026
+
+- Fiche élève : en production, une fiche pouvait afficher « حدث خلل أثناء تحميل الصفحة » au lieu de son contenu (depuis la 1.6.12, toutes les parties se chargent ensemble et une seule lecture en échec faisait tomber la page).
+- Chaque partie (Avancement, Statistiques, Profil, Examens, Paiements, Précédent / Suivant) se charge maintenant séparément : si l’une échoue, elle affiche « تعذّر تحميل هذا الجزء » et le reste de la fiche s’affiche. L’erreur est notée dans les journaux du serveur avec le nom de la partie.
+- Les lectures se font en parallèle : la fiche s’ouvre plus vite.
+- Aucune migration de base.
+
 ## 1.6.14 — 8 décembre 2026
 
 - Un clic sur le nom d’un élève ouvre toujours sa fiche complète, où qu’il soit : séance (liste des élèves et « Élèves à compléter »), écran de récitation, cercle, accueil, suivi, révisions maison, liste Élèves, examens, finances. Vérifié en direction et en professeur.
