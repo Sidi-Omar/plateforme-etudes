@@ -21,7 +21,7 @@ import { homeProgress } from "@/server/queries/home-progress";
 // 1.6.9: never hold a parent more than 15 s (the database calls give up after 10 s).
 export const maxDuration = 15;
 
-const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent", "note"]);
+const STATUSES = new Set(["invalid", "revoked", "disabled", "future", "range", "limit", "rate", "consent", "note", "dayDone"]);
 
 type LookupRow = {
   status: string;
@@ -102,7 +102,7 @@ export default async function HomeRevisionPage({
           {consented ? (
             <>
               {/* 1.6.6: what the page is for (open on the first visit), then the tabs with a loading state. */}
-              <HomeGuide title={t("home.guideTitle")} lines={["guideRevisions", "guideProgress", "guideNoChange", "guideUse", "guideTruth"].map((key) => t(`home.${key}`))} />
+              <HomeGuide title={t("home.guideTitle")} lines={["guideWhy", "guideRevisions", "guideNoChange", "guideNoReview", "guideProgress", "guideThanks"].map((key) => t(`home.${key}`))} />
               <HomeTabs
                 current={tab}
                 label={t("home.tabs")}
@@ -166,15 +166,14 @@ export default async function HomeRevisionPage({
                   })),
                 ).map((batch) => {
                   const label = formatHomeRevisionRange(batch.hizbs, locale);
-                  // 1.6.6: one sentence per sending: « Le 17/11, révision déclarée : hizbs 1 et 2 · confirmée par le professeur ».
-                  const statusKey = batch.status === "confirmed" ? "home.sentConfirmed" : "home.sentPending";
+                  // 1.6.11: home revisions are information only (no teacher approval): every sending reads « sent for information ».
                   return (
                     <li key={`${batch.on}-${batch.createdAt}`} className="card-edu px-3 py-2" data-testid="home-recent-item">
                       <p>
                         {t("home.sentLine", { date: formatDate(batch.on, locale) })}{" "}
                         {locale === "ar" ? <bdi dir="rtl">{label}</bdi> : label}
                       </p>
-                      <p className="text-xs text-muted-foreground">{t(statusKey)}</p>
+                      <p className="text-xs text-muted-foreground">{t("home.sentPending")}</p>
                       {batch.note ? <p className="mt-0.5 text-muted-foreground">{batch.note}</p> : null}
                     </li>
                   );

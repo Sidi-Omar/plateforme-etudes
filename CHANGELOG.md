@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.6.11 — 8 décembre 2026
+
+- Lien parent, textes revus avec la direction (arabe et français) : l’encadré devient « الغاية من الصفحة: / Le but de cette page : », en paragraphes : pourquoi la révision compte, à quoi servent les déclarations (orienter l’élève), elles ne changent ni l’évaluation du centre ni l’avancement immédiat, aucune validation ni réponse du professeur n’est attendue, ce que montre l’onglet Avancement, et un mot de remerciement.
+- Carte des 60 hizbs : légende « دلالة الألوان: » (gris : pas encore commencé ; en cours d’apprentissage ; vert : évalué au centre et complet ; rouge : demande plus d’efforts ; vert et rouge : révision en cours). Le chiffre entouré est expliqué sans exemple « 2 » : nombre de déclarations de révision à la maison pour ce hizb sur 30 jours.
+- Une seule déclaration de révision par jour : une deuxième pour la même date est refusée avec un message de remerciement (« la révision de ce jour est déjà déclarée »).
+- Historique renommé « سجلّ التصريحات بالمراجعة / Historique des déclarations de révision » ; chaque envoi porte « أُرسل للاطلاع / Envoyée pour information » (plus de « confirmée par le professeur »).
+- Remarque : exemple « مراجعة مع الوالدين ». « المتعلّم / l’élève » au lieu de « الطفل / l’enfant ».
+- Aucune migration de base.
+
 ## 1.6.10 — 8 décembre 2026
 
 - Listes Élèves, Cercles et Enseignants sur téléphone, plus colorées (couleurs de la palette choisie) : les trois chiffres deviennent trois tuiles de couleur avec une icône (total, actifs, troisième chiffre).

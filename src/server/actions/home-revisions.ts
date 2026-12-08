@@ -227,6 +227,8 @@ export async function declareHomeRevision(formData: FormData) {
     ) {
       redirect(`${back}?sent=1`);
     }
+    // 1.6.11: one home declaration per day; a second one for the same date is refused with a thank-you message.
+    if (recent.some((batch) => batch.on === onDate)) redirect(`${back}?error=dayDone`);
     const rows = await withOwner((db) =>
       db.query<{ status: string }>(
         `select public.declare_home_revision($1, $2::date, $3, $4, $5::int[], $6) as status`,
@@ -288,6 +290,8 @@ export async function declareHomeUnits(formData: FormData) {
     if (recent.some((batch) => batch.on === onDate && now - Date.parse(batch.createdAt) < 30_000 && same([...batch.hizbs].sort((a, b) => a - b), wanted))) {
       redirect(`${back}?sent=1`);
     }
+    // 1.6.11: one home declaration per day; a second one for the same date is refused with a thank-you message.
+    if (recent.some((batch) => batch.on === onDate)) redirect(`${back}?error=dayDone`);
 
     const rows = await withOwner((db) =>
       db.query<{ status: string }>(

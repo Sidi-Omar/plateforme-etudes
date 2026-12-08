@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const KEY = "home-guide-seen";
 
 /**
- * 1.6.6: « À quoi sert cette page ? » on the personal link. Open on the first visit, folded afterwards
+ * 1.6.6: « Le but de cette page » on the personal link (1.6.11: short paragraphs instead of bullets). Open on the first visit, folded afterwards
  * (remembered in localStorage; private browsing simply shows it open).
  */
 export function HomeGuide({ title, lines }: { title: string; lines: string[] }) {
@@ -26,11 +26,11 @@ export function HomeGuide({ title, lines }: { title: string; lines: string[] }) 
       data-testid="home-guide"
     >
       <summary className="flex min-h-8 cursor-pointer items-center font-semibold text-primary">{title}</summary>
-      <ul className="mt-2 grid list-disc gap-1.5 ps-5 text-muted-foreground">
+      <div className="mt-2 grid gap-2 leading-relaxed text-muted-foreground">
         {lines.map((line) => (
-          <li key={line}>{line}</li>
+          <p key={line}>{line}</p>
         ))}
-      </ul>
+      </div>
     </details>
   );
 }
